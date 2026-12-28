@@ -62,15 +62,13 @@ jobs:
             --out Walkly.apk "$RUNNER_TEMP/allineato.apk"
           rm -r "$key"
           "$tools/apksigner" verify --min-sdk-version 29 --print-certs Walkly.apk
-          sha256sum Walkly.apk | tee Walkly.apk.sha256
+          sha256sum Walkly.apk
 
       - name: Carica APK
         uses: actions/upload-artifact@v4
         with:
           name: Walkly
-          path: |
-            Walkly.apk
-            Walkly.apk.sha256
+          path: Walkly.apk
           if-no-files-found: error
 
       - name: Bozza di release
@@ -79,4 +77,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
-          gh release create "v$version" Walkly.apk Walkly.apk.sha256 --draft --target "$GITHUB_SHA" --title "Walkly $version" --notes-file docs/release-notes.md
+          gh release create "v$version" Walkly.apk --draft --target "$GITHUB_SHA" --title "Walkly $version" --notes-file docs/release-notes.md
