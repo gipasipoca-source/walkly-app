@@ -1,6 +1,6 @@
 New in Walkly, the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-- **History:** every day with all its values, and charts over 15 or 30 days (Today, below the chart). From now on daily totals stay until you uninstall Walkly. Past days appear only if Health Connect or the watch still have them.
+- **History:** every day with all its values, and charts over 15 or 30 days (in Steps, below the chart). From now on daily totals stay until you uninstall Walkly. Past days appear only if Health Connect or the watch still have them.
 - **Watch face gallery:** 97 faces with previews, by [Hassan Shakil](https://github.com/hassan-xsf/watchfaces). Before installing one you can change its colors and, on 75 of them, use your own photo as background.
 - **Uninstall watch faces** from Walkly. The active one and the system ones are protected.
 - **Find the watch key automatically:** sign in to Xiaomi in the browser and Walkly finds the key. Only Xiaomi sees your password. The Termux method is still there, and both have a step by step guide.
