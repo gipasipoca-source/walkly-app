@@ -1,0 +1,11 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#8CFFFFFF"
+    android:padding="6dp">
+
+    <!-- Gli archi sono disegnati in un'immagine (Gauges.kt) -->
+    <ImageView android:id="@+id/w_gauge" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@string/steps" android:scaleType="fitCenter" />
+</FrameLayout>

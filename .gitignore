@@ -1,0 +1,7 @@
+.kotlin/
+.gradle/
+build/
+local.properties
+*.jks
+*.pem
+*.pk8

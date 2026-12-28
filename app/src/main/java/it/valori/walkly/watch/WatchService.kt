@@ -1,0 +1,164 @@
+package it.valori.walkly.watch
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import it.valori.walkly.Format
+import it.valori.walkly.HealthRepository
+import it.valori.walkly.Lang
+import it.valori.walkly.MainActivity
+import it.valori.walkly.R
+import it.valori.walkly.widget.StepsWidget
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/**
+ * Tiene vivo il collegamento con l'orologio anche con Walkly chiusa: se cade lo riapre, a ogni lettura dello storico
+ * aggiorna il widget. Android chiede una notifica fissa. Si ferma quando si preme Scollega.
+ */
+class WatchService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var retry: Job? = null
+    private var failures = 0
+
+    private val bluetooth = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) == BluetoothAdapter.STATE_ON) again(2)
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, Lang.s(this, R.string.watch_channel), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+        )
+        // L'accensione del Bluetooth è un avviso del sistema: nessun'altra app può mandarlo.
+        registerReceiver(bluetooth, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
+        scope.launch {
+            WatchLink.state.map { Triple(it.status, it.battery, it.syncedAt) }.distinctUntilChanged().collect { (status, _, _) ->
+                show()
+                when (status) {
+                    WatchStatus.READY -> failures = 0
+                    WatchStatus.LOST, WatchStatus.NO_CONNECTION, WatchStatus.NO_ANSWER ->
+                        again(PAUSES[failures.coerceAtMost(PAUSES.lastIndex)]).also { failures++ }
+                    else -> Unit
+                }
+            }
+        }
+        scope.launch {
+            WatchLink.state.map { it.syncedAt }.distinctUntilChanged().collect {
+                if (it > 0 && !WatchLink.visible) {
+                    HealthRepository(this@WatchService).background()?.save(this@WatchService)
+                    StepsWidget.updateAll(this@WatchService)
+                }
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            }
+        } catch (e: Exception) {
+            // Permesso Bluetooth tolto, o Android non lo consente adesso: si riparte alla prossima apertura.
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (!WatchLink.remembered(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        again(0)
+        return START_STICKY
+    }
+
+    private fun again(seconds: Long) {
+        retry?.cancel()
+        retry = scope.launch {
+            delay(seconds * 1000)
+            WatchLink.resume(this@WatchService)
+        }
+    }
+
+    private fun show() {
+        getSystemService(NotificationManager::class.java).notify(ID, notification())
+    }
+
+    private fun notification(): Notification {
+        val w = WatchLink.state.value
+        val ready = w.status == WatchStatus.READY
+        val text = listOfNotNull(
+            w.battery?.takeIf { ready }?.let { Lang.s(this, R.string.watch_battery) + " $it%" },
+            w.syncedAt.takeIf { it > 0 }?.let { Lang.s(this, R.string.w_time, Format.stamp(this, it)) },
+        ).joinToString(" · ")
+        return Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_watch)
+            .setContentTitle(Lang.s(this, if (ready) R.string.watch_on_title else R.string.watch_wait_title))
+            .setContentText(text)
+            .setContentIntent(PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setLocalOnly(true)
+            .build()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        unregisterReceiver(bluetooth)
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val CHANNEL = "watch"
+        private const val ID = 1
+
+        /** Attese fra un tentativo e l'altro, in secondi: sempre più lunghe per non consumare batteria. */
+        private val PAUSES = longArrayOf(10, 30, 60, 120, 300, 600)
+
+        /** Avvia il collegamento in background, se un orologio è stato collegato e Android lo consente in questo momento. */
+        fun start(c: Context) {
+            if (!WatchLink.remembered(c) || !WatchKey.exists(c) || !WatchLink.allowed(c)) return
+            try {
+                c.startForegroundService(Intent(c, WatchService::class.java))
+            } catch (e: Exception) {
+                // Android a volte vieta l'avvio con l'app chiusa: riprova il controllo ogni 30 minuti.
+            }
+        }
+
+        fun stop(c: Context) {
+            c.stopService(Intent(c, WatchService::class.java))
+        }
+    }
+}
+
+/** Riavvia il collegamento quando il telefono si accende, Walkly si aggiorna o l'orologio torna vicino. */
+class WatchReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, BluetoothDevice.ACTION_ACL_CONNECTED -> WatchService.start(context)
+        }
+    }
+}

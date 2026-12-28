@@ -1,0 +1,550 @@
+<resources>
+    <string name="app_name">Walkly</string>
+    <string name="tab_steps">Steps</string>
+    <string name="tab_details">Details</string>
+    <string name="connection">Connection</string>
+    <string name="steps">Steps</string>
+    <string name="steps_today">Steps today</string>
+    <string name="sleep">Sleep</string>
+    <string name="heart">Heart</string>
+    <string name="distance">Distance</string>
+    <string name="calories">Calories</string>
+    <string name="sleep_short">Sleep</string>
+    <string name="heart_short">Heart</string>
+    <string name="calories_short">Calories</string>
+    <string name="nd">n/a</string>
+    <string name="reading">Reading…</string>
+    <string name="of_goal">of %1$s · %2$d%%</string>
+    <string name="not_granted">Permission not granted</string>
+    <string name="no_data">No data received</string>
+    <string name="read_failed">Reading failed</string>
+    <string name="hc_missing">Health Connect not available</string>
+    <string name="not_granted_s">Not granted</string>
+    <string name="no_data_s">No data</string>
+    <string name="read_failed_s">Not read</string>
+    <string name="hc_missing_s">Not available</string>
+    <string name="last_at">Last: %1$s</string>
+    <string name="last_night">Last night</string>
+    <string name="today">Today</string>
+    <string name="other_data">Other data</string>
+    <string name="resting_hr">Resting heart rate</string>
+    <string name="spo2">Blood oxygen (SpO2)</string>
+    <string name="heart_rate">Heart rate</string>
+    <string name="active_calories">Active calories</string>
+    <string name="exercise">Workouts (active minutes)</string>
+    <string name="background">Background reading (widget)</string>
+    <string name="updates">Update</string>
+    <string name="last_data">Last data received</string>
+    <string name="last_read">Read by Walkly</string>
+    <string name="connect_prompt">Connect the watch to see your data</string>
+    <string name="connect">Connect</string>
+    <string name="hc_page">Health Connect data</string>
+    <string name="hc_what">Walkly gets its data from the watch. With these permissions it also reads what other apps save in Health Connect, to fill in what is missing.</string>
+    <string name="hc_off_note">Turning a permission off takes Health Connect: it opens when you tap the switch, and you remove it there.</string>
+    <string name="permissions">Permissions</string>
+    <string name="unsupported">Not supported</string>
+    <string name="grant_all">Allow all</string>
+    <string name="open_hc">Open Health Connect</string>
+    <string name="install_hc">Install Health Connect</string>
+    <string name="perm_note">If the request does not appear, Android blocks it after two refusals: grant the permission in Health Connect.</string>
+    <string name="bg_note">Background reading is only used to update the widget every 30 minutes. Without it, the widget updates when you open Walkly.</string>
+    <string name="week">7 days</string>
+    <string name="no_data_today">No data for today yet. It comes from the watch history every few minutes.</string>
+    <string name="no_night">No sleep recorded last night.</string>
+    <string name="no_stages">The watch did not record the stages of this sleep.</string>
+    <string name="stage_deep">Deep</string>
+    <string name="stage_light">Light</string>
+    <string name="stage_rem">REM</string>
+    <string name="stage_awake">Awake</string>
+    <string name="day_range">%1$s to %2$s</string>
+    <string name="history">Last 7 days</string>
+    <string name="avg_steps">average %1$s steps</string>
+    <string name="avg_sleep">average %1$s</string>
+    <string name="avg_bpm">average %1$s bpm</string>
+    <string name="n_steps">%1$s steps</string>
+    <string name="manage">Choose what to read</string>
+    <string name="status">Status</string>
+    <string name="connected_n">%1$d of %2$d permissions</string>
+    <string name="daily_goal">Steps per day</string>
+    <string name="auto">Automatic</string>
+    <string name="appearance">Appearance</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="appearance_note">Automatic follows the Android theme. The choice also applies to the widget.</string>
+    <string name="units">Units</string>
+    <string name="km">Kilometers</string>
+    <string name="miles">Miles</string>
+    <string name="widget">Widget</string>
+    <string name="background_opacity">Background opacity</string>
+    <string name="opacity_note">The lower it is, the more of the phone background shows through. At 0% the widget is fully transparent.</string>
+    <string name="w_state">of %1$s</string>
+    <string name="w_time">data from %1$s</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_text">Walkly reads steps, distance, active calories, workouts, sleep, heart rate and blood oxygen written by Mi Fitness and, if you use it, Better Mi Fitness Sync from Health Connect, only to show them in the app and in the widget. It also reads the steps counted by the phone, if you leave them on.\n\nIf you connect the watch directly, Walkly receives heart rate, battery, steps, distance, calories, sleep, stress, blood oxygen and workouts with their route over Bluetooth. It keeps a copy in its private storage: 15 days, workouts until you uninstall the app. It sends the watch the time, the language, the phone model and, if you turn them on, the weather, the alarms you set and the notifications you choose, without storing their text. The watch key stays encrypted on the phone. Weight and height, if you enter them, are used only to estimate distance and calories and stay on the phone.\n\nThe data stays on the phone: Walkly sends it to no one and has no accounts, ads or usage tracking.\n\nThe Internet is used for weather, if you turn it on, and for the workout map. Open-Meteo.com receives the city you choose or your precise location. OpenStreetMap receives the area of the map you open, not the route. Neither receives any other watch data.\n\nYou can remove the permissions at any time in Health Connect.</string>
+    <string name="none_today">Today\'s steps not received yet\n%1$s: %2$s</string>
+    <string name="not_yet">Not received yet</string>
+    <string name="no_data_week">This data has not arrived in the last 7 days</string>
+    <string name="watch">Watch</string>
+    <string name="watch_title">Connect the Redmi Watch 6</string>
+    <string name="watch_step1">1. Do not remove the watch from Mi Fitness or from Bluetooth, and do not reset it: the key would stop working.</string>
+    <string name="watch_step2">2. Type the watch key below, just once.</string>
+    <string name="watch_step3">3. Force stop Mi Fitness, wear the watch and tap Connect.</string>
+    <string name="watch_key">Watch key</string>
+    <string name="watch_key_saved">Saved</string>
+    <string name="watch_key_change">Delete and retype</string>
+    <string name="watch_key_bad">The key must have 32 characters: digits and letters from A to F.</string>
+    <string name="watch_key_note">It stays encrypted on this phone. Walkly sends it to no one and never shows it again once saved.</string>
+    <string name="watch_key_save">Save the key</string>
+    <string name="watch_disconnect">Disconnect</string>
+    <string name="watch_allow">Allow Bluetooth</string>
+    <string name="watch_bt_off">Turn Bluetooth on and come back here.</string>
+    <string name="watch_none">No device is paired in the phone\'s Bluetooth.</string>
+    <string name="watch_need_key">Save the key first.</string>
+    <string name="watch_connect">Connect %1$s</string>
+    <string name="watch_choose">I cannot recognise the Redmi Watch 6. Choose your watch:</string>
+    <string name="watch_syncing">%1$d of %2$d</string>
+    <string name="watch_channel">Watch connection</string>
+    <string name="watch_on_title">Watch connected</string>
+    <string name="watch_wait_title">Waiting for the watch</string>
+    <string name="watch_battery_missing">Android settings not available</string>
+    <string name="watch_background_note">Walkly stays connected even when closed and reads the history about every 15 minutes. Live heart rate runs only while Walkly is open, to save the watch battery.\n\nSo that Android does not stop it: open the settings below, then Battery, and choose Unrestricted.</string>
+    <string name="watch_background_open">Open settings</string>
+    <string name="watch_background">In the background</string>
+    <string name="battery_left">Estimated time left</string>
+    <string name="battery_charged">Last charge</string>
+    <string name="battery_charging">Charging</string>
+    <string name="battery_wait">Not ready yet</string>
+    <string name="battery_wait_note">To estimate the time left Walkly has to see the battery drop by a few points, over at least half a day. Then the forecast appears as a dashed line in the chart.</string>
+    <string name="battery_unseen">Not known yet</string>
+    <string name="battery_none">The watch has not told its battery level yet.</string>
+    <string name="battery_now">Now</string>
+    <string name="battery_hour_less">Less than an hour</string>
+    <string name="battery_hour">About an hour</string>
+    <string name="battery_hours">About %1$d hours</string>
+    <string name="battery_days">About %1$d days</string>
+    <string name="battery_day_ago">1 day ago</string>
+    <string name="battery_days_ago">%1$d days ago</string>
+    <string name="watch_battery">Battery</string>
+    <string name="watch_history">History read</string>
+    <string name="watch_firmware">Watch version</string>
+    <string name="on_watch">On the watch</string>
+    <string name="watch_away">The watch is not connected</string>
+    <string name="watch_off">Not connected</string>
+    <string name="watch_connecting">Connecting…</string>
+    <string name="watch_authenticating">Checking the key…</string>
+    <string name="watch_ready">Connected</string>
+    <string name="watch_no_connection">The watch does not accept the connection. Check that it is nearby and that Mi Fitness is force stopped.</string>
+    <string name="watch_no_answer">The watch does not answer. Restart it and try again.</string>
+    <string name="watch_wrong_key">This is not the key of this watch.</string>
+    <string name="watch_refused">The watch refused access.</string>
+    <string name="watch_old">The watch uses a protocol that Walkly does not know.</string>
+    <string name="watch_lost">Connection lost. Tap Connect to try again.</string>
+    <string name="notices">Notifications</string>
+    <string name="notices_allowed">Access allowed</string>
+    <string name="notices_note">You choose what to send: at first nothing. Texts go from the phone to the watch over Bluetooth; Walkly does not store them or send them to anyone else.\n\nSilent and ongoing notifications, and those held by Do Not Disturb, are left out. If you remove one on the watch it also goes from the phone, and the other way round.</string>
+    <string name="notices_allow">Allow access to notifications</string>
+    <string name="notices_restricted">If Android says the setting is restricted: open the app info, tap the three dots at the top right and choose Allow restricted settings. Then come back here.</string>
+    <string name="notices_app_info">App info</string>
+    <string name="notices_test">Send a test to the watch</string>
+    <string name="notices_test_off">Test: connect the watch first</string>
+    <string name="notices_test_text">Notifications are working.</string>
+    <string name="notices_calls">Incoming calls</string>
+    <string name="notices_apps">Apps</string>
+    <string name="weather">Weather</string>
+    <string name="weather_off">Off</string>
+    <string name="weather_city">City</string>
+    <string name="weather_near">Location</string>
+    <string name="weather_here">Current location</string>
+    <string name="weather_off_note">With weather off, Walkly does not use the Internet.\n\nIf you turn it on, it asks Open-Meteo.com for the forecast, with no account, and sends it to the watch about every hour.</string>
+    <string name="weather_city_note">Open-Meteo.com receives the name you search and the city\'s coordinates, not your location. Like any site it also sees your Internet address. Open-Meteo keeps server logs for 90 days.</string>
+    <string name="weather_near_note">Open-Meteo.com receives only your precise location, for the forecast, over an encrypted connection. Like any site it also sees your Internet address. Open-Meteo keeps server logs for 90 days.\n\nWalkly finds the name of the place on the phone. The location is read when you open Walkly; with the app closed the last one is used.</string>
+    <string name="weather_allow">Allow precise location</string>
+    <string name="weather_search_label">City name</string>
+    <string name="weather_search">Search</string>
+    <string name="weather_none">No city found.</string>
+    <string name="weather_failed">No forecast received. Check the connection, and location if you use it, then try again.</string>
+    <string name="weather_temperature">Now</string>
+    <string name="weather_range">Today, low and high</string>
+    <string name="weather_updated">Updated</string>
+    <string name="weather_credit">Weather data: Open-Meteo.com, CC BY 4.0 licence. Air quality: CAMS ENSEMBLE, Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store.</string>
+    <string name="weather_send">Update and send to the watch</string>
+    <string name="notices_mirror">Copy all the phone\'s</string>
+    <string name="notices_mirror_note">Notifications from every app arrive, including apps you install later. To choose apps one by one, turn off Copy all the phone\'s: your choices stay saved.</string>
+    <string name="notices_when">When they arrive</string>
+    <string name="notices_screen">Phone screen</string>
+    <string name="notices_always">Always</string>
+    <string name="notices_screen_off">Only off</string>
+    <string name="notices_screen_on">Only on</string>
+    <string name="notices_worn">Only when worn</string>
+    <string name="notices_worn_yes">Right now the watch says it is being worn.</string>
+    <string name="notices_worn_no">Right now the watch says it is not being worn.</string>
+    <string name="notices_worn_unknown">The watch has not said yet whether it is worn: until it does, notifications arrive anyway.</string>
+    <string name="notices_when_note">A notification left out does not arrive later. Calls always arrive.</string>
+    <string name="notices_all">All apps</string>
+    <string name="weather_approximate">Android now gives Walkly only the approximate location: the weather uses that.</string>
+    <string name="weather_no_location">Without the permission the weather cannot read where you are. If Android does not show the request, turn it on in App info, Permissions, Location.</string>
+    <string name="weather_located">Location read</string>
+    <string name="stress">Stress</string>
+    <string name="stress_relaxed">Relaxed</string>
+    <string name="stress_mild">Mild</string>
+    <string name="stress_moderate">Moderate</string>
+    <string name="stress_high">High</string>
+    <string name="stress_off">Automatic reading off ›</string>
+    <string name="stress_all_day">All day</string>
+    <string name="stress_note">When on, the watch measures stress by itself and uses a little more battery. When off, only what you measure on the watch appears.</string>
+    <string name="air_good">Good</string>
+    <string name="air_moderate">Moderate</string>
+    <string name="air_sensitive">Mediocre</string>
+    <string name="air_unhealthy">Unhealthy</string>
+    <string name="air_very_unhealthy">Very unhealthy</string>
+    <string name="air_hazardous">Hazardous</string>
+    <string name="cancel">Cancel</string>
+    <string name="watch_disconnect_title">Disconnect the watch?</string>
+    <string name="watch_disconnect_text">Data, notifications and weather stop until you connect it again from this page. The key stays saved.</string>
+    <string name="watch_clear_title">Delete the key?</string>
+    <string name="watch_clear_text">The watch disconnects, and you will have to type the key again to reconnect it.</string>
+    <string name="watch_clear">Delete</string>
+    <string name="goals">Goals</string>
+    <string name="daily_kcal">Active calories per day</string>
+    <string name="daily_active">Activity per day</string>
+    <string name="activity">Activity</string>
+    <string name="spo2_short">Oxygen (SpO2)</string>
+    <string name="spo2_off">Off</string>
+    <string name="spo2_sleep">In sleep</string>
+    <string name="spo2_note">Sets when the watch measures oxygen by itself: the more it measures, the more battery it uses. Measurements taken by hand on the watch always arrive.</string>
+    <string name="workout">Workout</string>
+    <string name="workouts">Workouts</string>
+    <string name="sport_start">Start workout</string>
+    <string name="sport_note">Pick a sport: Walkly asks the watch to start. Keep the phone nearby. This is a test feature.</string>
+    <string name="sport_offline">The watch is not connected: a workout can only be started when it is.</string>
+    <string name="sport_asked">Waiting for the watch to answer…</string>
+    <string name="sport_silent">The watch did not confirm the start. Check whether the workout is running, then press End.</string>
+    <string name="sport_running">In progress</string>
+    <string name="sport_paused">Paused</string>
+    <string name="sport_ending">Ending the workout…</string>
+    <string name="sport_on_watch">In progress, started on the watch: end it there.</string>
+    <string name="sport_lost">Watch disconnected: the workout may go on by itself on the watch.</string>
+    <string name="sport_pause">Pause</string>
+    <string name="sport_resume">Resume</string>
+    <string name="sport_end">End</string>
+    <string name="sport_end_title">End the workout?</string>
+    <string name="sport_end_text">The workout ends on the watch too.</string>
+    <string name="workouts_none">No workouts yet. Do one on the watch: it appears here by itself after the history is read.</string>
+    <string name="workout_unknown">The watch uses a format for this sport that Walkly does not know yet. The file stays saved.</string>
+    <string name="duration">Duration</string>
+    <string name="heart_avg">Average heart rate</string>
+    <string name="heart_max">Maximum heart rate</string>
+    <string name="heart_min">Minimum heart rate</string>
+    <string name="pace_avg">Average pace</string>
+    <string name="pace_best">Best pace</string>
+    <string name="speed_avg">Average speed</string>
+    <string name="speed_max">Maximum speed</string>
+    <string name="kcal_total">Total calories</string>
+    <string name="per_minute">" per min"</string>
+    <string name="cadence_avg">Average cadence</string>
+    <string name="cadence_max">Maximum cadence</string>
+    <string name="climb">Elevation gain</string>
+    <string name="descent">Elevation loss</string>
+    <string name="altitude_max">Maximum altitude</string>
+    <string name="strokes">Strokes</string>
+    <string name="stroke_rate">Average stroke rate</string>
+    <string name="laps">Laps</string>
+    <string name="pool">Pool length</string>
+    <string name="swolf">Average SWOLF</string>
+    <string name="jumps">Jumps</string>
+    <string name="jump_rate">Average jump rate</string>
+    <string name="effect_aerobic">Aerobic effect</string>
+    <string name="effect_anaerobic">Anaerobic effect</string>
+    <string name="training_load">Training load</string>
+    <string name="vo2max">VO2 max</string>
+    <string name="recovery">Recovery time</string>
+    <string name="route">Route</string>
+    <string name="route_note">The map comes from openstreetmap.org, which sees the area of the workout and your Internet address. The route stays on the phone. Green is the start, red the finish.</string>
+    <string name="map_failed">Part of the map did not load. Open the workout again when you are online.</string>
+    <string name="zones">Heart rate zones</string>
+    <string name="zone1">Warm up</string>
+    <string name="zone2">Fat burn</string>
+    <string name="zone3">Aerobic</string>
+    <string name="zone4">Anaerobic</string>
+    <string name="zone5">Extreme</string>
+    <string-array name="sports">
+        <item>-3|Treadmill</item>
+        <item>1|Running</item>
+        <item>2|Walking</item>
+        <item>3|Hiking</item>
+        <item>4|Trekking</item>
+        <item>5|Trail running</item>
+        <item>6|Cycling</item>
+        <item>7|Indoor cycling</item>
+        <item>8|Free training</item>
+        <item>9|Pool swimming</item>
+        <item>10|Open water swimming</item>
+        <item>11|Elliptical</item>
+        <item>12|Yoga</item>
+        <item>13|Rowing machine</item>
+        <item>14|Jump rope</item>
+        <item>15|Outdoor walking</item>
+        <item>16|HIIT</item>
+        <item>17|Triathlon</item>
+        <item>100|Sailing</item>
+        <item>101|Paddleboarding</item>
+        <item>102|Water polo</item>
+        <item>105|Kayaking</item>
+        <item>106|Rafting</item>
+        <item>107|Rowing</item>
+        <item>110|Diving</item>
+        <item>112|Snorkeling</item>
+        <item>113|Kitesurfing</item>
+        <item>200|Rock climbing</item>
+        <item>201|Skateboarding</item>
+        <item>202|Roller skating</item>
+        <item>203|Parkour</item>
+        <item>206|BMX</item>
+        <item>207|Race walking</item>
+        <item>300|Stair climber</item>
+        <item>301|Stairs</item>
+        <item>302|Stepper</item>
+        <item>303|Core training</item>
+        <item>304|Flexibility</item>
+        <item>305|Pilates</item>
+        <item>306|Gymnastics</item>
+        <item>307|Stretching</item>
+        <item>308|Strength training</item>
+        <item>309|Cross training</item>
+        <item>310|Aerobics</item>
+        <item>311|Physical training</item>
+        <item>313|Dumbbells</item>
+        <item>314|Barbell</item>
+        <item>315|Weightlifting</item>
+        <item>316|Deadlift</item>
+        <item>317|Burpees</item>
+        <item>318|Sit-ups</item>
+        <item>319|Functional training</item>
+        <item>320|Upper body</item>
+        <item>321|Lower body</item>
+        <item>322|Abs</item>
+        <item>323|Back</item>
+        <item>324|Spinning</item>
+        <item>326|Step aerobics</item>
+        <item>327|Horizontal bar</item>
+        <item>328|Parallel bars</item>
+        <item>331|Battle rope</item>
+        <item>333|Indoor walking</item>
+        <item>399|Indoor fitness</item>
+        <item>401|Belly dance</item>
+        <item>402|Ballet</item>
+        <item>403|Street dance</item>
+        <item>404|Zumba</item>
+        <item>407|Latin dance</item>
+        <item>408|Hip hop</item>
+        <item>411|Ballroom dance</item>
+        <item>412|Modern dance</item>
+        <item>499|Dance</item>
+        <item>500|Boxing</item>
+        <item>501|Wrestling</item>
+        <item>502|Martial arts</item>
+        <item>503|Tai chi</item>
+        <item>504|Muay Thai</item>
+        <item>505|Judo</item>
+        <item>506|Taekwondo</item>
+        <item>507|Karate</item>
+        <item>508|Kickboxing</item>
+        <item>510|Fencing</item>
+        <item>511|Jujitsu</item>
+        <item>600|Football</item>
+        <item>601|Basketball</item>
+        <item>602|Volleyball</item>
+        <item>603|Baseball</item>
+        <item>605|American football</item>
+        <item>606|Hockey</item>
+        <item>607|Table tennis</item>
+        <item>608|Badminton</item>
+        <item>609|Tennis</item>
+        <item>611|Handball</item>
+        <item>612|Bowling</item>
+        <item>613|Squash</item>
+        <item>614|Billiards</item>
+        <item>616|Beach football</item>
+        <item>617|Beach volleyball</item>
+        <item>619|Golf</item>
+        <item>621|Futsal</item>
+        <item>623|Bocce</item>
+        <item>700|Ice skating</item>
+        <item>704|Ice hockey</item>
+        <item>706|Sledding</item>
+        <item>707|Indoor ice skating</item>
+        <item>708|Snowboarding</item>
+        <item>709|Skiing</item>
+        <item>800|Archery</item>
+        <item>801|Darts</item>
+        <item>802|Horse riding</item>
+        <item>804|Hula hoop</item>
+        <item>806|Fishing</item>
+        <item>807|Frisbee</item>
+        <item>10000|Equestrian</item>
+        <item>10001|Athletics</item>
+    </string-array>
+    <string name="alarms">Alarms</string>
+    <string name="alarm">Alarm</string>
+    <string name="alarm_new">New alarm</string>
+    <string name="alarm_add">Add an alarm</string>
+    <string name="alarm_none">There are no alarms on the watch.</string>
+    <string name="alarm_reading">Reading the alarms from the watch…</string>
+    <string name="alarm_no_list">The watch did not send its alarms. Pull the page down to try again.</string>
+    <string name="alarm_max">The watch holds up to %1$d alarms: there are %2$d now.</string>
+    <string name="alarm_away">Alarms live on the watch: the ones already set ring without the phone too. Seeing and changing them needs the connection.</string>
+    <string name="alarm_waiting">Waiting for the watch to confirm…</string>
+    <string name="alarm_unconfirmed">The watch did not confirm the change. The list shows the alarms it has now.</string>
+    <string name="alarm_outdated">The alarms changed on the watch in the meantime, so nothing was modified. Check the list and try again.</string>
+    <string name="alarm_repeat">Repeat</string>
+    <string name="alarm_once">Once</string>
+    <string name="alarm_daily">Every day</string>
+    <string name="alarm_days">Days</string>
+    <string name="alarm_weekdays">Monday to Friday</string>
+    <string name="alarm_weekend">Saturday and Sunday</string>
+    <string name="alarm_other">Repeat set on the watch</string>
+    <string name="alarm_pick">Choose at least one day.</string>
+    <string name="alarm_save">Save</string>
+    <string name="alarm_delete">Delete</string>
+    <string name="alarm_delete_title">Delete the alarm?</string>
+    <string name="alarm_delete_text">The %1$s alarm will be removed from the watch.</string>
+    <string name="alarm_hour">Hour</string>
+    <string name="alarm_minute">Minutes</string>
+    <string name="phone_steps">Phone steps</string>
+    <string name="phone_steps_on">Count phone steps too</string>
+    <string name="phone_steps_today">From the phone today</string>
+    <string name="phone_steps_note">They count when the watch is not on your wrist. If you carry both, only the watch counts, so the same walk is never added twice.</string>
+    <string name="phone_steps_none">Health Connect has no steps counted by this phone yet. It needs Android 14 or later and the Steps permission.</string>
+    <string name="from_phone">%1$s from the phone</string>
+    <string name="about">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_license">License</string>
+    <string name="about_source">Source code</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_no_browser">No browser found</string>
+    <string name="about_unofficial">Walkly is an independent project. It is not made, endorsed or supported by Xiaomi. Xiaomi, Redmi and Mi Fitness are trademarks of their owners.</string>
+    <string name="about_warranty">Copyright (C) 2026 gipasipoca-source and the Gadgetbridge authors. It is free software, with no warranty. It is not a medical device: its values are for information, not for diagnosis.</string>
+    <string name="about_gadgetbridge">The way Walkly talks to the watch comes from the work of José Rebelo, Andreas Shimokawa, Yoran Vulker, Dany Mestas and the other Gadgetbridge authors. Thank you.</string>
+    <string name="faces">Watch faces</string>
+    <string name="faces_away">The watch must be connected to see and change them.</string>
+    <string name="faces_reading">Reading the faces from the watch…</string>
+    <string name="faces_none">The watch did not send its list of faces.</string>
+    <string name="faces_waiting">Changing the watch face…</string>
+    <string name="faces_unconfirmed">The watch did not confirm the change. Check which face it shows and try again.</string>
+    <string name="faces_active">Active</string>
+    <string name="faces_unnamed">Watch face %1$s</string>
+    <string name="faces_note">These are the faces already on the watch. Tap the one you want to use.</string>
+    <string name="faces_more">More watch faces</string>
+    <string name="faces_more_note">Download a .face file for the Redmi Watch 6 from one of the collections below, then choose it here. They are made by enthusiasts, not by Xiaomi or Walkly.</string>
+    <string name="faces_file">Choose the file</string>
+    <string name="faces_file_other">Choose another file</string>
+    <string name="faces_file_reading">Checking the file…</string>
+    <string name="faces_site1">99 free faces</string>
+    <string name="faces_site2">12 for Redmi Watch 6</string>
+    <string name="faces_new">New watch face</string>
+    <string name="faces_preview">Preview of %1$s</string>
+    <string name="faces_size">%1$s MB</string>
+    <string name="faces_install">Install</string>
+    <string name="faces_ask_title">Install on the watch?</string>
+    <string name="faces_ask_text">The file is made for the screen of the Redmi Watch 6, but Walkly cannot guarantee that it works. In the worst case a faulty face can lock up the watch.</string>
+    <string name="faces_risk">The screen matches the Redmi Watch 6. Keep the watch near the phone until it ends.</string>
+    <string name="faces_there">It is already on the watch: find it in the Watch faces list.</string>
+    <string name="faces_battery">The watch needs at least 30% battery to install.</string>
+    <string name="faces_sending">Sending to the watch: %1$d%%</string>
+    <string name="faces_sending_note">Keep the watch near. It can take a few minutes.</string>
+    <string name="faces_checking">File sent. Waiting for the watch to list it…</string>
+    <string name="faces_done">Installed. Tap it in the list to use it.</string>
+    <string name="faces_refused">The watch did not accept the file. It may be out of space.</string>
+    <string name="faces_failed">Sending stopped: the face was not installed.</string>
+    <string name="faces_unlisted">File sent, but the watch does not list it. Check on the watch.</string>
+    <string name="faces_open_list">Open the list</string>
+    <string name="faces_unreadable">This file cannot be read.</string>
+    <string name="faces_not_a_face">This file is not a watch face. A .face file is needed: if you downloaded a .zip archive, open it and extract the file first.</string>
+    <string name="faces_other_screen">This face is not for the screen of the Redmi Watch 6. Walkly will not install it, because it could lock up the watch.</string>
+    <string name="faces_too_big">The file is too big.</string>
+    <string name="faces_no_picker">No app to choose files</string>
+    <string name="health">Monitoring</string>
+    <string name="health_away">The watch must be connected to see and change what it measures.</string>
+    <string name="health_reading">Reading the settings from the watch…</string>
+    <string name="health_none">The watch did not send its settings.</string>
+    <string name="heart_smart">Smart</string>
+    <string name="heart_every">Every %1$d min</string>
+    <string name="heart_off">Off</string>
+    <string name="heart_note">How often the watch measures your heart rate by itself. More often uses more battery. With Smart the watch decides.</string>
+    <string name="heart_high">High heart rate alert</string>
+    <string name="heart_low">Low heart rate alert</string>
+    <string name="heart_irregular">Irregular rhythm alert</string>
+    <string name="heart_alert_note">The watch alerts you when your resting heart rate crosses the limit, in beats per minute. It is not a medical device.</string>
+    <string name="stress_switch">All-day measurement</string>
+    <string name="stress_relax">Relax reminder</string>
+    <string name="sleep_advanced">Advanced monitoring</string>
+    <string name="sleep_breathing">Breathing quality</string>
+    <string name="sleep_respiration">Breathing rate</string>
+    <string name="sleep_note">Advanced monitoring uses your heart rate to tell sleep stages better, REM included. It uses more battery at night.</string>
+    <string name="alarm_smart">Smart alarm</string>
+    <string name="alarm_smart_short">smart</string>
+    <string name="alarm_smart_note">The watch can ring a little before the chosen time if it finds you in light sleep. Wear it while you sleep.</string>
+    <string name="sky_clear">Clear</string>
+    <string name="sky_partly">Partly cloudy</string>
+    <string name="sky_cloudy">Cloudy</string>
+    <string name="sky_showers">Showers</string>
+    <string name="sky_storm">Thunderstorm</string>
+    <string name="sky_hail">Thunderstorm with hail</string>
+    <string name="sky_light_rain">Light rain</string>
+    <string name="sky_rain">Rain</string>
+    <string name="sky_heavy_rain">Heavy rain</string>
+    <string name="sky_snow_showers">Snow showers</string>
+    <string name="sky_light_snow">Light snow</string>
+    <string name="sky_snow">Snow</string>
+    <string name="sky_heavy_snow">Heavy snow</string>
+    <string name="sky_fog">Fog</string>
+    <string name="sky_freezing_rain">Freezing rain</string>
+    <string name="weather_late">Forecast not here yet ›</string>
+    <string name="weather_humidity">Humidity %1$d%%</string>
+    <string name="weather_air">air %1$s</string>
+    <string name="guide">How to connect the watch</string>
+    <string name="guide_find">How to find the key</string>
+    <string name="guide_copy">Copy the command</string>
+    <string name="guide_intro">The watch only talks to apps that know its key, also called token. Xiaomi\'s servers create it when you pair the watch with Mi Fitness. Here you read it from your Xiaomi account, all on the phone: you do it only once.\n\nDon\'t give the key to anyone and keep it out of screenshots.</string>
+    <string name="guide_before">1. Before you start</string>
+    <string name="guide_before_text">• The watch must already be paired in Mi Fitness.\n• Don\'t remove it from Mi Fitness or from Bluetooth, and don\'t reset it: the key would change.\n• Have the Xiaomi account and password you use in Mi Fitness ready.</string>
+    <string name="guide_termux">2. Install Termux</string>
+    <string name="guide_termux_text">Termux is a free app that runs commands on the phone. Get it from F-Droid: the one on the Play Store is an experimental version. If Android asks, allow installing from the browser.</string>
+    <string name="guide_termux_open">Open F-Droid</string>
+    <string name="guide_prepare">3. Prepare Termux</string>
+    <string name="guide_prepare_text">Copy the command, open Termux, touch and hold the screen, tap Paste and press Enter. It takes a few minutes. If it asks something, press Enter for the suggested answer.</string>
+    <string name="guide_run">4. Start the program that reads the key</string>
+    <string name="guide_run_text">It is called Xiaomi Cloud Tokens Extractor, it is independent from Walkly and its code is public. The command downloads one exact version and stops if the file is different. Paste it in Termux and press Enter.</string>
+    <string name="guide_run_source">See the program on GitHub</string>
+    <string name="guide_login">5. Sign in to your Xiaomi account</string>
+    <string name="guide_login_text">• At the p/q question type q and press Enter. Ignore the QR code.\n• Touch and hold the screen, tap More, then Select URL, and choose the long link with account.xiaomi.com.\n• Sign in in the browser with your Mi Fitness account and confirm. Don\'t close Termux.\n• Go back to Termux. When you see Logged in, press Enter at the question about the server.</string>
+    <string name="guide_key">6. Copy the key into Walkly</string>
+    <string name="guide_key_text">• In Termux look for the name of your watch, for example REDMI Watch 6.\n• Copy the 32 characters next to TOKEN, not the ones of BLE KEY.\n• In Walkly open Watch, paste the key and press Save the key.</string>
+    <string name="guide_link">7. Connect the watch</string>
+    <string name="guide_link_text">• Force stop Mi Fitness: Android Settings, Apps, Mi Fitness, Force stop. The watch talks to one app at a time.\n• Turn on Bluetooth and wear the watch.\n• In Walkly open Watch, allow Bluetooth and press Connect.\n• Once connected, set Walkly\'s battery use to Unrestricted, so Android doesn\'t interrupt it.</string>
+    <string name="guide_clean">8. Remove the traces</string>
+    <string name="guide_clean_text">Delete the key from the keyboard\'s clipboard. In Termux press Enter to finish, then paste this command. If you only needed Termux for this, you can uninstall it.</string>
+    <string name="guide_help">If something goes wrong</string>
+    <string name="guide_help_text">• Unable to log in: the link has expired. Repeat step 4 and sign in right away.\n• FAILED after the download: the file is not the expected one. Don\'t run it.\n• No devices found: normal for some servers. If the watch is on none of them, check that you used your Mi Fitness account.\n• The key is not the one of this watch: you copied BLE KEY, or the watch was paired again. Repeat from step 4.\n• The connection doesn\'t start: force stop Mi Fitness again and retry.</string>
+    <string name="log_heading">Support</string>
+    <string name="log_copy">Copy log</string>
+    <string name="log_note">If the connection doesn\'t work, copy the log of its steps to get help. It does not contain the key, the watch\'s address, health values or notification texts.</string>
+    <string name="log_none">The log is empty: it fills up when Walkly connects to the watch.</string>
+    <string name="estimate">estimate</string>
+    <string name="weight">Weight</string>
+    <string name="height">Height (optional)</string>
+    <string name="body_note">For the steps counted only by the phone Walkly estimates the distance and, with your weight, the calories, and adds them to those of the watch. The step length comes from the watch; the height is used only if that is missing. Both stay on this phone.</string>
+    <string name="activity_note">Activity adds up workouts and the minutes walked outside workouts at 100 steps per minute or more. Those minutes are an estimate.</string>
+    <string name="cards">Move the cards in Steps</string>
+    <string name="cards_done">Done</string>
+    <string name="cards_reset">Original layout</string>
+    <string name="cards_rings">Today\'s rings</string>
+    <string name="cards_note">Touch and hold a card, then drag it where you want. The arrows change its width, the eye hides it. Hidden cards show up only here.</string>
+    <string name="cards_up">Move earlier</string>
+    <string name="cards_down">Move later</string>
+    <string name="cards_half">Half width</string>
+    <string name="cards_wide">Full width</string>
+    <string name="cards_show">Show</string>
+    <string name="cards_hide">Hide</string>
+    <string name="weather_in_steps">Show the card in Steps</string>
+</resources>

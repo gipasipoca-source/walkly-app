@@ -1,0 +1,38 @@
+name: Walkly APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Scarica il progetto
+        uses: actions/checkout@v6
+
+      - name: Configura Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configura Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Compila APK debug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Carica APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Walkly-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

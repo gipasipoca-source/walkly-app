@@ -1,0 +1,78 @@
+name: Walkly pubblica
+
+# Avviato a mano: APK firmato negli "Artifacts". Con un'etichetta "v…": anche una bozza di release, che si pubblica a mano.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Scarica il progetto
+        uses: actions/checkout@v6
+
+      - name: Configura Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # La chiave è nel segreto WALKLY_KEY: chiave privata e certificato in formato PEM, in base64.
+      - name: Prepara la firma
+        env:
+          WALKLY_KEY: ${{ secrets.WALKLY_KEY }}
+        run: |
+          test -n "$WALKLY_KEY" || { echo "::error::Manca il segreto WALKLY_KEY"; exit 1; }
+          umask 077
+          mkdir -p "$RUNNER_TEMP/firma"
+          cd "$RUNNER_TEMP/firma"
+          printf '%s' "$WALKLY_KEY" | tr -d '[:space:]' | base64 -d > tutto.pem
+          openssl x509 -in tutto.pem -out cert.pem
+          openssl pkcs8 -topk8 -nocrypt -in tutto.pem -outform DER -out chiave.pk8
+          rm tutto.pem
+          echo "Certificato pubblico:"
+          cat cert.pem
+          test -f "$GITHUB_WORKSPACE/signing/walkly.lineage" || { echo "::error::Manca signing/walkly.lineage per questo certificato"; exit 1; }
+
+      - name: Configura Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Compila
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Firma
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          key="$RUNNER_TEMP/firma"
+          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/allineato.apk"
+          # Il file "lineage" dice ad Android che questa chiave prende il posto di quella delle prime prove.
+          "$tools/apksigner" sign --key "$key/chiave.pk8" --cert "$key/cert.pem" \
+            --lineage signing/walkly.lineage --rotation-min-sdk-version 28 \
+            --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true \
+            --out Walkly.apk "$RUNNER_TEMP/allineato.apk"
+          rm -r "$key"
+          "$tools/apksigner" verify --min-sdk-version 29 --print-certs Walkly.apk
+          sha256sum Walkly.apk | tee Walkly.apk.sha256
+
+      - name: Carica APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Walkly
+          path: |
+            Walkly.apk
+            Walkly.apk.sha256
+          if-no-files-found: error
+
+      - name: Bozza di release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Walkly.apk Walkly.apk.sha256 --draft --verify-tag --title "Walkly ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
