@@ -21,12 +21,13 @@ Walkly is an Android app that talks **directly to a Redmi Watch 6** over Bluetoo
 ## What it does
 
 - **Today:** rings for steps, calories and activity; sleep, heart rate, distance, blood oxygen, stress, resting heart rate; charts for the day and the last 7 days.
+- **History:** every day with all its values, and charts over 15 or 30 days. Walkly keeps the daily totals until you uninstall it.
 - **Phone steps:** when the watch is not on your wrist, the steps counted by the phone fill in. The same walk is never counted twice. Distance, calories and activity for those steps are worked out from your own step length, weight and height, and marked as estimates.
 - **Your layout:** touch and hold a card to move it, change its width or hide it.
 - **Workouts:** the list from the watch, with heart rate zones and the route on a map. You can try starting one from the phone.
 - **Alarms:** see, add, change and delete the ones on the watch, smart ones too.
 - **Monitoring:** choose how often the watch measures heart rate, stress, sleep and blood oxygen.
-- **Watch faces:** switch between those on the watch, or install a `.face` file. Files not made for the screen of the Redmi Watch 6 are refused, but a faulty face could still lock up the watch: that risk is yours.
+- **Watch faces:** switch between those on the watch, uninstall the ones you added, or install new ones: 97 in the built-in gallery, or a `.face` file. Before installing you can change colors and, on many, use your own photo as background. Files not made for the screen of the Redmi Watch 6 are refused, but a faulty face could still lock up the watch: that risk is yours.
 - **On the watch:** notifications from the apps you choose, calls, weather.
 - **Home screen widget**, light and dark theme, Italian and English.
 
@@ -51,9 +52,13 @@ To update, install the new version over the old one. Uninstalling erases the key
 
 ### The key of your watch
 
-The watch only accepts apps that know its key, which Xiaomi's servers created when you paired it. You can read your own with [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor), an independent open source tool: sign in with the account you use in Mi Fitness and copy the 32 characters of **TOKEN** (not *BLE KEY*) under your watch.
+The watch only accepts apps that know its key, which Xiaomi's servers created when you paired it. There are two ways to get it, both explained step by step in **Details → How to connect the watch**.
 
-It runs on a computer, or on the phone with [Termux](https://github.com/termux/termux-app). Walkly has the same guide inside, in **Details → How to connect the watch**. The second and third lines fetch one checked version and run it only if the file is exactly that one:
+**Automatic:** press **Find the key**, sign in to Xiaomi in the browser, and Walkly finds the key and saves it. Only Xiaomi sees your password; Walkly gets a temporary permission, uses it only to look for the watch and forgets it right after. This is not an official Xiaomi feature and may stop working.
+
+**By hand:** you can read it with [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor), an independent open source tool: sign in with the account you use in Mi Fitness and copy the 32 characters of **TOKEN** (not *BLE KEY*) under your watch.
+
+It runs on a computer, or on the phone with [Termux](https://github.com/termux/termux-app). The second and third lines fetch one checked version and run it only if the file is exactly that one:
 
 ```
 pkg upgrade -y && pkg install -y python python-pillow python-pycryptodomex && pip install requests==2.32.5 colorama==0.4.6
@@ -70,9 +75,11 @@ echo "e4eb8220df0f68c945c21cde5dbc5a0a276e7a035857b568d9423788ef192a30  extracto
 Your health data stays on the phone. Walkly uses the Internet only for:
 
 - **weather**, off until you turn it on: [Open-Meteo](https://open-meteo.com) receives the city you choose or your location;
-- **the map of a workout**, when you open one that has a route: [OpenStreetMap](https://www.openstreetmap.org) receives the area shown, not the route.
+- **the map of a workout**, when you open one that has a route: [OpenStreetMap](https://www.openstreetmap.org) receives the area shown, not the route;
+- **the watch face gallery**, when you open it: GitHub receives the request for the previews and files you open;
+- **finding the watch key**, only if you choose the automatic way: you sign in on Xiaomi's site, in the browser.
 
-Like any site, both also see your IP address. Walkly only copies the history from the watch and never deletes it there.
+Like any site, they also see your IP address. Walkly only copies the history from the watch and never deletes it there.
 
 ## Something does not work?
 
@@ -96,3 +103,5 @@ Walkly is free software under the **GNU Affero General Public License, version 3
 - Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0; air quality from CAMS ENSEMBLE, Copernicus. The free service is for non-commercial use.
 - Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Place names: [GeoNames](https://www.geonames.org), CC BY 4.0, inside the app.
+- Gallery: [watch faces by Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, downloaded from the project's own releases.
+- Finding the key: derived from [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) by Piotr Machowski, MIT.

@@ -24,6 +24,7 @@ import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import kotlinx.coroutines.CancellationException
+import it.valori.walkly.watch.WatchData
 import it.valori.walkly.watch.WatchFiles
 import java.time.Duration
 import java.time.Instant
@@ -88,30 +89,80 @@ class HealthRepository(context: Context) {
 
     private fun merge(s: Snapshot, synced: Long, zone: ZoneId): Snapshot {
         val watch = WatchFiles.load(c)
-        val meters = watch.stepMeters() ?: Settings.height(c)?.let { it / 100.0 * STEP_OF_HEIGHT }
-        val weight = Settings.weight(c)
-        return watch.merge(s, synced, zone, PhoneSteps.load(c))
-            .copy(stepMeters = meters, kcalPerStep = if (meters == null || weight == null) null else weight * meters / 1000 * KCAL_PER_KG_KM)
+        val (meters, kcal) = perStep(watch)
+        return watch.merge(s, synced, zone, PhoneSteps.load(c)).copy(stepMeters = meters, kcalPerStep = kcal)
     }
 
-    /** I passi che Android conta con questo telefono, degli ultimi 7 giorni. Se la lettura fallisce resta quella di prima. */
-    private suspend fun readPhoneSteps() {
+    /** La cronologia aggiornata: rifà gli ultimi 30 giorni con quello che si può ancora leggere e tiene gli altri come sono. */
+    suspend fun diary(): List<DayLog> {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val ok = granted()
+        readPhoneSteps(Diary.DAYS)
+        val base = healthDays(today, zone, ok)
+        val watch = WatchFiles.load(c, Diary.DAYS + 2L)
+        val (meters, kcal) = perStep(watch)
+        val read = watch.logs(base, PhoneSteps.load(c, month = true), Instant.now().epochSecond, zone, meters, kcal)
+        return Diary.merge(Diary.load(c), read, base.any { it.steps != null }).also { Diary.save(c, it) }
+    }
+
+    /** I totali e le medie di ogni giorno secondo Health Connect. Fra le due app non si somma mai: vale la più aggiornata. */
+    private suspend fun healthDays(today: LocalDate, zone: ZoneId, ok: Set<String>): List<DayLog> {
+        val from = today.minusDays(Diary.DAYS - 1L)
+        val client = client()
+        if (client == null) return (0 until Diary.DAYS).map { DayLog(from.plusDays(it.toLong())) }
+        val range = TimeRangeFilter.between(from.atStartOfDay(), today.plusDays(1).atStartOfDay())
+        suspend fun <T : Any> top(a: Access, metric: AggregateMetric<T>, number: (T) -> Double) =
+            days(a, ok) { biggest(daily(client, metric, range, ORIGINS, number), daily(client, metric, range, SYNC_ORIGINS, number)) }
+        suspend fun beat(a: Access, metric: AggregateMetric<Long>) =
+            days(a, ok) { daily(client, metric, range, ORIGINS + SYNC_ORIGINS) { it.toDouble() } }
+
+        val steps = top(Access.STEPS, StepsRecord.COUNT_TOTAL) { it.toDouble() }
+        val meters = top(Access.DISTANCE, DistanceRecord.DISTANCE_TOTAL) { it.inMeters }
+        val kcal = top(Access.CALORIES, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL) { it.inKilocalories }
+        val active = top(Access.EXERCISE, ExerciseSessionRecord.EXERCISE_DURATION_TOTAL) { it.toMinutes().toDouble() }
+        val bpm = beat(Access.HEART, HeartRateRecord.BPM_AVG)
+        val low = beat(Access.HEART, HeartRateRecord.BPM_MIN)
+        val high = beat(Access.HEART, HeartRateRecord.BPM_MAX)
+        val resting = beat(Access.RESTING, RestingHeartRateRecord.BPM_AVG)
+        val sleep = days(Access.SLEEP, ok) {
+            nights(sleepSessions(client, from, Instant.now(), zone, SYNC_ORIGINS), zone) + nights(sleepSessions(client, from, Instant.now(), zone, ORIGINS), zone)
+        }
+        val spo2 = days(Access.SPO2, ok) {
+            val found = HashMap<LocalDate, ArrayList<Double>>()
+            all(client, OxygenSaturationRecord::class, TimeRangeFilter.between(from.atStartOfDay(zone).toInstant(), Instant.now()), ORIGINS + SYNC_ORIGINS) {
+                found.getOrPut(it.time.atZone(zone).toLocalDate()) { ArrayList() } += it.percentage.value
+            }
+            found.mapValues { it.value.average() }
+        }
+        return (0 until Diary.DAYS).map { from.plusDays(it.toLong()) }.map { d ->
+            DayLog(
+                d, steps[d], meters = meters[d], kcal = kcal[d], activity = active[d], sleep = sleep[d],
+                bpm = bpm[d], bpmLow = low[d], bpmHigh = high[d], resting = resting[d], spo2 = spo2[d],
+            )
+        }
+    }
+
+    /** Quanti metri e quante calorie attive vale un passo; null = non si sa. */
+    private fun perStep(watch: WatchData): Pair<Double?, Double?> {
+        val meters = watch.stepMeters() ?: Settings.height(c)?.let { it / 100.0 * STEP_OF_HEIGHT }
+        val weight = Settings.weight(c)
+        return meters to (if (meters == null || weight == null) null else weight * meters / 1000 * KCAL_PER_KG_KM)
+    }
+
+    /** I passi che Android conta con questo telefono, degli ultimi [days] giorni. Se la lettura fallisce resta quella di prima. */
+    private suspend fun readPhoneSteps(days: Int = WEEK) {
         if (!Settings.phoneSteps(c) || Access.STEPS.permission !in granted()) return PhoneSteps.clear(c)
         val client = client() ?: return
         try {
-            val from = LocalDate.now().minusDays(6).atStartOfDay(ZoneId.systemDefault()).toInstant()
+            val from = LocalDate.now().minusDays(days - 1L).atStartOfDay(ZoneId.systemDefault()).toInstant()
             val range = TimeRangeFilter.between(from, Instant.now())
             val pieces = ArrayList<PhoneSteps.Piece>()
-            var token: String? = null
-            do {
-                val page = client.readRecords(ReadRecordsRequest(StepsRecord::class, range, pageSize = 5000, pageToken = token))
-                for (r in page.records) {
-                    val origin = r.metadata.dataOrigin.packageName
-                    if (PhoneSteps.isPhone(origin)) pieces += PhoneSteps.Piece(r.startTime.epochSecond, r.endTime.epochSecond, r.count, origin)
-                }
-                token = page.pageToken
-            } while (!token.isNullOrEmpty())
-            PhoneSteps.of(pieces).save(c)
+            all(client, StepsRecord::class, range) { r ->
+                val origin = r.metadata.dataOrigin.packageName
+                if (PhoneSteps.isPhone(origin)) pieces += PhoneSteps.Piece(r.startTime.epochSecond, r.endTime.epochSecond, r.count, origin)
+            }
+            PhoneSteps.of(pieces).save(c, month = days > WEEK)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -213,8 +264,8 @@ class HealthRepository(context: Context) {
             }
             Metric.of(nights[today])
         }
-        val stepDays = days(Access.STEPS, ok) { biggest(daily(client, StepsRecord.COUNT_TOTAL, week, ORIGINS), daily(client, StepsRecord.COUNT_TOTAL, week, SYNC_ORIGINS)) }
-        val bpmDays = days(Access.HEART, ok) { daily(client, HeartRateRecord.BPM_AVG, week, ORIGINS + SYNC_ORIGINS) }
+        val stepDays = days(Access.STEPS, ok) { biggest(daily(client, StepsRecord.COUNT_TOTAL, week, ORIGINS) { it.toDouble() }, daily(client, StepsRecord.COUNT_TOTAL, week, SYNC_ORIGINS) { it.toDouble() }) }
+        val bpmDays = days(Access.HEART, ok) { daily(client, HeartRateRecord.BPM_AVG, week, ORIGINS + SYNC_ORIGINS) { it.toDouble() } }
 
         val history = (0L..6L).map { i ->
             val d = from.plusDays(i)
@@ -259,10 +310,22 @@ class HealthRepository(context: Context) {
     private fun biggest(a: Map<LocalDate, Double>, b: Map<LocalDate, Double>): Map<LocalDate, Double> =
         (a.keys + b.keys).associateWith { maxOf(a[it] ?: 0.0, b[it] ?: 0.0) }
 
-    private suspend fun daily(client: HealthConnectClient, metric: AggregateMetric<Long>, range: TimeRangeFilter, origins: Set<DataOrigin>): Map<LocalDate, Double> {
+    /** Tutti i record di un tipo, una pagina alla volta. */
+    private suspend fun <T : Record> all(client: HealthConnectClient, type: KClass<T>, range: TimeRangeFilter, origins: Set<DataOrigin> = emptySet(), use: (T) -> Unit) {
+        var token: String? = null
+        do {
+            val page = client.readRecords(ReadRecordsRequest(type, range, origins, pageSize = 5000, pageToken = token))
+            page.records.forEach(use)
+            token = page.pageToken
+        } while (!token.isNullOrEmpty())
+    }
+
+    private suspend fun <T : Any> daily(
+        client: HealthConnectClient, metric: AggregateMetric<T>, range: TimeRangeFilter, origins: Set<DataOrigin>, number: (T) -> Double,
+    ): Map<LocalDate, Double> {
         val out = HashMap<LocalDate, Double>()
         for (g in client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(metric), range, Period.ofDays(1), origins))) {
-            g.result[metric]?.let { out[g.startTime.toLocalDate()] = it.toDouble() }
+            g.result[metric]?.let { out[g.startTime.toLocalDate()] = number(it) }
         }
         return out
     }
@@ -286,6 +349,8 @@ class HealthRepository(context: Context) {
     }
 
     companion object {
+        private const val WEEK = 7
+
         /** Costo di un chilometro in piano oltre al riposo, per kg: 0,1 ml di ossigeno al metro (formula ACSM), 5 kcal al litro. */
         private const val KCAL_PER_KG_KM = 0.5
 

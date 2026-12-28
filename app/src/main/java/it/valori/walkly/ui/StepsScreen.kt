@@ -100,6 +100,7 @@ fun StepsScreen(
     scroll: ScrollState = rememberScrollState(),
     onEditing: (Boolean) -> Unit = {},
     onSlots: (List<Slot>) -> Unit = {},
+    onDiary: () -> Unit = {},
 ) {
     val c = LocalText.current
     // I permessi di Health Connect contano solo per chi legge da lì: con l'orologio un dato che manca è solo un dato che manca.
@@ -204,15 +205,10 @@ fun StepsScreen(
                         listOf(true to str(R.string.today), false to str(R.string.week)),
                         onlyToday, Modifier.padding(bottom = 10.dp),
                     ) { onlyToday = it; Settings.setChartToday(c, it) }
-                    Segments(
-                        listOf(
-                            Series.STEPS to str(R.string.steps), Series.HEART to str(R.string.heart),
-                            Series.SLEEP to str(R.string.sleep), Series.STRESS to str(R.string.stress),
-                        ),
-                        series, Modifier.padding(bottom = 14.dp),
-                    ) { series = it }
+                    SeriesPicker(series) { series = it }
                     if (onlyToday) DayChart(today?.takeIf { it.date == LocalDate.now() }, series, snap?.steps, snap?.sleep, snap?.phone?.extra ?: 0.0)
                     else HistoryChart(snap?.history ?: emptyList(), series)
+                    Btn(str(R.string.diary), secondary = true, onClick = onDiary)
                 }
             }
         }

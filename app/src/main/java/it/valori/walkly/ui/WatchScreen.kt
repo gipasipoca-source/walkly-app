@@ -45,7 +45,8 @@ fun WatchScreen(
     onWeather: () -> Unit,
     onFaces: () -> Unit,
     onHealth: () -> Unit,
-    onGuide: () -> Unit,
+    /** true = la guida del modo automatico, false = quella di Termux. */
+    onGuide: (Boolean) -> Unit,
 ) {
     val c = LocalText.current
     var leaving by remember { mutableStateOf(false) }
@@ -70,6 +71,12 @@ fun WatchScreen(
     if (!hasKey) {
         Heading(str(R.string.watch_key))
         PadCard {
+            T(str(R.string.key_auto), type(18.0, FontWeight.Bold), colors.text, Modifier.padding(bottom = 8.dp))
+            Note(str(R.string.key_auto_text))
+            Btn(str(R.string.find_start)) { onGuide(true) }
+        }
+        PadCard {
+            T(str(R.string.key_manual), type(18.0, FontWeight.Bold), colors.text, Modifier.padding(bottom = 12.dp))
             var text by remember { mutableStateOf("") }
             var wrong by remember { mutableStateOf(false) }
             val label = str(R.string.watch_key)
@@ -86,7 +93,7 @@ fun WatchScreen(
             if (wrong) T(str(R.string.watch_key_bad), type(13.0, FontWeight.SemiBold, line = 1.5), colors.low, Modifier.padding(top = 10.dp))
             Note(str(R.string.watch_key_note), Modifier.padding(top = 10.dp))
             Btn(str(R.string.watch_key_save), enabled = text.isNotBlank()) { if (onKey(text)) text = "" else wrong = true }
-            Btn(str(R.string.guide_find), secondary = true, onClick = onGuide)
+            Btn(str(R.string.guide_find), secondary = true) { onGuide(false) }
         }
     }
 

@@ -21,12 +21,13 @@ Walkly è un'app Android che parla **direttamente con un Redmi Watch 6** via Blu
 ## Cosa fa
 
 - **Oggi:** cerchi per passi, calorie e attività; sonno, battito, distanza, ossigeno, stress, frequenza a riposo; grafici del giorno e degli ultimi 7 giorni.
+- **Cronologia:** ogni giorno con tutti i suoi valori, e i grafici di 15 o 30 giorni. Walkly conserva i totali di ogni giorno finché non la disinstalli.
 - **Passi del telefono:** quando l'orologio non è al polso contano quelli del telefono. La stessa camminata non entra mai due volte. Distanza, calorie e attività di quei passi si ricavano dalla lunghezza del tuo passo, dal peso e dall'altezza, e sono segnate come stime.
 - **Come vuoi tu:** tieni premuta una scheda per spostarla, cambiarne la larghezza o nasconderla.
 - **Allenamenti:** l'elenco dall'orologio, con zone del battito e percorso sulla mappa. Puoi provare ad avviarne uno dal telefono.
 - **Sveglie:** vedi, aggiungi, cambi ed elimini quelle dell'orologio, anche intelligenti.
 - **Monitoraggio:** scegli ogni quanto l'orologio misura battito, stress, sonno e ossigeno.
-- **Watchface:** passi da una all'altra tra quelle dell'orologio, o ne installi una da un file `.face`. I file non adatti allo schermo del Redmi Watch 6 sono rifiutati, ma una watchface difettosa potrebbe comunque bloccare l'orologio: il rischio è tuo.
+- **Watchface:** passi da una all'altra tra quelle dell'orologio, disinstalli quelle aggiunte da te, o ne installi di nuove: 97 dalla galleria interna, oppure un file `.face`. Prima di installarla puoi cambiarne i colori e, in molte, usare una tua foto come sfondo. I file non adatti allo schermo del Redmi Watch 6 sono rifiutati, ma una watchface difettosa potrebbe comunque bloccare l'orologio: il rischio è tuo.
 - **Sull'orologio:** notifiche delle app che scegli, chiamate, meteo.
 - **Widget**, tema chiaro e scuro, italiano e inglese.
 
@@ -51,9 +52,13 @@ Per aggiornare, installa la nuova versione sopra la vecchia. Disinstallando perd
 
 ### La chiave dell'orologio
 
-L'orologio accetta solo le app che conoscono la sua chiave, creata dai server Xiaomi quando lo hai abbinato. Puoi leggere la tua con [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor), un programma indipendente e a codice aperto: accedi con l'account che usi in Mi Fitness e copia i 32 caratteri di **TOKEN** (non *BLE KEY*) sotto il tuo orologio.
+L'orologio accetta solo le app che conoscono la sua chiave, creata dai server Xiaomi quando lo hai abbinato. Ci sono due modi per averla, spiegati passo a passo in **Dettagli → Come collegare l'orologio**.
 
-Funziona su un computer, oppure sul telefono con [Termux](https://github.com/termux/termux-app). La stessa guida è dentro Walkly, in **Dettagli → Come collegare l'orologio**. La seconda e la terza riga scaricano una versione controllata e la avviano solo se il file è proprio quello:
+**Automatico:** premi **Trova la chiave**, entri nel tuo account Xiaomi dal browser, e Walkly trova la chiave e la salva. La password la vede solo Xiaomi; Walkly riceve un permesso temporaneo, lo usa solo per cercare l'orologio e lo dimentica subito dopo. Non è una via ufficiale di Xiaomi e può smettere di funzionare.
+
+**A mano:** puoi leggerla con [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor), un programma indipendente e a codice aperto: accedi con l'account che usi in Mi Fitness e copia i 32 caratteri di **TOKEN** (non *BLE KEY*) sotto il tuo orologio.
+
+Funziona su un computer, oppure sul telefono con [Termux](https://github.com/termux/termux-app). La seconda e la terza riga scaricano una versione controllata e la avviano solo se il file è proprio quello:
 
 ```
 pkg upgrade -y && pkg install -y python python-pillow python-pycryptodomex && pip install requests==2.32.5 colorama==0.4.6
@@ -70,9 +75,11 @@ echo "e4eb8220df0f68c945c21cde5dbc5a0a276e7a035857b568d9423788ef192a30  extracto
 I tuoi dati restano sul telefono. Walkly usa Internet solo per:
 
 - **il meteo**, spento finché non lo attivi: [Open-Meteo](https://open-meteo.com) riceve la città che scegli o la tua posizione;
-- **la mappa di un allenamento**, quando ne apri uno con un percorso: [OpenStreetMap](https://www.openstreetmap.org) riceve la zona mostrata, non il percorso.
+- **la mappa di un allenamento**, quando ne apri uno con un percorso: [OpenStreetMap](https://www.openstreetmap.org) riceve la zona mostrata, non il percorso;
+- **la galleria di watchface**, quando la apri: GitHub riceve la richiesta delle anteprime e dei file che apri;
+- **trovare la chiave dell'orologio**, solo se scegli il modo automatico: l'accesso avviene nel browser, sul sito di Xiaomi.
 
-Come ogni sito, tutti e due vedono anche il tuo indirizzo IP. Walkly copia soltanto lo storico dell'orologio e non lo cancella mai.
+Come ogni sito, anche questi vedono il tuo indirizzo IP. Walkly copia soltanto lo storico dell'orologio e non lo cancella mai.
 
 ## Qualcosa non va?
 
@@ -96,3 +103,5 @@ Walkly è software libero con licenza **GNU Affero General Public License, versi
 - Dati meteo di [Open-Meteo](https://open-meteo.com), CC BY 4.0; qualità dell'aria da CAMS ENSEMBLE, Copernicus. Il servizio gratuito è per usi non commerciali.
 - Mappa © [autori di OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Nomi delle località: [GeoNames](https://www.geonames.org), CC BY 4.0, dentro l'app.
+- Galleria: [watchface di Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, scaricate dalle release del suo progetto.
+- Ricerca della chiave: ricavata da [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) di Piotr Machowski, MIT.

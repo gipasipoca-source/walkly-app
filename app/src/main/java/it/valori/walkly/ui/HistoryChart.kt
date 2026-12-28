@@ -50,35 +50,37 @@ import kotlin.math.roundToInt
 
 enum class Series { STEPS, SLEEP, HEART, STRESS }
 
-/** Storico di 7 giorni con lo stile del grafico "Consumi" di Voltly. Un giorno senza dati resta vuoto, non vale 0. */
+internal fun Day.of(series: Series): Double? = when (series) {
+    Series.STEPS -> steps
+    Series.SLEEP -> sleepMin
+    Series.HEART -> bpm
+    Series.STRESS -> stress
+}
+
+internal fun valueText(c: android.content.Context, series: Series, v: Double): String = when (series) {
+    Series.STEPS -> it.valori.walkly.Lang.s(c, R.string.n_steps, Format.steps(c, v))
+    Series.SLEEP -> Format.duration(v)
+    Series.HEART -> Format.number(c, v) + " bpm"
+    Series.STRESS -> stressText(c, v)
+}
+
+/** Storico di più giorni con lo stile del grafico "Consumi" di Voltly. Un giorno senza dati resta vuoto, non vale 0. */
 @Composable
-fun HistoryChart(days: List<Day>, series: Series) {
+fun HistoryChart(days: List<Day>, series: Series, none: String = str(R.string.no_data_week)) {
     val c = LocalText.current
     val palette = colors
     val measurer = rememberTextMeasurer()
-    var picked by remember(series) { mutableStateOf<Int?>(null) }
+    var picked by remember(series, days.size) { mutableStateOf<Int?>(null) }
 
-    val values = days.map {
-        when (series) {
-            Series.STEPS -> it.steps
-            Series.SLEEP -> it.sleepMin
-            Series.HEART -> it.bpm
-            Series.STRESS -> it.stress
-        }
-    }
+    val values = days.map { it.of(series) }
     val known = values.filterNotNull()
     val tint = { v: Double -> tint(palette, series, v) }
     if (known.isEmpty()) {
-        T(str(R.string.no_data_week), type(13.0, line = 1.5), palette.muted, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
+        T(none, type(13.0, line = 1.5), palette.muted, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
         return
     }
 
-    fun text(v: Double): String = when (series) {
-        Series.STEPS -> c.getString(R.string.n_steps, Format.steps(c, v))
-        Series.SLEEP -> Format.duration(v)
-        Series.HEART -> Format.number(c, v) + " bpm"
-        Series.STRESS -> stressText(c, v)
-    }
+    fun text(v: Double): String = valueText(c, series, v)
 
     // Lettura sopra il grafico: il giorno toccato, altrimenti l'ultimo giorno con un dato.
     val index = picked ?: values.indexOfLast { it != null }
@@ -145,9 +147,11 @@ fun HistoryChart(days: List<Day>, series: Series) {
             val label = measurer.measure(axis(c, series, v), small)
             drawText(label, topLeft = Offset((left - 6) * u - label.size.width, y(v) - label.size.height / 2f))
         }
-        for (i in days.indices) {
+        // Con più di una settimana si scrive una data ogni tanto, partendo dall'ultima.
+        val every = if (days.size <= 7) 1 else ceil(days.size / 5.0).toInt()
+        for (i in days.indices.filter { (days.lastIndex - it) % every == 0 }) {
             drawLine(palette.line, Offset(x(i), top), Offset(x(i), base), 1.dp.toPx())
-            val label = measurer.measure(Format.dayShort(c, days[i].date), small)
+            val label = measurer.measure(if (every == 1) Format.dayShort(c, days[i].date) else Format.dayMonth(c, days[i].date), small)
             val tx = (x(i) - label.size.width / 2f).coerceAtMost(size.width - label.size.width)
             drawText(label, topLeft = Offset(tx, size.height - label.size.height))
         }

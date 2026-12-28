@@ -77,6 +77,8 @@ object Format {
     /** Giorno e mese, per gli assi. */
     fun dayMonth(c: Context, d: LocalDate): String = DateTimeFormatter.ofPattern("d MMM", Lang.locale(c)).format(d)
 
+    fun dayYear(c: Context, d: LocalDate): String = DateTimeFormatter.ofPattern("d MMMM yyyy", Lang.locale(c)).format(d)
+
     fun dayLong(c: Context, d: LocalDate): String =
         if (d == LocalDate.now()) Lang.s(c, R.string.today)
         else DateTimeFormatter.ofPattern("EEE d MMM", Lang.locale(c)).format(d)

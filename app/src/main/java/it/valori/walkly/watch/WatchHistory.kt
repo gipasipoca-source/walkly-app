@@ -3,6 +3,7 @@ package it.valori.walkly.watch
 
 import android.content.Context
 import it.valori.walkly.Day
+import it.valori.walkly.DayLog
 import it.valori.walkly.HealthRepository
 import it.valori.walkly.Metric
 import it.valori.walkly.PhoneShare
@@ -359,7 +360,9 @@ internal class WatchData {
     private fun brisk(d: LocalDate, phone: PhoneSteps?, now: Long, zone: ZoneId): Double? {
         val sports = workouts.map { it.start..(it.end ?: (it.start + (it[Field.ACTIVE] ?: 0.0).toLong())) }
         fun free(from: Long, to: Long) = sports.none { from < it.last && it.first < to }
-        val seen = minutes.filter { (k, m) -> m.steps != null && k * 60 <= now && day(k * 60, zone) == d }
+        val from = d.atStartOfDay(zone).toEpochSecond()
+        val to = d.plusDays(1).atStartOfDay(zone).toEpochSecond()
+        val seen = minutes.filter { (k, m) -> m.steps != null && k * 60 <= now && k * 60 in from until to }
         val fast = seen.filter { (k, m) -> m.steps!! >= PhoneSteps.BRISK && free(k * 60, k * 60 + 60) }.keys
         val (sure, open) = phone?.let { phoneSlots(d, it, now, zone) } ?: (emptyMap<Long, Double>() to emptyMap())
         val slots = sure.keys + open.keys
@@ -403,6 +406,55 @@ internal class WatchData {
         val stages = nights.filter { night != null && it.start < night.end && night.start < it.end && it.stages.any { s -> s.second != null } }
             .maxByOrNull { it.end }?.stages.orEmpty()
         return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night?.let { it.start..it.end }, stages)
+    }
+
+    /**
+     * I giorni di [base] (quelli di Health Connect) uniti a quelli dell'orologio e del telefono, con le stesse regole di [merge].
+     * [stepMeters] e [kcalPerStep] servono a stimare distanza e calorie dei passi che ha contato solo il telefono.
+     */
+    fun logs(base: List<DayLog>, phone: PhoneSteps?, now: Long, zone: ZoneId, stepMeters: Double?, kcalPerStep: Double?): List<DayLog> {
+        val past = minutes.filterKeys { it * 60 <= now }.entries.groupBy({ day(it.key * 60, zone) }, { it.value })
+        val summaries = days.entries.filter { it.key <= now }.associate { day(it.key, zone) to it.value }
+        fun manual(of: Map<Long, Int>) = of.entries.filter { it.key <= now }.groupBy({ day(it.key, zone) }, { it.value })
+        val beats = manual(heart)
+        val oxygen = manual(spo2)
+        val tension = manual(stress)
+        val sports = workouts.groupBy { day(it.start, zone) }
+        val nights = nights(zone)
+        return base.map { b ->
+            val d = b.date
+            val mine = past[d].orEmpty()
+            val sum = summaries[d]
+            fun biggest(vararg v: Number?) = v.mapNotNull { it?.toDouble() }.maxOrNull()
+            fun counted(of: (Minute) -> Int?) = mine.mapNotNull(of).takeIf { it.isNotEmpty() }?.sum()
+            val watch = biggest(b.steps, sum?.steps, counted { it.steps })
+            val extra = phone?.let { phoneShare(d, watch, (counted { m -> m.steps } ?: 0).toDouble(), it, now, zone).extra } ?: 0.0
+            val addMeters = stepMeters?.let { extra * it }?.takeIf { it >= 10 }
+            val addKcal = kcalPerStep?.let { extra * it }?.takeIf { it >= 1 }
+            fun plus(v: Double?, more: Double?) = if (more == null) v else (v ?: 0.0) + more
+            val sport = sports[d]?.mapNotNull { it[Field.ACTIVE] }?.takeIf { it.isNotEmpty() }?.sum()?.div(60)
+            val active = biggest(b.activity, sport)
+            val walk = brisk(d, phone, now, zone)?.let { maxOf(0.0, (sport ?: 0.0) + it - (active ?: 0.0)) }
+            val pulse = mine.mapNotNull { it.bpm } + beats[d].orEmpty()
+            val air = mine.mapNotNull { it.spo2 } + oxygen[d].orEmpty()
+            val tense = mine.mapNotNull { it.stress } + tension[d].orEmpty()
+            DayLog(
+                d,
+                if (extra > 0) (watch ?: 0.0) + extra else watch, extra,
+                plus(biggest(b.meters, counted { it.meters }), addMeters),
+                plus(biggest(b.kcal, sum?.kcal, counted { it.kcal }), addKcal),
+                if (walk == null || (active != null && walk == 0.0)) active else (active ?: 0.0) + walk,
+                nights[d] ?: b.sleep,
+                // Come nel grafico dei 7 giorni, la media è quella delle misure automatiche.
+                mine.mapNotNull { it.bpm }.takeIf { it.isNotEmpty() }?.average() ?: b.bpm ?: pulse.takeIf { it.isNotEmpty() }?.average(),
+                if (pulse.isEmpty()) b.bpmLow else pulse.min().toDouble(),
+                if (pulse.isEmpty()) b.bpmHigh else pulse.max().toDouble(),
+                sum?.restingBpm?.toDouble() ?: b.resting,
+                sum?.stress?.toDouble() ?: tense.takeIf { it.isNotEmpty() }?.average() ?: b.stress,
+                air.takeIf { it.isNotEmpty() }?.average() ?: b.spo2,
+                addMeters != null, addKcal != null, walk != null && !(active != null && walk == 0.0),
+            )
+        }
     }
 
     private fun local(seconds: Long, zone: ZoneId) = LocalDateTime.ofInstant(Instant.ofEpochSecond(seconds), zone)
@@ -482,9 +534,12 @@ internal class WatchData {
     }
 }
 
-/** I file dello storico, tenuti solo nella memoria privata di Walkly: per 15 giorni, gli allenamenti per sempre. */
+/** I file dello storico, tenuti solo nella memoria privata di Walkly: per 35 giorni, gli allenamenti per sempre. */
 internal object WatchFiles {
-    private const val KEEP_DAYS = 15L
+    private const val KEEP_DAYS = 35L
+
+    /** Quanti giorni si leggono di solito: per Passi e widget bastano, e la lettura resta veloce. */
+    const val RECENT_DAYS = 15L
 
     private fun dir(c: Context) = File(c.filesDir, "watch").apply { mkdirs() }
 
@@ -508,13 +563,14 @@ internal object WatchFiles {
     fun syncedAt(c: Context): Long = prefs(c).getLong("synced", 0L)
 
     /** Legge tutti i file, dai più vecchi: a parità di minuto vale il più recente. */
-    fun load(c: Context): WatchData {
+    fun load(c: Context, days: Long = RECENT_DAYS): WatchData {
+        val from = Instant.now().epochSecond - Duration.ofDays(days).seconds
         val out = WatchData()
         val files = files(c)
         val sports = files.keys.filter { it.sport }
         val read = files.filterKeys { !it.sport }.mapNotNull { (id, f) ->
             when {
-                !old(id) -> read(f)?.let { id to it }
+                !old(id) -> if (id.seconds < from) null else read(f)?.let { id to it }
                 // Il battito dei giorni con un allenamento serve ancora per il suo grafico.
                 id.kind == FileId.Kind.MINUTES && sports.any { near(id, it.seconds) } -> null
                 else -> {
@@ -523,15 +579,29 @@ internal object WatchFiles {
                 }
             }
         }
-        for ((id, data) in read.sortedBy { it.first.seconds }) {
+        out.addAll(read)
+        out.workouts = workouts(c)
+        return out
+    }
+
+    private fun WatchData.addAll(files: List<Pair<FileId, ByteArray>>) {
+        for ((id, data) in files.sortedBy { it.first.seconds }) {
             try {
-                out.add(id, data)
+                add(id, data)
             } catch (e: Exception) {
                 // Formato non riconosciuto: il file resta, i suoi dati non si mostrano.
             }
         }
-        out.workouts = workouts(c)
-        return out
+    }
+
+    /** Un giorno passato, misura per misura. Legge solo i file di quei giorni. */
+    fun day(c: Context, date: LocalDate): Today {
+        val zone = ZoneId.systemDefault()
+        val end = date.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1
+        val around = date.minusDays(2).atStartOfDay(zone).toEpochSecond()..end
+        val out = WatchData()
+        out.addAll(files(c).filterKeys { !it.sport && it.seconds in around }.mapNotNull { (id, f) -> read(f)?.let { id to it } })
+        return out.today(minOf(end, Instant.now().epochSecond), zone, PhoneSteps.load(c, month = true))
     }
 
     fun today(c: Context): Today = load(c).today(Instant.now().epochSecond, ZoneId.systemDefault(), PhoneSteps.load(c))

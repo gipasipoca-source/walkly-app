@@ -5,17 +5,24 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /** Una watchface installata sull'orologio; [name] vuoto se l'orologio non lo dice. */
-data class WatchFace(val id: String, val name: String, val active: Boolean) {
+data class WatchFace(val id: String, val name: String, val active: Boolean, /** L'orologio permette di toglierla; quelle di sistema no. */ val removable: Boolean = false) {
     internal companion object {
         fun of(m: ProtoMessage): WatchFace? {
             val id = m.text(1)?.takeIf { it.isNotEmpty() } ?: return null
-            return WatchFace(id, m.text(2).orEmpty().trim(), m.int(3) == 1)
+            return WatchFace(id, m.text(2).orEmpty().trim(), m.int(3) == 1, m.int(4) == 1)
         }
     }
 }
 
-/** A che punto è il cambio di watchface: [WAITING] finché l'elenco riletto non la dà come attiva. */
-enum class FaceChange { NONE, WAITING, UNCONFIRMED }
+/**
+ * A che punto è il cambio di watchface: [WAITING] finché l'elenco riletto non la dà come attiva,
+ * [REMOVING] finché una disinstallata non sparisce dall'elenco, [KEPT] se c'è ancora.
+ */
+enum class FaceChange {
+    NONE, WAITING, UNCONFIRMED, REMOVING, KEPT;
+
+    val busy get() = this == WAITING || this == REMOVING
+}
 
 /** Un'installazione: [FaceInstall.Step.DONE] solo quando l'orologio la mette nel suo elenco. */
 data class FaceInstall(val step: Step, val percent: Int = 0) {

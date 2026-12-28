@@ -160,6 +160,11 @@ object WatchLink {
         if (state.value.status == WatchStatus.READY) current?.face(id)
     }
 
+    /** Toglie una watchface dall'orologio, dopo la conferma dell'utente. */
+    fun removeFace(id: String) {
+        if (state.value.status == WatchStatus.READY) current?.removeFace(id)
+    }
+
     /** [before] null = nuova sveglia, [after] null = da eliminare. */
     fun alarm(before: WatchAlarm?, after: WatchAlarm?) {
         if (state.value.status == WatchStatus.READY) current?.alarm(before, after)
@@ -293,6 +298,14 @@ object WatchLink {
                 later(2) { session.checkFace(id, false) }
                 later(5) { session.checkFace(id, false) }
                 later(9) { session.checkFace(id, true) }
+            }
+        }
+        fun removeFace(id: String) = run {
+            if (session.removeFace(id)) {
+                change { it.copy(faceChange = FaceChange.REMOVING) }
+                later(2) { session.checkRemoved(id, false) }
+                later(5) { session.checkRemoved(id, false) }
+                later(9) { session.checkRemoved(id, true) }
             }
         }
         private var sendingLock: PowerManager.WakeLock? = null

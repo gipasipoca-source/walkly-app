@@ -63,7 +63,7 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
     val measurer = rememberTextMeasurer()
     val asleep = series == Series.SLEEP
     val zone = ZoneId.systemDefault()
-    var picked by remember(series) { mutableStateOf<Long?>(null) }
+    var picked by remember(series, today?.date) { mutableStateOf<Long?>(null) }
     fun hour(at: Long) = Format.stamp(c, at * 1000).takeLast(5)
 
     val spots = remember(today, series) {
@@ -76,9 +76,12 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
     }
     val known = spots.filter { it.value != null }
     val night = today?.night
+    // Di un giorno passato può mancare il dettaglio anche se il totale c'è.
+    val past = today != null && today.date != java.time.LocalDate.now()
     val slept = sleep?.takeIf { it.ok }?.value
     if (known.isEmpty()) {
         val why = when {
+            past -> str(R.string.diary_no_detail)
             !asleep -> str(R.string.no_data_today)
             slept == null -> str(R.string.no_night)
             else -> Format.duration(slept) + "\n" + str(R.string.no_stages)
@@ -114,7 +117,7 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
         note = when (series) {
             Series.HEART -> " · " + hour(known.last().at) + "\n" + str(R.string.avg_bpm, Format.number(c, average))
             Series.STRESS -> " · " + hour(known.last().at) + "\n" + str(R.string.avg_sleep, Format.number(c, average))
-            else -> " · " + str(R.string.today) + if (fromPhone >= 1) "\n" + str(R.string.from_phone, Format.steps(c, fromPhone)) else ""
+            else -> " · " + Format.dayLong(c, today!!.date) + if (fromPhone >= 1) "\n" + str(R.string.from_phone, Format.steps(c, fromPhone)) else ""
         }
     }
     BasicText(

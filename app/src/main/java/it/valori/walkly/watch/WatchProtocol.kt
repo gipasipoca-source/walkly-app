@@ -449,7 +449,9 @@ internal class WatchSession(
     }
 
     private var wantedFace: String? = null
-    private var knownFaces = emptySet<String>()
+    private var removedFace: String? = null
+    private var removeSent = false
+    private var knownFaces = emptyList<WatchFace>()
 
     fun askFaces() {
         if (ready) command(4, 0)
@@ -457,7 +459,7 @@ internal class WatchSession(
 
     /** Rende attiva una watchface già installata. false se non c'è o se un altro cambio è in corso. */
     fun face(id: String): Boolean {
-        if (!ready || wantedFace != null || id !in knownFaces) return false
+        if (!ready || wantedFace != null || removedFace != null || knownFaces.none { it.id == id }) return false
         wantedFace = id
         command(4, 1, 6, ProtoWriter().text(2, id).done())
         return true
@@ -469,6 +471,29 @@ internal class WatchSession(
         if (last) faceOver(FaceChange.UNCONFIRMED) else command(4, 0)
     }
 
+    /** Toglie una watchface dall'orologio. false per quella attiva, per quelle di sistema o se un altro cambio è in corso. */
+    fun removeFace(id: String): Boolean {
+        if (!ready || wantedFace != null || removedFace != null || installing != null) return false
+        if (knownFaces.none { it.id == id && it.removable && !it.active }) return false
+        removedFace = id
+        removeSent = false
+        // Prima si rilegge l'elenco: nel frattempo può essere stata scelta sull'orologio.
+        command(4, 0)
+        return true
+    }
+
+    /** Da chiamare mentre si aspetta: rilegge l'elenco, e con [last] smette di aspettare. */
+    fun checkRemoved(id: String, last: Boolean) {
+        if (removedFace != id) return
+        if (last) removeOver(FaceChange.KEPT) else command(4, 0)
+    }
+
+    private fun removeOver(result: FaceChange) {
+        removedFace = null
+        events.note("watchface: " + if (result == FaceChange.NONE) "disinstallata" else "disinstallazione non confermata")
+        events.faceChange(result)
+    }
+
     private fun faceOver(result: FaceChange) {
         wantedFace = null
         events.note("watchface: " + if (result == FaceChange.NONE) "cambio confermato" else "cambio non confermato")
@@ -478,10 +503,24 @@ internal class WatchSession(
     private fun facesReceived(m: ProtoMessage) {
         val entries = m.message(6)?.message(1)?.messages(1).orEmpty()
         val list = entries.mapNotNull { WatchFace.of(it) }
-        knownFaces = list.map { it.id }.toSet()
-        events.note("watchface: ${list.size} su ${entries.size} lette, ${list.count { it.active }} attiva")
+        knownFaces = list
+        events.note("watchface: ${list.size} su ${entries.size} lette, ${list.count { it.active }} attiva, ${list.count { it.removable }} da poter togliere")
+        val removed = removedFace
         events.faces(list)
         if (installStep == FaceInstall.Step.CHECKING && list.any { it.id == installing?.id }) installNow(FaceInstall(FaceInstall.Step.DONE, 100))
+        if (removed != null && list.isNotEmpty()) {
+            val still = list.firstOrNull { it.id == removed }
+            when {
+                still == null -> removeOver(FaceChange.NONE)
+                removeSent -> Unit
+                still.active || !still.removable -> removeOver(FaceChange.KEPT)
+                else -> {
+                    removeSent = true
+                    events.note("watchface: disinstallazione chiesta")
+                    command(4, 2, 6, ProtoWriter().text(2, removed).done())
+                }
+            }
+        }
         val wanted = wantedFace ?: return
         if (list.any { it.id == wanted && it.active }) faceOver(FaceChange.NONE)
     }
@@ -1007,7 +1046,7 @@ internal class WatchSession(
             type == 10 && subtype == 5 -> placesReceived(m)
             type == 4 && subtype == 0 -> facesReceived(m)
             // La risposta non basta: vale quello che dice l'elenco riletto.
-            type == 4 && subtype == 1 -> events.note("watchface: risposta ${m.message(6)?.int(4) ?: "?"}")
+            type == 4 && (subtype == 1 || subtype == 2) -> events.note("watchface: risposta ${m.message(6)?.int(4) ?: "?"}")
             type == 4 && subtype == 4 -> installAnswer(m)
             type == 17 && subtype == 0 -> alarmsReceived(m)
             // Risposta a una modifica, o sveglia cambiata sull'orologio: vale quello che dice l'elenco.

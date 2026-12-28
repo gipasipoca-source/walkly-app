@@ -15,7 +15,7 @@ class PhoneSteps(
     /** Un pezzo di passi: da quando a quando, in secondi, e chi lo ha scritto. */
     class Piece(val from: Long, val to: Long, val count: Long, val origin: String)
 
-    fun save(c: Context) = file(c).writeText(slots.entries.joinToString("\n") { "${it.key} ${it.value} ${brisk[it.key] ?: 0.0}" })
+    fun save(c: Context, month: Boolean = false) = file(c, month).writeText(slots.entries.joinToString("\n") { "${it.key} ${it.value} ${brisk[it.key] ?: 0.0}" })
 
     companion object {
         /** Quanto dura un intervallo, in secondi. */
@@ -48,10 +48,10 @@ class PhoneSteps(
         }
 
         /** L'ultima lettura; null se i passi del telefono sono spenti o non ce ne sono. */
-        fun load(c: Context): PhoneSteps? {
+        fun load(c: Context, month: Boolean = false): PhoneSteps? {
             if (!Settings.phoneSteps(c)) return null
             return try {
-                val lines = file(c).readLines().map { it.split(' ') }
+                val lines = file(c, month).readLines().map { it.split(' ') }
                 PhoneSteps(
                     lines.associate { it[0].toLong() to it[1].toDouble() },
                     lines.associate { it[0].toLong() to (it.getOrNull(2)?.toDouble() ?: 0.0) },
@@ -62,10 +62,12 @@ class PhoneSteps(
         }
 
         fun clear(c: Context) {
-            file(c).delete()
+            file(c, false).delete()
+            file(c, true).delete()
         }
 
-        private fun file(c: Context) = File(c.filesDir, "phone-steps")
+        /** Gli ultimi 7 giorni si rileggono spesso; il mese intero solo per la cronologia. */
+        private fun file(c: Context, month: Boolean) = File(c.filesDir, if (month) "phone-steps-month" else "phone-steps")
     }
 }
 
