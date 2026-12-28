@@ -61,6 +61,7 @@ fun DetailsScreen(
     onGuide: () -> Unit,
     onCards: () -> Unit,
     onAbout: () -> Unit,
+    onLink: (String) -> Unit,
 ) {
     val c = LocalText.current
     Heading("Health Connect")
@@ -135,6 +136,8 @@ fun DetailsScreen(
         ListRow(str(R.string.guide), "›", onClick = onGuide)
         ListRow(str(R.string.about), "›", onClick = onAbout)
     }
+
+    SupportCard(onLink)
 }
 
 /** Un numero da scrivere, che si può lasciare vuoto. Fuori dai limiti diventa rosso e non si salva. */

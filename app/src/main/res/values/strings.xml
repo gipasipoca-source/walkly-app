@@ -547,4 +547,6 @@
     <string name="cards_show">Mostra</string>
     <string name="cards_hide">Nascondi</string>
     <string name="weather_in_steps">Mostra la scheda in Passi</string>
+    <string name="support">Sostieni il progetto</string>
+    <string name="support_text">Walkly è gratuita, senza pubblicità e senza tracciamento. Se la trovi utile, puoi sostenere lo sviluppo con una piccola donazione.</string>
 </resources>

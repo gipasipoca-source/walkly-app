@@ -2,6 +2,8 @@
 
 Italiano · [English](README.md)
 
+[Scarica](../../releases/latest) | [Dona con PayPal](https://www.paypal.me/SimonePola92) | [Ko-fi](https://ko-fi.com/simonepola)
+
 Walkly è un'app Android che parla **direttamente con un Redmi Watch 6** via Bluetooth, senza Mi Fitness in funzione. Mostra passi, sonno, battito, stress, ossigeno nel sangue e allenamenti, e manda all'orologio notifiche, meteo e sveglie. Niente account, pubblicità o statistiche d'uso.
 
 > **Non ufficiale.** Walkly è un progetto indipendente, non fatto, approvato o assistito da Xiaomi. Xiaomi, Redmi e Mi Fitness sono marchi dei loro proprietari. Non è un dispositivo medico. Non c'è alcuna garanzia: la usi a tuo rischio.
@@ -79,6 +81,10 @@ Apri una segnalazione (Issue) con modello e firmware dell'orologio e il tuo tele
 ## Compilarla
 
 JDK 17 e Android SDK, poi `./gradlew assembleDebug`. Un APK compilato da te ha una firma diversa e non si installa sopra quello di Releases.
+
+## Sostieni il progetto
+
+Walkly è gratuita, senza pubblicità e senza tracciamento. Se la trovi utile, puoi sostenere lo sviluppo con una piccola donazione: [PayPal](https://www.paypal.me/SimonePola92) o [Ko-fi](https://ko-fi.com/simonepola). Le donazioni sono volontarie e non sbloccano niente.
 
 ## Licenza e crediti
 

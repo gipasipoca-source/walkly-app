@@ -243,6 +243,7 @@ class MainActivity : ComponentActivity() {
                                 count, data.size, choices(), snap?.live(watch)?.dataAt ?: 0L, snap?.readAt ?: 0L, reading,
                                 phoneSteps, snap?.forToday()?.live(watch)?.phone?.extra, ::usePhoneSteps,
                                 onConnect = { page = 2 }, onGuide = { page = 9 }, onCards = { page = 0; tab = 0; editing = true }, onAbout = { page = 12 },
+                                onLink = { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) },
                             )
                             3 -> WatchScreen(
                                 watch, watch.power ?: savedBattery, watchKey, watches?.map(::nameOf), bluetoothOn,
