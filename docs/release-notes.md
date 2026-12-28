@@ -5,7 +5,7 @@ New in Walkly, the unofficial companion app for the **Redmi Watch 6** that works
 - **Uninstall watch faces** from Walkly. The active one and the system ones are protected.
 - **Find the watch key automatically:** sign in to Xiaomi in the browser and Walkly finds the key. Only Xiaomi sees your password. The Termux method is still there, and both have a step by step guide.
 
-**Good to know:** installing, customizing and uninstalling faces was tried on a real Redmi Watch 6, but not all 97 faces were. A faulty one could lock up the watch, so start with one. The automatic key search has not been tried with Xiaomi's real servers yet: if it fails, use the Termux method and please open an issue.
+**Good to know:** installing, customizing and uninstalling faces was tried on a real Redmi Watch 6, but not all 97 faces were. A faulty one could lock up the watch, so start with one. The automatic key search works with Xiaomi's servers today, but it is not an official feature: if it ever fails, use the Termux method.
 
 Install it over the version you have: your key, settings and workouts stay. If you are new to Walkly, start from the [guide](https://github.com/gipasipoca-source/walkly-app#install).
 
@@ -20,6 +20,6 @@ Not affiliated with Xiaomi. Not a medical device. Free software, AGPL-3.0, no wa
 - **Disinstallare le watchface** da Walkly. Quella attiva e quelle di sistema sono protette.
 - **Chiave dell'orologio in automatico:** entri in Xiaomi dal browser e Walkly la trova. La password la vede solo Xiaomi. Resta anche il modo con Termux, e tutti e due hanno la guida passo a passo.
 
-**Da sapere:** installazione, modifica e disinstallazione sono state provate su un vero Redmi Watch 6, ma non con tutte le 97 watchface. Una difettosa può bloccare l'orologio, quindi comincia con una sola. La ricerca automatica della chiave non è ancora stata provata con i veri server Xiaomi: se non funziona, usa il modo con Termux e apri una segnalazione.
+**Da sapere:** installazione, modifica e disinstallazione sono state provate su un vero Redmi Watch 6, ma non con tutte le 97 watchface. Una difettosa può bloccare l'orologio, quindi comincia con una sola. La ricerca automatica della chiave oggi funziona con i server Xiaomi, ma non è una via ufficiale: se un giorno smette, usa il modo con Termux.
 
 Installala sopra la versione che hai: chiave, impostazioni e allenamenti restano. Se è la prima volta, parti dalla [guida in italiano](https://github.com/gipasipoca-source/walkly-app/blob/main/LEGGIMI.md).
