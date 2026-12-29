@@ -419,16 +419,18 @@ class MainActivity : ComponentActivity() {
                                 onShown = { on -> changeCards(Cards.change(cards, Card.WEATHER) { it.copy(hidden = !on) }) },
                             )
                             4 -> {
+                                LaunchedEffect(watch.wornRule) { wornOnly = NoticeSettings.wornOnly(applicationContext) }
                                 LaunchedEffect(Unit) { if (apps == null) apps = withContext(Dispatchers.IO) { NoticeSettings.installed(applicationContext) } }
                                 NoticesScreen(
                                     noticeAccess, watch.status == WatchStatus.READY, calls, mirror, noticeScreen, wornOnly,
-                                    watch.worn.takeIf { watch.status == WatchStatus.READY }, apps, noticeApps,
+                                    watch.worn.takeIf { watch.status == WatchStatus.READY },
+                                    watch.wornRule.takeIf { watch.status == WatchStatus.READY }, apps, noticeApps,
                                     onAccess = { open(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), R.string.watch_battery_missing) },
                                     onAppInfo = ::appInfo,
                                     onCalls = { calls = it; NoticeSettings.setCalls(applicationContext, it); if (it) askCalls.launch(Manifest.permission.ANSWER_PHONE_CALLS) },
                                     onMirror = { mirror = it; NoticeSettings.setMirror(applicationContext, it) },
                                     onScreen = { noticeScreen = it; NoticeSettings.setScreen(applicationContext, it) },
-                                    onWornOnly = { wornOnly = it; NoticeSettings.setWornOnly(applicationContext, it) },
+                                    onWornOnly = { wornOnly = it; WatchLink.wornOnly(applicationContext, it) },
                                     onAll = { on ->
                                         NoticeSettings.setApps(applicationContext, if (on) apps.orEmpty().map { it.pkg }.toSet() else emptySet())
                                         noticeApps = NoticeSettings.apps(applicationContext)

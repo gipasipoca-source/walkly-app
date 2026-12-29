@@ -216,6 +216,8 @@ internal class WatchSession(
         fun live(heartRate: Int?, steps: Int?, calories: Int?)
         /** Orologio al polso o no. [pushed] = lo ha detto lui appena è cambiato, non in risposta a una domanda. */
         fun worn(on: Boolean, pushed: Boolean)
+        /** L'impostazione dell'orologio "notifiche solo al polso", come l'ha appena detta lui. */
+        fun wornRule(on: Boolean)
         /** Misura dello stress durante tutto il giorno, impostata sull'orologio. */
         fun stressAllDay(on: Boolean)
         /** Il promemoria per rilassarsi quando lo stress è alto. */
@@ -663,6 +665,23 @@ internal class WatchSession(
         command(8, 49, 10, ProtoWriter().bytes(41, m.done()).done())
     }
 
+    /** Come avvisa l'orologio: schermo da accendere, solo a telefono bloccato, solo al polso (1 = sì, 2 = no). */
+    private var alerts: ProtoMessage? = null
+
+    fun askWornRule() {
+        if (ready) command(2, 14, 4, ProtoWriter().bytes(34, ProtoWriter().int(1, 1).done()).done())
+    }
+
+    /** Le altre due voci tornano come le ha dette l'orologio. Senza averle lette non si manda niente. */
+    fun wornRule(on: Boolean) {
+        if (!ready) return
+        alerts?.let {
+            val m = ProtoWriter().int(1, it.int(1) ?: 0).int(2, it.int(2) ?: 0).int(3, if (on) 1 else 2).done()
+            command(2, 15, 4, ProtoWriter().bytes(35, ProtoWriter().bytes(1, m).done()).done())
+        }
+        askWornRule()
+    }
+
     fun askWorn() {
         if (ready) command(2, 78)
     }
@@ -953,6 +972,7 @@ internal class WatchSession(
                 setClock()
                 command(2, 2)
                 command(2, 78)
+                askWornRule()
                 askBattery()
                 command(8, 10)
                 command(8, 14)
@@ -980,6 +1000,12 @@ internal class WatchSession(
             type == 2 && subtype == 78 -> m.message(4)?.message(48)?.let {
                 it.int(3)?.let { on -> events.worn(on == 1, false) }
                 events.note((if (it.int(3) == 1) "al polso" else "non al polso") + if (it.int(1) == 1) ", in carica" else "")
+            } ?: unknown(m)
+            type == 2 && subtype == 14 -> m.message(4)?.message(35)?.message(1)?.let {
+                alerts = it
+                val rule = it.int(3)
+                events.note("notifiche solo al polso: " + when (rule) { 1 -> "acceso"; 2 -> "spento"; else -> "non detto" })
+                if (rule == 1 || rule == 2) events.wornRule(rule == 1)
             } ?: unknown(m)
             type == 8 && subtype == 10 -> m.message(10)?.message(8)?.let {
                 val every = it.int(2) ?: 0

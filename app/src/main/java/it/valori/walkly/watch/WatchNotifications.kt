@@ -53,7 +53,20 @@ object NoticeSettings {
 
     /** Solo con l'orologio al polso. */
     fun wornOnly(c: Context): Boolean = prefs(c).getBoolean("worn_only", false)
-    fun setWornOnly(c: Context, on: Boolean) = prefs(c).edit().putBoolean("worn_only", on).apply()
+    fun setWornOnly(c: Context, on: Boolean) = prefs(c).edit().putBoolean("worn_only", on).putBoolean("worn_pending", true).apply()
+
+    /** La scelta non è ancora stata confermata dall'orologio. Prima della 1.4.1 non gli arrivava mai. */
+    private fun wornPending(c: Context): Boolean = prefs(c).getBoolean("worn_pending", wornOnly(c))
+
+    /**
+     * L'orologio dice com'è la sua impostazione. Falso se in Walkly c'è una scelta diversa che non gli è ancora arrivata:
+     * va rimandata. Senza scelte in attesa vale quella dell'orologio.
+     */
+    internal fun wornAgrees(c: Context, on: Boolean): Boolean {
+        if (on != wornOnly(c) && wornPending(c)) return false
+        prefs(c).edit().putBoolean("worn_only", on).putBoolean("worn_pending", false).apply()
+        return true
+    }
 
     /** Vero se l'utente vuole le notifiche di quest'app con lo schermo in questo stato. Mai quelle di Walkly. */
     internal fun wants(c: Context, pkg: String, screenOn: Boolean): Boolean =

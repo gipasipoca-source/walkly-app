@@ -175,7 +175,8 @@
     <string name="notices_worn">Only when worn</string>
     <string name="notices_worn_yes">Right now the watch says it is being worn.</string>
     <string name="notices_worn_no">Right now the watch says it is not being worn.</string>
-    <string name="notices_worn_unknown">The watch has not said yet whether it is worn: until it does, notifications arrive anyway.</string>
+    <string name="notices_worn_unknown">Until the watch confirms this choice, notifications always arrive.</string>
+    <string name="notices_worn_watch">Confirmed by the watch: it alerts you only while you are wearing it.</string>
     <string name="notices_when_note">A notification left out does not arrive later. Calls always arrive.</string>
     <string name="notices_all">All apps</string>
     <string name="weather_approximate">Android now gives Walkly only the approximate location: the weather uses that.</string>
@@ -681,5 +682,8 @@
     <string-array name="news_1_4_0">
         <item>Choose in Details how often Walkly reads the watch while closed and updates the widget: always, 5, 15 or 30 minutes.</item>
         <item>Readings also run with the screen off. In Details you can remove Android\'s battery restrictions.</item>
+    </string-array>
+    <string-array name="news_1_4_1">
+        <item>\"Only when worn\" for notifications is now handled by the watch, which knows when you wear it. Notifications shows when it has confirmed.</item>
     </string-array>
 </resources>

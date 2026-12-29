@@ -175,7 +175,8 @@
     <string name="notices_worn">Solo al polso</string>
     <string name="notices_worn_yes">Adesso l\'orologio dice di essere al polso.</string>
     <string name="notices_worn_no">Adesso l\'orologio dice di non essere al polso.</string>
-    <string name="notices_worn_unknown">L\'orologio non ha ancora detto se è al polso: finché non lo dice, le notifiche arrivano comunque.</string>
+    <string name="notices_worn_unknown">Finché l\'orologio non conferma questa scelta, le notifiche arrivano sempre.</string>
+    <string name="notices_worn_watch">Confermato dall\'orologio: ti avvisa solo quando lo indossi.</string>
     <string name="notices_when_note">Una notifica esclusa non arriva più tardi. Le chiamate arrivano sempre.</string>
     <string name="notices_all">Tutte le app</string>
     <string name="weather_approximate">Android ora dà a Walkly solo la posizione approssimata: il meteo usa quella.</string>
@@ -681,5 +682,8 @@
     <string-array name="news_1_4_0">
         <item>Scegli in Dettagli ogni quanto Walkly legge l\'orologio da chiusa e aggiorna il widget: sempre, 5, 15 o 30 minuti.</item>
         <item>Le letture partono anche a schermo spento. Da Dettagli puoi togliere le restrizioni di batteria di Android.</item>
+    </string-array>
+    <string-array name="news_1_4_1">
+        <item>«Solo al polso» per le notifiche passa all\'orologio, che sa quando lo indossi. Se conferma la scelta, lo vedi in Notifiche.</item>
     </string-array>
 </resources>

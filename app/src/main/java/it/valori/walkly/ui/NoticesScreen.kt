@@ -19,6 +19,7 @@ fun NoticesScreen(
     wornOnly: Boolean,
     /** null = l'orologio non l'ha detto. */
     worn: Boolean?,
+    wornRule: Boolean?,
     /** null = elenco in preparazione. */
     apps: List<NoticeSettings.App>?,
     chosen: Set<String>,
@@ -65,7 +66,9 @@ fun NoticesScreen(
             listOf(false to str(R.string.notices_always), true to str(R.string.notices_worn)),
             wornOnly, Modifier.padding(bottom = 14.dp), onWornOnly,
         )
-        if (wornOnly) Note(str(when (worn) {
+        if (wornOnly && wornRule == true) {
+            Note(str(R.string.notices_worn_watch) + if (screen == NoticeSettings.Screen.ALWAYS) "" else "\n\n" + str(R.string.notices_when_note))
+        } else if (wornOnly) Note(str(when (worn) {
             true -> R.string.notices_worn_yes
             false -> R.string.notices_worn_no
             null -> R.string.notices_worn_unknown

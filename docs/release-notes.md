@@ -1,12 +1,14 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 1.4.0
+## What's new in 1.4.1
 
+- **"Only when worn" for notifications is now handled by the watch.** Until now Walkly waited for the watch to say whether it was being worn, and the Redmi Watch 6 did not. Walkly now turns on the watch's own setting and shows in Notifications when the watch has confirmed it.
 - **Background updates, as often as you like:** in Details you choose how often Walkly reads the watch while closed and updates the widget: always, 5, 15 or 30 minutes. "Always" uses a lot more battery, on the watch and on the phone.
 - **Readings also run with the screen off.** Android may still delay them when the phone is left still. In Details you can remove its battery restrictions for Walkly.
 
-## Novità della 1.4.0
+## Novità della 1.4.1
 
+- **"Solo al polso" per le notifiche passa all'orologio.** Finora Walkly aspettava che l'orologio dicesse se era indossato, e il Redmi Watch 6 non lo diceva. Ora Walkly accende l'impostazione dell'orologio stesso e in Notifiche mostra quando l'ha confermata.
 - **Aggiornamento in background a scelta:** in Dettagli scegli ogni quanto Walkly legge l'orologio da chiusa e aggiorna il widget: sempre, 5, 15 o 30 minuti. "Sempre" consuma parecchia batteria in più, di orologio e telefono.
 - **Le letture partono anche a schermo spento.** Android può comunque ritardarle quando il telefono resta fermo. Da Dettagli puoi togliere a Walkly le sue restrizioni di batteria.
 

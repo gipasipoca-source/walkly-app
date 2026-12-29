@@ -78,6 +78,8 @@ data class WatchState(
     val worn: Boolean? = null,
     val wornPushed: Boolean = false,
     val wornAt: Long = 0L,
+    /** L'orologio stesso avvisa solo quando è al polso; null = non l'ha detto. */
+    val wornRule: Boolean? = null,
     /** Stress misurato tutto il giorno; null = l'orologio non l'ha detto. */
     val stressAllDay: Boolean? = null,
     /** Misura automatica dell'ossigeno; null = l'orologio non l'ha detto. */
@@ -185,6 +187,11 @@ object WatchLink {
         if (state.value.status == WatchStatus.READY) current?.changeSport(step)
     }
 
+    /** "Solo al polso" scelto dall'utente: lo fa rispettare l'orologio, appena è collegato. */
+    fun wornOnly(c: Context, on: Boolean) {
+        NoticeSettings.setWornOnly(c, on)
+        whenReady { it.wornRule(on) }
+    }
     internal fun askWorn() = whenReady { it.askWorn() }
     internal fun weather(w: WatchWeather) = whenReady { it.weather(w) }
     internal fun withdraw(id: Int, pkg: String, key: String?) = whenReady { it.withdraw(id, pkg, key) }
@@ -225,7 +232,7 @@ object WatchLink {
         prefs(c).edit().putString("device", device.address).apply()
         val old = mutable.value
         // Un allenamento avviato da Walkly continua dopo una breve interruzione; degli altri non si sa più niente.
-        mutable.value = old.copy(status = WatchStatus.CONNECTING, sport = old.sport?.takeIf { it.here }, worn = null, stressAllDay = null, oxygen = null, heart = null, relax = null, alarms = null, alarmChange = AlarmChange.NONE, faces = null, faceChange = FaceChange.NONE, faceInstall = old.faceInstall?.lost(), wornPushed = false, wornAt = 0L, syncDone = 0, syncTotal = 0, syncedAt = WatchFiles.syncedAt(c), log = emptyList())
+        mutable.value = old.copy(status = WatchStatus.CONNECTING, sport = old.sport?.takeIf { it.here }, worn = null, wornRule = null, stressAllDay = null, oxygen = null, heart = null, relax = null, alarms = null, alarmChange = AlarmChange.NONE, faces = null, faceChange = FaceChange.NONE, faceInstall = old.faceInstall?.lost(), wornPushed = false, wornAt = 0L, syncDone = 0, syncTotal = 0, syncedAt = WatchFiles.syncedAt(c), log = emptyList())
         current = Connection(c.applicationContext, device, key).also { it.open() }
     }
 
@@ -567,6 +574,16 @@ object WatchLink {
 
         override fun worn(on: Boolean, pushed: Boolean) = change {
             it.copy(worn = on, wornPushed = it.wornPushed || pushed, wornAt = System.currentTimeMillis())
+        }
+
+        private var ruleSent = false
+
+        override fun wornRule(on: Boolean) {
+            if (!NoticeSettings.wornAgrees(c, on) && !ruleSent) {
+                ruleSent = true
+                session.wornRule(!on)
+            }
+            change { it.copy(wornRule = on) }
         }
 
         override fun alarms(list: AlarmList) = change { it.copy(alarms = list) }
