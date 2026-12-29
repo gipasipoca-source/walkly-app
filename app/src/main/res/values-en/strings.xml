@@ -145,6 +145,9 @@
     <string name="notices_test">Send a test to the watch</string>
     <string name="notices_test_off">Test: connect the watch first</string>
     <string name="notices_test_text">Notifications are working.</string>
+    <string name="notices_goal">Step goal reached</string>
+    <string name="goal_reached">Goal reached</string>
+    <string name="goal_from_phone">%1$s from the phone</string>
     <string name="notices_calls">Incoming calls</string>
     <string name="notices_apps">Apps</string>
     <string name="weather">Weather</string>
@@ -685,5 +688,8 @@
     </string-array>
     <string-array name="news_1_4_1">
         <item>\"Only when worn\" for notifications is now handled by the watch, which knows when you wear it. Notifications shows when it has confirmed.</item>
+    </string-array>
+    <string-array name="news_1_5_0">
+        <item>The watch can tell you when you reach your step goal, phone steps included. Turn it on in Watch, Notifications.</item>
     </string-array>
 </resources>

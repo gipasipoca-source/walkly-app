@@ -145,6 +145,9 @@
     <string name="notices_test">Manda una prova all\'orologio</string>
     <string name="notices_test_off">Prova: prima collega l\'orologio</string>
     <string name="notices_test_text">Le notifiche arrivano.</string>
+    <string name="notices_goal">Obiettivo di passi raggiunto</string>
+    <string name="goal_reached">Obiettivo raggiunto</string>
+    <string name="goal_from_phone">%1$s dal telefono</string>
     <string name="notices_calls">Chiamate in arrivo</string>
     <string name="notices_apps">App</string>
     <string name="weather">Meteo</string>
@@ -685,5 +688,8 @@
     </string-array>
     <string-array name="news_1_4_1">
         <item>«Solo al polso» per le notifiche passa all\'orologio, che sa quando lo indossi. Se conferma la scelta, lo vedi in Notifiche.</item>
+    </string-array>
+    <string-array name="news_1_5_0">
+        <item>L\'orologio può avvisarti quando raggiungi l\'obiettivo di passi, contando anche quelli del telefono. Si accende in Orologio, Notifiche.</item>
     </string-array>
 </resources>

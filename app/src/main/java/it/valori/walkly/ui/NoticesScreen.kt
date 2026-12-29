@@ -14,6 +14,7 @@ fun NoticesScreen(
     access: Boolean,
     ready: Boolean,
     calls: Boolean,
+    goal: Boolean,
     mirror: Boolean,
     screen: NoticeSettings.Screen,
     wornOnly: Boolean,
@@ -26,6 +27,7 @@ fun NoticesScreen(
     onAccess: () -> Unit,
     onAppInfo: () -> Unit,
     onCalls: (Boolean) -> Unit,
+    onGoal: (Boolean) -> Unit,
     onMirror: (Boolean) -> Unit,
     onScreen: (NoticeSettings.Screen) -> Unit,
     onWornOnly: (Boolean) -> Unit,
@@ -46,6 +48,7 @@ fun NoticesScreen(
 
     ListCard {
         Toggle(str(R.string.notices_calls), calls, true, onCalls)
+        Toggle(str(R.string.notices_goal), goal, false, onGoal)
         Toggle(str(R.string.notices_mirror), mirror, false, onMirror)
     }
 

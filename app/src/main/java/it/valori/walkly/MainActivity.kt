@@ -80,6 +80,7 @@ import it.valori.walkly.watch.FaceFile
 import it.valori.walkly.watch.FaceGallery
 import it.valori.walkly.watch.FaceKit
 import it.valori.walkly.watch.KeyFinder
+import it.valori.walkly.watch.GoalNotice
 import it.valori.walkly.watch.NoticeSettings
 import it.valori.walkly.watch.Place
 import it.valori.walkly.watch.TrackPoint
@@ -183,6 +184,7 @@ class MainActivity : ComponentActivity() {
     private var noticeApps by mutableStateOf<Set<String>>(emptySet())
     private var apps by mutableStateOf<List<NoticeSettings.App>?>(null)
     private var calls by mutableStateOf(false)
+    private var goalNotice by mutableStateOf(false)
     private var mirror by mutableStateOf(false)
     private var noticeScreen by mutableStateOf(NoticeSettings.Screen.ALWAYS)
     private var wornOnly by mutableStateOf(false)
@@ -422,12 +424,13 @@ class MainActivity : ComponentActivity() {
                                 LaunchedEffect(watch.wornRule) { wornOnly = NoticeSettings.wornOnly(applicationContext) }
                                 LaunchedEffect(Unit) { if (apps == null) apps = withContext(Dispatchers.IO) { NoticeSettings.installed(applicationContext) } }
                                 NoticesScreen(
-                                    noticeAccess, watch.status == WatchStatus.READY, calls, mirror, noticeScreen, wornOnly,
+                                    noticeAccess, watch.status == WatchStatus.READY, calls, goalNotice, mirror, noticeScreen, wornOnly,
                                     watch.worn.takeIf { watch.status == WatchStatus.READY },
                                     watch.wornRule.takeIf { watch.status == WatchStatus.READY }, apps, noticeApps,
                                     onAccess = { open(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), R.string.watch_battery_missing) },
                                     onAppInfo = ::appInfo,
                                     onCalls = { calls = it; NoticeSettings.setCalls(applicationContext, it); if (it) askCalls.launch(Manifest.permission.ANSWER_PHONE_CALLS) },
+                                    onGoal = { goalNotice = it; GoalNotice.set(applicationContext, it); if (it) lifecycleScope.launch(Dispatchers.IO) { GoalNotice.check(applicationContext) } },
                                     onMirror = { mirror = it; NoticeSettings.setMirror(applicationContext, it) },
                                     onScreen = { noticeScreen = it; NoticeSettings.setScreen(applicationContext, it) },
                                     onWornOnly = { wornOnly = it; WatchLink.wornOnly(applicationContext, it) },
@@ -489,6 +492,7 @@ class MainActivity : ComponentActivity() {
         noticeAccess = NoticeSettings.access(this)
         noticeApps = NoticeSettings.apps(this)
         calls = NoticeSettings.calls(this)
+        goalNotice = GoalNotice.on(this)
         mirror = NoticeSettings.mirror(this)
         noticeScreen = NoticeSettings.screen(this)
         wornOnly = NoticeSettings.wornOnly(this)
@@ -622,7 +626,7 @@ class MainActivity : ComponentActivity() {
                 available = repo.available()
                 granted = repo.granted()
                 background = repo.backgroundSupported()
-                val s = withContext(Dispatchers.IO) { repo.read().also { it.save(applicationContext) } }
+                val s = withContext(Dispatchers.IO) { repo.read().also { it.save(applicationContext); GoalNotice.check(applicationContext) } }
                 snap = s
                 workouts = withContext(Dispatchers.IO) { WatchFiles.workouts(applicationContext) }
                 today = withContext(Dispatchers.IO) { WatchFiles.today(applicationContext) }

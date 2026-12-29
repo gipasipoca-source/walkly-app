@@ -7,6 +7,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import it.valori.walkly.HealthRepository
+import it.valori.walkly.watch.GoalNotice
 import it.valori.walkly.watch.WatchFiles
 import it.valori.walkly.watch.Weather
 import it.valori.walkly.watch.WatchLink
@@ -30,6 +31,7 @@ class WidgetWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         }
         withTimeoutOrNull(45_000) { Weather.update(applicationContext) }
         HealthRepository(applicationContext).background()?.save(applicationContext)
+        GoalNotice.check(applicationContext)
         StepsWidget.updateAll(applicationContext)
         return Result.success()
     }

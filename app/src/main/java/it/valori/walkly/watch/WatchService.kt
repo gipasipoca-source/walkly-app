@@ -98,6 +98,13 @@ class WatchService : Service() {
                     HealthRepository(this@WatchService).background()?.forToday()?.live(WatchLink.state.value)?.save(this@WatchService)
                     StepsWidget.updateAll(this@WatchService)
                 }
+                if (it > 0) GoalNotice.check(this@WatchService)
+            }
+        }
+        scope.launch {
+            WatchLink.state.map { it.steps }.distinctUntilChanged().conflate().collect {
+                GoalNotice.check(this@WatchService)
+                delay(LIVE_EVERY)
             }
         }
         // Con "Sempre" i valori arrivano di continuo: il widget li segue solo a schermo acceso, e si rimette in pari quando si accende.
