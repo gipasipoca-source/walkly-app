@@ -24,21 +24,24 @@ internal object SleepGuess {
     /** Da quanti passi al minuto si è di sicuro in piedi. */
     private const val STEPS = 5
 
+    /** Di quanti battiti un altro sonno può superare quello principale: sul divano il cuore resta di solito più veloce. */
+    private const val ABOVE = 4
+
     /** Quanto deve cambiare il battito fra veglia e riposo perché dica qualcosa. */
     private const val SWING = 8
 
     /**
-     * Il sonno più lungo fra i minuti [from] e [to] che [mine] accetta; null = niente di abbastanza chiaro, o non ancora finito.
+     * I sonni fra i minuti [from] e [to] che [mine] accetta, dal più lungo; vuoto = niente di abbastanza chiaro, o non ancora finito.
      * [used] = quando si è usato il telefono, in secondi.
      */
-    fun find(minutes: Map<Long, Minute>, used: List<LongRange>, from: Long, to: Long, mine: (Sleep) -> Boolean): Sleep? {
+    fun find(minutes: Map<Long, Minute>, used: List<LongRange>, from: Long, to: Long, mine: (Sleep) -> Boolean): List<Sleep> {
         val seen = (from until to).mapNotNull { k -> minutes[k]?.let { k to it } }
         val beats = seen.mapNotNull { (k, m) -> m.bpm?.let { k to it } }
-        if (beats.size < 12) return null
+        if (beats.size < 12) return emptyList()
         val sorted = beats.map { it.second }.sorted()
         val rest = sorted[sorted.size / 10]
         val busy = sorted[sorted.size * 9 / 10]
-        if (busy - rest < SWING) return null
+        if (busy - rest < SWING) return emptyList()
         val limit = (rest + busy) / 2.0
 
         val up = HashSet<Long>()
@@ -79,7 +82,13 @@ internal object SleepGuess {
         return nights.map { n -> Sleep(n.first().first * 60, (n.last().last + 1) * 60, n.sumOf { (it.last - it.first + 1).toInt() }, estimated = true) }
             // Se dopo non c'è ancora niente, forse si dorme ancora.
             .filter { it.minutes in LEAST..MOST && end - it.end / 60 >= CALM && mine(it) }
-            .maxByOrNull { it.minutes }
+            .sortedByDescending { it.minutes }
+    }
+
+    /** Il battito di [other] è basso come in [main], che è di sicuro sonno? Senza battito non si può dire. */
+    fun asCalm(other: Sleep, main: Sleep, minutes: Map<Long, Minute>): Boolean {
+        fun middle(s: Sleep) = (s.start / 60 until s.end / 60).mapNotNull { minutes[it]?.bpm }.sorted().let { it.getOrNull(it.size / 2) }
+        return (middle(other) ?: return false) <= (middle(main) ?: return false) + ABOVE
     }
 }
 

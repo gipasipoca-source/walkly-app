@@ -22,7 +22,12 @@ class SleepReport internal constructor(
     val shift: Int?,
     /** Il sonno l'ha stimato Walkly dal battito: vedi [SleepGuess]. */
     val estimated: Boolean = false,
+    /** I sonni separati di quel giorno, in ordine; vuoto se è uno solo. */
+    val parts: List<Part> = emptyList(),
 ) {
+    /** Inizio e fine in secondi. */
+    class Part(val start: Long, val end: Long, val minutes: Int, val estimated: Boolean)
+
     /** Da 0 a 100; null senza le fasi, perché con la sola durata direbbe troppo poco. */
     val score: Int? = if (stages.isEmpty()) null else score()
 
@@ -34,7 +39,8 @@ class SleepReport internal constructor(
         val slept = stages.filterKeys { it != Stage.AWAKE }.values.sum().toDouble()
         fun share(s: Stage) = (stages[s] ?: 0) / slept
         val parts = listOfNotNull(
-            45 to if (asleep <= 540) rise(asleep.toDouble(), 180.0, 420.0) else 1 - rise(asleep.toDouble(), 540.0, 900.0),
+            // Dormire troppo è di un sonno solo: la somma di più sonni non toglie punti.
+            45 to if (asleep <= 540 || parts.isNotEmpty()) rise(asleep.toDouble(), 180.0, 420.0) else 1 - rise(asleep.toDouble(), 540.0, 900.0),
             20 to rise(slept / (slept + (stages[Stage.AWAKE] ?: 0)), 0.6, 0.9),
             // Senza monitoraggio avanzato l'orologio non riconosce la fase REM: zero vuol dire non misurata.
             (15 to rise(share(Stage.REM), 0.05, 0.2)).takeIf { (stages[Stage.REM] ?: 0) > 0 },
@@ -82,8 +88,11 @@ class SleepReport internal constructor(
                 beats.takeIf { it.isNotEmpty() }?.average()?.roundToInt(), beats.minOrNull(),
                 air.takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
                 // Di una stima l'ora di inizio è troppo incerta per un confronto.
-                if (bedtimes.size < USUAL_NIGHTS || night.any { it.estimated }) null else (bedtime - bedtimes.average()).roundToInt(),
+                if (bedtimes.size < USUAL_NIGHTS || night.first().estimated) null else (bedtime - bedtimes.average()).roundToInt(),
                 night.any { it.estimated },
+                // Una breve pausa resta nella stessa notte.
+                if (night.none { it.estimated } && night.zipWithNext { a, b -> b.start - a.end }.none { it >= PAUSE }) emptyList()
+                else night.map { Part(it.start, it.end, it.minutes, it.estimated) }.takeIf { it.size > 1 }.orEmpty(),
             )
         }
     }

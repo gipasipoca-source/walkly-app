@@ -1,10 +1,20 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.6.1
+
+- **More than one sleep a day.** Walkly can now estimate several sleeps of at least 3 hours that the watch missed, and lists each one with its times. An extra one counts only if your heart rate is as low as in your main sleep.
+- **Long afternoon sleeps count.** An afternoon sleep of at least 3 hours is added even after a real night. Shorter naps are still left out.
+
 ## What's new in 1.6.0
 
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.6.1
+
+- **Più sonni al giorno.** Walkly ora può stimare più di un sonno di almeno 3 ore che l'orologio non ha riconosciuto, e li elenca con i loro orari. Quelli in più contano solo se il battito è basso come nel sonno principale.
+- **Contano i sonni lunghi del pomeriggio.** Un sonno di almeno 3 ore il pomeriggio si aggiunge anche dopo una vera notte. I riposi più brevi restano esclusi.
 
 ## Novità della 1.6.0
 

@@ -361,6 +361,7 @@ internal class WatchData {
     /**
      * Lo stesso sonno può arrivare in più file, anche presi a metà notte: ne resta uno, il più lungo. Fra quelli lunghi quasi
      * uguali vale quello con i minuti dormiti. Ogni sonno con la sua notte, dal primo; null = riposo del pomeriggio.
+     * Un sonno lungo non è un riposo: conta anche dopo una vera notte.
      * Chi dorme di giorno può trovarsi il sonno diviso dall'orologio in tanti riposi: senza una vera notte si contano tutti.
      */
     private fun recorded(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
@@ -380,24 +381,28 @@ internal class WatchData {
             (s to (same ?: HealthRepository.nightOf(local(s.start, zone), local(s.end, zone)))).also { before = it }
         }
         val nights = all.filter { it.second != null }.groupBy({ it.second }, { it.first.minutes }).mapValues { it.value.sum() }
-        return all.map { (s, night) -> s to (night ?: day(s.end, zone).takeIf { (nights[it] ?: 0) < SHORT_NIGHT }) }
+        return all.map { (s, night) -> s to (night ?: day(s.end, zone).takeIf { s.minutes >= SHORT_NIGHT || (nights[it] ?: 0) < SHORT_NIGHT }) }
     }
 
-    /** I sonni dell'orologio; dove ne ha registrato troppo poco, quello stimato al posto dei suoi. */
+    /** I sonni dell'orologio; dove non ne ha riconosciuto uno, o quasi, quello stimato. Possono essere più d'uno al giorno. */
     private fun nightly(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
         var all = recorded(zone)
         for (date in minutes.keys.map { day(it * 60, zone) }.distinct().sorted()) {
-            val slept = all.filter { it.second == date }.sumOf { it.first.minutes }
-            if (slept >= SHORT_NIGHT) continue
             // Dalla sera prima: serve anche la veglia, per sapere qual è il battito a riposo.
             val from = date.minusDays(1).atTime(18, 0).atZone(zone).toEpochSecond() / 60
             val to = date.plusDays(1).atStartOfDay(zone).toEpochSecond() / 60
-            val guess = SleepGuess.find(minutes, phoneUse, from, to) { s ->
+            val guesses = SleepGuess.find(minutes, phoneUse, from, to) { s ->
                 val end = local(s.end, zone)
                 (HealthRepository.nightOf(local(s.start, zone), end) ?: end.toLocalDate()) == date &&
-                    all.none { it.second != date && it.first.meets(s) }
-            } ?: continue
-            if (guess.minutes >= slept + 60) all = (all.filter { it.second != date } + (guess to date)).sortedBy { it.first.start }
+                    all.none { it.second != null && it.second != date && it.first.meets(s) }
+            }
+            for (guess in guesses) {
+                val known = all.filter { it.first.meets(guess) }.sumOf { it.first.minutes }
+                if (known >= SHORT_NIGHT || guess.minutes < known + 60) continue
+                val main = all.filter { it.second == date && !it.first.meets(guess) }.map { it.first }.maxByOrNull { it.minutes }
+                if (main != null && main.minutes >= SHORT_NIGHT && !SleepGuess.asCalm(guess, main, minutes)) continue
+                all = (all.filter { !it.first.meets(guess) } + (guess to date)).sortedBy { it.first.start }
+            }
         }
         return all
     }

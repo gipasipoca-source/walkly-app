@@ -50,6 +50,7 @@
     <string name="week">7 days</string>
     <string name="no_data_today">No data for today yet. It comes from the watch history every few minutes.</string>
     <string name="no_night">No sleep recorded last night.</string>
+    <string name="sleep_part">%1$s to %2$s</string>
     <string name="sleep_guess">The watch did not detect all of this sleep. Walkly estimates it from a low heart rate, no steps and the phone not being used: if you lay still while awake, it can count too much.</string>
     <string name="no_stages">The watch did not record the stages of this sleep.</string>
     <string name="stage_deep">Deep</string>
@@ -716,5 +717,8 @@
         <item>Sleep analysis: score, minutes per stage, awakenings, heart rate, blood oxygen and regularity. Find it in the chart in Steps, choosing Today and then Sleep, and in History.</item>
         <item>If the watch misses a long sleep, Walkly estimates its length and times from heart rate, steps and phone use. It is marked as an estimate.</item>
         <item>After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, so as not to disturb your sleep. The goal notice can come later.</item>
+    </string-array>
+    <string-array name="news_1_6_1">
+        <item>Sleep can have several parts: Walkly can estimate more than one sleep a day and lists them with their times. An afternoon sleep of at least 3 hours now counts even after a real night.</item>
     </string-array>
 </resources>

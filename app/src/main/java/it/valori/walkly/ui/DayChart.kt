@@ -85,7 +85,8 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
             !asleep -> str(R.string.no_data_today)
             slept == null -> str(R.string.no_night)
             today?.sleep?.estimated == true && night != null ->
-                Format.duration(slept) + " · " + str(R.string.estimate) + "\n" + str(R.string.day_range, hour(night.first), hour(night.last)) + "\n\n" + str(R.string.sleep_guess)
+                Format.duration(slept) + " · " + str(R.string.estimate) + "\n" +
+                    (if (today.sleep.parts.isEmpty()) str(R.string.day_range, hour(night.first), hour(night.last)) + "\n" else "") + "\n" + str(R.string.sleep_guess)
             else -> Format.duration(slept) + "\n" + str(R.string.no_stages)
         }
         T(why, type(13.0, line = 1.5), palette.muted, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp), align = TextAlign.Center)

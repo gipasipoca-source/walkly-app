@@ -42,6 +42,12 @@ fun SleepDetails(r: SleepReport) {
             }
             T(str(R.string.sleep_score_label), type(13.0), colors.muted, Modifier.padding(bottom = 8.dp))
         }
+        Column(Modifier.padding(bottom = if (r.parts.isEmpty()) 0.dp else 8.dp)) {
+            r.parts.forEachIndexed { i, p ->
+                fun hour(at: Long) = Format.stamp(c, at * 1000).takeLast(5)
+                ListRow(str(R.string.sleep_part, hour(p.start), hour(p.end)), Format.duration(p.minutes.toDouble()) + if (p.estimated) " · " + str(R.string.estimate) else "", i == 0)
+            }
+        }
         val whole = r.stages.values.sum()
         if (whole > 0) for ((stage, label) in listOf(
             Stage.DEEP to R.string.stage_deep, Stage.LIGHT to R.string.stage_light, Stage.REM to R.string.stage_rem, Stage.AWAKE to R.string.stage_awake,
@@ -64,6 +70,7 @@ fun SleepDetails(r: SleepReport) {
             },
         )
         Column(Modifier.padding(top = 6.dp)) { rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == 0) } }
+        if (r.score != null && r.estimated) Note(str(R.string.sleep_guess), Modifier.padding(top = 6.dp))
         if (r.score != null) Note(str(R.string.sleep_score_note), Modifier.padding(top = 6.dp))
     }
 }
