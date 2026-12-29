@@ -9,7 +9,10 @@ import it.valori.walkly.R
 object WhatsNew {
     class Entry(val code: Int, val version: String, val items: Int)
 
-    val ENTRIES = listOf(Entry(46, "1.3.0", R.array.news_1_3_0))
+    val ENTRIES = listOf(
+        Entry(47, "1.3.1", R.array.news_1_3_1),
+        Entry(46, "1.3.0", R.array.news_1_3_0),
+    )
 
     fun after(read: Int, installed: Int) = ENTRIES.filter { it.code in (read + 1)..installed }
 }

@@ -666,6 +666,9 @@
     <string name="news_this">What\'s new in this version</string>
     <string name="news_open">Read</string>
     <string name="news_read">Got it</string>
+    <string-array name="news_1_3_1">
+        <item>Walkly\'s icon now has the new calories, steps and activity rings.</item>
+    </string-array>
     <string-array name="news_1_3_0">
         <item>New rings for calories, steps and activity, in the app and in the widget.</item>
         <item>In-app updates: Walkly tells you when a new version is out, downloads it, checks its signature and hands it to Android to install. It is all in Details.</item>

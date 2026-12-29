@@ -666,6 +666,9 @@
     <string name="news_this">Novità di questa versione</string>
     <string name="news_open">Leggi</string>
     <string name="news_read">Ho capito</string>
+    <string-array name="news_1_3_1">
+        <item>L\'icona di Walkly ora ha i nuovi cerchi di calorie, passi e attività.</item>
+    </string-array>
     <string-array name="news_1_3_0">
         <item>Cerchi nuovi per calorie, passi e attività, nell\'app e nel widget.</item>
         <item>Aggiornamenti in app: Walkly ti avvisa quando esce una nuova versione, la scarica, controlla la firma e la passa ad Android per l\'installazione. Trovi tutto in Dettagli.</item>
