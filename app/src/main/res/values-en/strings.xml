@@ -106,8 +106,6 @@
     <string name="watch_on_title">Watch connected</string>
     <string name="watch_wait_title">Waiting for the watch</string>
     <string name="watch_battery_missing">Android settings not available</string>
-    <string name="watch_background_note">Walkly stays connected even when closed and reads the history about every 15 minutes. Live heart rate runs only while Walkly is open, to save the watch battery.\n\nSo that Android does not stop it: open the settings below, then Battery, and choose Unrestricted.</string>
-    <string name="watch_background_open">Open settings</string>
     <string name="watch_background">In the background</string>
     <string name="battery_left">Estimated time left</string>
     <string name="battery_charged">Last charge</string>
@@ -672,5 +670,16 @@
     <string-array name="news_1_3_0">
         <item>New rings for calories, steps and activity, in the app and in the widget.</item>
         <item>In-app updates: Walkly tells you when a new version is out, downloads it, checks its signature and hands it to Android to install. It is all in Details.</item>
+    </string-array>
+    <string name="refresh_label">Read the watch with Walkly closed</string>
+    <string name="refresh_always">Always</string>
+    <string name="refresh_min">%1$d min</string>
+    <string name="refresh_note">Each reading updates the app and the widget. The more often it reads, the more battery the watch and the phone use. With the screen off Android can delay it: when the phone is left still it usually allows about one reading every 10 minutes.\n\nLive heart rate runs only while Walkly is open.</string>
+    <string name="refresh_always_note">The watch measures heart rate and sends its values all the time: this uses a lot more battery, on the watch and on the phone. The widget updates about every 15 seconds while the screen is on, and as soon as you turn it on.</string>
+    <string name="refresh_limited">Android is limiting Walkly in the background. For more punctual readings, let it use the battery without restrictions.</string>
+    <string name="refresh_free">Remove restrictions</string>
+    <string-array name="news_1_4_0">
+        <item>Choose in Details how often Walkly reads the watch while closed and updates the widget: always, 5, 15 or 30 minutes.</item>
+        <item>Readings also run with the screen off. In Details you can remove Android\'s battery restrictions.</item>
     </string-array>
 </resources>

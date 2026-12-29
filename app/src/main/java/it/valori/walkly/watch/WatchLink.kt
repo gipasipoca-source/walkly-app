@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.text.format.DateFormat
 import it.valori.walkly.Lang
+import it.valori.walkly.Settings
 import it.valori.walkly.Metric
 import it.valori.walkly.Snapshot
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -133,13 +134,18 @@ object WatchLink {
     val state: StateFlow<WatchState> = mutable.asStateFlow()
     private var current: Connection? = null
 
-    /** Walkly è sullo schermo. Solo allora l'orologio misura il battito in continuo: in background consumerebbe la sua batteria. */
+    /** Walkly è sullo schermo. Solo allora l'orologio misura il battito in continuo, a meno che non si scelga "Sempre": consuma la sua batteria. */
     @Volatile var visible = false
         private set
 
     fun visible(value: Boolean) {
         if (visible == value) return
         visible = value
+        current?.follow()
+    }
+
+    /** È cambiata la scelta di quanto spesso leggere. */
+    fun follow() {
         current?.follow()
     }
 
@@ -280,6 +286,7 @@ object WatchLink {
         }
 
         fun sync() = run {
+            askedAt = System.currentTimeMillis()
             if (session.ready) session.askBattery()
             session.sync()
         }
@@ -326,8 +333,8 @@ object WatchLink {
         }
         fun follow() = run { session.live(liveNeeded()) }
 
-        /** Durante un allenamento di Walkly il battito serve anche a schermo spento. */
-        private fun liveNeeded() = visible || state.value.sport?.here == true
+        /** Durante un allenamento di Walkly, o con "Sempre", il battito serve anche a schermo spento. */
+        private fun liveNeeded() = visible || Settings.refresh(c) == Settings.REFRESH_ALWAYS || state.value.sport?.here == true
 
         private var pulse = 0
         private var awake: PowerManager.WakeLock? = null
@@ -447,12 +454,15 @@ object WatchLink {
                 every(20) { session.checkLive() }
                 every(5) { session.checkSync() }
                 every(5) { session.checkInstall() }
-                every(300) { if (visible || minutes() >= 15) session.sync() }
+                // A schermo spento questo timer si ferma: ci pensa WatchTimer.
+                every(60) { if (sinceSync() >= (if (visible) 5 * 60_000L else WatchTimer.period(c))) sync() }
                 read()
             }, "orologio").start()
         }
 
-        private fun minutes() = (System.currentTimeMillis() - state.value.syncedAt) / 60_000
+        @Volatile private var askedAt = 0L
+
+        private fun sinceSync() = System.currentTimeMillis() - maxOf(state.value.syncedAt, askedAt)
 
         private fun read() {
             val buffer = ByteArray(4096)

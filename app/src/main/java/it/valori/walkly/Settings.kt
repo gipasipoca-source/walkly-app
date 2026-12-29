@@ -57,6 +57,12 @@ object Settings {
     fun chartToday(c: Context): Boolean = app(c).getBoolean("chartToday", false)
     fun setChartToday(c: Context, value: Boolean) = app(c).edit().putBoolean("chartToday", value).apply()
 
+    /** Ogni quanti minuti leggere l'orologio con Walkly chiusa; [REFRESH_ALWAYS] = in tempo reale. */
+    const val REFRESH_ALWAYS = 0
+    val REFRESH = listOf(REFRESH_ALWAYS, 5, 15, 30)
+    fun refresh(c: Context): Int = app(c).getInt("refresh", 15).takeIf { it in REFRESH } ?: 15
+    fun setRefresh(c: Context, value: Int) = app(c).edit().putInt("refresh", value).apply()
+
     /** "auto" (segue Android), "light" o "dark". */
     fun theme(c: Context): String =
         app(c).getString("theme", "auto").let { if (it == "light" || it == "dark") it else "auto" }

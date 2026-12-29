@@ -17,6 +17,7 @@ import android.graphics.Rect
 import android.graphics.ImageDecoder
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -49,6 +50,7 @@ import it.valori.walkly.ui.Choices
 import it.valori.walkly.ui.AboutScreen
 import it.valori.walkly.ui.AlarmScreen
 import it.valori.walkly.ui.AlarmsScreen
+import it.valori.walkly.ui.BackgroundCard
 import it.valori.walkly.ui.ConnectScreen
 import it.valori.walkly.ui.DetailsScreen
 import it.valori.walkly.ui.DiaryDayScreen
@@ -88,6 +90,7 @@ import it.valori.walkly.watch.WatchNotice
 import it.valori.walkly.watch.WatchNotifications
 import it.valori.walkly.watch.WatchService
 import it.valori.walkly.watch.WatchStatus
+import it.valori.walkly.watch.WatchTimer
 import it.valori.walkly.watch.Weather
 import it.valori.walkly.watch.Battery
 import it.valori.walkly.watch.Today
@@ -167,6 +170,8 @@ class MainActivity : ComponentActivity() {
 
     // Notifica degli aggiornamenti. Se Android non mostra più la richiesta, si aprono le sue impostazioni.
     private var canNotify by mutableStateOf(true)
+    private var watchEvery by mutableIntStateOf(15)
+    private var unrestricted by mutableStateOf(true)
     private val askUpdates = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         canNotify = ok
         if (!ok && Build.VERSION.SDK_INT >= 33 && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) appInfo()
@@ -222,6 +227,7 @@ class MainActivity : ComponentActivity() {
         theme = Settings.theme(this)
         miles = Settings.miles(this)
         phoneSteps = Settings.phoneSteps(this)
+        watchEvery = Settings.refresh(this)
         cards = Settings.cards(this)
         weight = Settings.weight(this)
         height = Settings.height(this)
@@ -307,6 +313,7 @@ class MainActivity : ComponentActivity() {
                                 phoneSteps, snap?.forToday()?.live(watch)?.phone?.extra, ::usePhoneSteps,
                                 onConnect = { page = 2 }, onGuide = { page = 9 }, onCards = { page = 0; tab = 0; editing = true }, onAbout = { page = 12 },
                                 onLink = { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) },
+                                background = { if (watchKey) BackgroundCard(watchEvery, ::changeRefresh, unrestricted, ::askUnrestricted) },
                             ) {
                                 UpdateCard(update, remember { Updater.news(applicationContext).isNotEmpty() }, UpdateActions(
                                     onCheck = { Updater.check(applicationContext, true) }, onOpen = { Updater.openUpdate(applicationContext) },
@@ -322,7 +329,6 @@ class MainActivity : ComponentActivity() {
                                 onKey = ::saveKey,
                                 onClearKey = { WatchLink.forget(this@MainActivity); WatchKey.clear(this@MainActivity); watchKey = false },
                                 onConnect = { i -> watches?.getOrNull(i)?.let(::connectWatch) },
-                                onBattery = ::appInfo,
                                 onDisconnect = { WatchLink.forget(this@MainActivity) },
                                 onNotices = { page = 4 }, onWeather = { page = 5 }, onFaces = { page = 13 }, onHealth = { page = 15 }, onGuide = { guideAuto = it; page = 9 },
                             )
@@ -469,6 +475,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         canNotify = Updater.canNotify(this)
+        val free = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        // Tolte le restrizioni, la sveglia già messa diventa puntuale.
+        if (free && !unrestricted && WatchLink.remembered(this)) WatchTimer.set(this)
+        unrestricted = free
         Updater.resume(this, intent.getBooleanExtra(Updater.EXTRA, false))
         intent.removeExtra(Updater.EXTRA)
         // L'opacità può cambiare anche dalla finestra del widget.
@@ -502,6 +512,21 @@ class MainActivity : ComponentActivity() {
         Updater.stop()
         snap?.forToday()?.live(WatchLink.state.value)?.save(applicationContext)
         StepsWidget.updateAll(applicationContext)
+    }
+
+    private fun changeRefresh(value: Int) {
+        watchEvery = value
+        Settings.setRefresh(this, value)
+        WatchLink.follow()
+        if (WatchLink.remembered(this)) WatchTimer.set(this)
+    }
+
+    /** La richiesta di Android; se il telefono non ce l'ha, le informazioni dell'app. */
+    @android.annotation.SuppressLint("BatteryLife")
+    private fun askUnrestricted() = try {
+        startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+    } catch (e: ActivityNotFoundException) {
+        appInfo()
     }
 
     private fun allowNotifications() {

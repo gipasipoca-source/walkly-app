@@ -30,6 +30,7 @@ Walkly è un'app Android che parla **direttamente con un Redmi Watch 6** via Blu
 - **Watchface:** passi da una all'altra tra quelle dell'orologio, disinstalli quelle aggiunte da te, o ne installi di nuove: 97 dalla galleria interna, oppure un file `.face`. Prima di installarla puoi cambiarne i colori e, in molte, usare una tua foto come sfondo. I file non adatti allo schermo del Redmi Watch 6 sono rifiutati, ma una watchface difettosa potrebbe comunque bloccare l'orologio: il rischio è tuo.
 - **Sull'orologio:** notifiche delle app che scegli, chiamate, meteo.
 - **Aggiornamenti in app:** una nuova versione viene annunciata, scaricata, controllata e passata ad Android per l'installazione.
+- **In background:** scegli ogni quanto leggere l'orologio e aggiornare il widget: sempre, oppure ogni 5, 15 o 30 minuti.
 - **Widget**, tema chiaro e scuro, italiano e inglese.
 
 ## Cosa serve

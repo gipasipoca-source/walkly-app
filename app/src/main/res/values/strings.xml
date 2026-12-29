@@ -106,8 +106,6 @@
     <string name="watch_on_title">Orologio collegato</string>
     <string name="watch_wait_title">In attesa dell\'orologio</string>
     <string name="watch_battery_missing">Impostazioni di Android non disponibili</string>
-    <string name="watch_background_note">Walkly resta collegata anche chiusa e legge lo storico ogni 15 minuti circa. Il battito in tempo reale è attivo solo con Walkly aperta, per non consumare la batteria dell\'orologio.\n\nPerché Android non la interrompa: apri le impostazioni qui sotto, poi Batteria, e scegli Senza restrizioni.</string>
-    <string name="watch_background_open">Apri le impostazioni</string>
     <string name="watch_background">In background</string>
     <string name="battery_left">Durata stimata</string>
     <string name="battery_charged">Ultima ricarica</string>
@@ -672,5 +670,16 @@
     <string-array name="news_1_3_0">
         <item>Cerchi nuovi per calorie, passi e attività, nell\'app e nel widget.</item>
         <item>Aggiornamenti in app: Walkly ti avvisa quando esce una nuova versione, la scarica, controlla la firma e la passa ad Android per l\'installazione. Trovi tutto in Dettagli.</item>
+    </string-array>
+    <string name="refresh_label">Leggi l\'orologio con Walkly chiusa</string>
+    <string name="refresh_always">Sempre</string>
+    <string name="refresh_min">%1$d min</string>
+    <string name="refresh_note">A ogni lettura si aggiornano app e widget. Più spesso legge, più batteria consumano orologio e telefono. A schermo spento Android può ritardare: con il telefono fermo di solito permette una lettura ogni 10 minuti circa.\n\nIl battito in tempo reale è attivo solo con Walkly aperta.</string>
+    <string name="refresh_always_note">L\'orologio misura il battito e manda i valori di continuo: consuma parecchia batteria in più, sua e del telefono. Il widget si aggiorna ogni 15 secondi circa a schermo acceso, e appena lo riaccendi.</string>
+    <string name="refresh_limited">Android sta limitando Walkly in background. Per letture più puntuali, permettile di usare la batteria senza restrizioni.</string>
+    <string name="refresh_free">Togli le restrizioni</string>
+    <string-array name="news_1_4_0">
+        <item>Scegli in Dettagli ogni quanto Walkly legge l\'orologio da chiusa e aggiorna il widget: sempre, 5, 15 o 30 minuti.</item>
+        <item>Le letture partono anche a schermo spento. Da Dettagli puoi togliere le restrizioni di batteria di Android.</item>
     </string-array>
 </resources>

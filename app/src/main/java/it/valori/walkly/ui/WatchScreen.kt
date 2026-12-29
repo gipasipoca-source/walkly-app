@@ -39,7 +39,6 @@ fun WatchScreen(
     onKey: (String) -> Boolean,
     onClearKey: () -> Unit,
     onConnect: (Int) -> Unit,
-    onBattery: () -> Unit,
     onDisconnect: () -> Unit,
     onNotices: () -> Unit,
     onWeather: () -> Unit,
@@ -138,14 +137,6 @@ fun WatchScreen(
                 if (state.syncTotal > 0) str(R.string.watch_syncing, state.syncDone, state.syncTotal) else Format.stamp(c, state.syncedAt), true,
             )
             ListRow(str(R.string.watch_firmware), state.firmware ?: str(R.string.nd))
-        }
-    }
-
-    if (on) {
-        Heading(str(R.string.watch_background))
-        PadCard {
-            Note(str(R.string.watch_background_note))
-            Btn(str(R.string.watch_background_open), secondary = true, onClick = onBattery)
         }
     }
 

@@ -15,11 +15,14 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import it.valori.walkly.Format
 import it.valori.walkly.HealthRepository
 import it.valori.walkly.Lang
 import it.valori.walkly.MainActivity
 import it.valori.walkly.R
+import it.valori.walkly.Settings
+import it.valori.walkly.Snapshot
 import it.valori.walkly.widget.StepsWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,9 +30,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Tiene vivo il collegamento con l'orologio anche con Walkly chiusa: se cade lo riapre, a ogni lettura dello storico
@@ -44,6 +50,25 @@ class WatchService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) == BluetoothAdapter.STATE_ON) again(2)
         }
+    }
+
+    private val saving = Mutex()
+
+    private val screen = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            scope.launch { follow() }
+        }
+    }
+
+    /** Porta nel widget i valori in tempo reale. Falso se non serve: Walkly è aperta, o non si è scelto "Sempre". */
+    private suspend fun follow(): Boolean {
+        val w = WatchLink.state.value
+        if (WatchLink.visible || w.liveAt == 0L || Settings.refresh(this) != Settings.REFRESH_ALWAYS) return false
+        saving.withLock {
+            Snapshot.load(this)?.forToday()?.live(w)?.save(this)
+            StepsWidget.updateAll(this)
+        }
+        return true
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -66,12 +91,19 @@ class WatchService : Service() {
                 }
             }
         }
+        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_ON))
         scope.launch {
             WatchLink.state.map { it.syncedAt }.distinctUntilChanged().collect {
-                if (it > 0 && !WatchLink.visible) {
-                    HealthRepository(this@WatchService).background()?.save(this@WatchService)
+                if (it > 0 && !WatchLink.visible) saving.withLock {
+                    HealthRepository(this@WatchService).background()?.forToday()?.live(WatchLink.state.value)?.save(this@WatchService)
                     StepsWidget.updateAll(this@WatchService)
                 }
+            }
+        }
+        // Con "Sempre" i valori arrivano di continuo: il widget li segue solo a schermo acceso, e si rimette in pari quando si accende.
+        scope.launch {
+            WatchLink.state.map { Triple(it.steps, it.heartRate, it.calories) }.distinctUntilChanged().conflate().collect {
+                if (getSystemService(PowerManager::class.java).isInteractive && follow()) delay(LIVE_EVERY)
             }
         }
     }
@@ -90,6 +122,7 @@ class WatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        WatchTimer.keep(this)
         again(0)
         return START_STICKY
     }
@@ -128,12 +161,14 @@ class WatchService : Service() {
     override fun onDestroy() {
         scope.cancel()
         unregisterReceiver(bluetooth)
+        unregisterReceiver(screen)
         super.onDestroy()
     }
 
     companion object {
         private const val CHANNEL = "watch"
         private const val ID = 1
+        private const val LIVE_EVERY = 15_000L
 
         /** Attese fra un tentativo e l'altro, in secondi: sempre più lunghe per non consumare batteria. */
         private val PAUSES = longArrayOf(10, 30, 60, 120, 300, 600)
@@ -149,6 +184,7 @@ class WatchService : Service() {
         }
 
         fun stop(c: Context) {
+            WatchTimer.cancel(c)
             c.stopService(Intent(c, WatchService::class.java))
         }
     }

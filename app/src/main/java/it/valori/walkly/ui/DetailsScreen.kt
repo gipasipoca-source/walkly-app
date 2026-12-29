@@ -62,6 +62,8 @@ fun DetailsScreen(
     onCards: () -> Unit,
     onAbout: () -> Unit,
     onLink: (String) -> Unit,
+    /** Quanto spesso leggere l'orologio; vuota senza orologio. */
+    background: @Composable () -> Unit = {},
     /** La scheda degli aggiornamenti dell'app. */
     updates: @Composable () -> Unit = {},
 ) {
@@ -77,6 +79,8 @@ fun DetailsScreen(
         ListRow(str(R.string.last_data), Format.stamp(c, dataAt), true)
         ListRow(str(R.string.last_read), if (reading) str(R.string.reading) else Format.stamp(c, readAt))
     }
+
+    background()
 
     Heading(str(R.string.phone_steps))
     PadCard {

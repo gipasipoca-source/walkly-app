@@ -30,6 +30,7 @@ Walkly is an Android app that talks **directly to a Redmi Watch 6** over Bluetoo
 - **Watch faces:** switch between those on the watch, uninstall the ones you added, or install new ones: 97 in the built-in gallery, or a `.face` file. Before installing you can change colors and, on many, use your own photo as background. Files not made for the screen of the Redmi Watch 6 are refused, but a faulty face could still lock up the watch: that risk is yours.
 - **On the watch:** notifications from the apps you choose, calls, weather.
 - **Updates inside the app:** a new version is announced, downloaded, checked and passed to Android to install.
+- **In the background:** you choose how often the watch is read and the widget updated: always, or every 5, 15 or 30 minutes.
 - **Home screen widget**, light and dark theme, Italian and English.
 
 ## What it needs
