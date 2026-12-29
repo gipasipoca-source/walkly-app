@@ -156,7 +156,7 @@
     <string name="watch_lost">Connection lost. Tap Connect to try again.</string>
     <string name="notices">Notifications</string>
     <string name="notices_allowed">Access allowed</string>
-    <string name="notices_note">You choose what to send: at first nothing. Texts go from the phone to the watch over Bluetooth; Walkly does not store them or send them to anyone else.\n\nSilent and ongoing notifications, and those held by Do Not Disturb, are left out. If you remove one on the watch it also goes from the phone, and the other way round.</string>
+    <string name="notices_note">You choose what to send: at first nothing. Texts go from the phone to the watch over Bluetooth; Walkly does not store them or send them to anyone else.\n\nSilent and ongoing notifications are left out, and so are those held by Do Not Disturb unless you turn on Also in Do Not Disturb. If you remove one on the watch it also goes from the phone, and the other way round.</string>
     <string name="notices_allow">Allow access to notifications</string>
     <string name="notices_restricted">If Android says the setting is restricted: open the app info, tap the three dots at the top right and choose Allow restricted settings. Then come back here.</string>
     <string name="notices_app_info">App info</string>
@@ -187,6 +187,7 @@
     <string name="weather_credit">Weather data: Open-Meteo.com, CC BY 4.0 licence. Air quality: CAMS ENSEMBLE, Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store.</string>
     <string name="weather_send">Update and send to the watch</string>
     <string name="notices_mirror">Copy all the phone\'s</string>
+    <string name="notices_quiet">Also in Do Not Disturb</string>
     <string name="notices_mirror_note">Notifications from every app arrive, including apps you install later. To choose apps one by one, turn off Copy all the phone\'s: your choices stay saved.</string>
     <string name="notices_when">When they arrive</string>
     <string name="notices_screen">Phone screen</string>
@@ -724,5 +725,8 @@
     </string-array>
     <string-array name="news_1_6_2">
         <item>Afternoon naps recorded by the watch now show in a separate row, below the sleep analysis. They do not change the total or the score.</item>
+    </string-array>
+    <string-array name="news_1_6_3">
+        <item>New switch in Watch, Notifications: Also in Do Not Disturb. Turn it on and notifications reach the watch even while the phone is in Do Not Disturb.</item>
     </string-array>
 </resources>

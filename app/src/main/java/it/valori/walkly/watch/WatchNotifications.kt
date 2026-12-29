@@ -2,6 +2,7 @@ package it.valori.walkly.watch
 
 import android.Manifest
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -40,6 +41,14 @@ object NoticeSettings {
     /** Copiare tutte le notifiche del telefono, anche di app nuove: l'elenco delle app non conta. */
     fun mirror(c: Context): Boolean = prefs(c).getBoolean("mirror", false)
     fun setMirror(c: Context, on: Boolean) = prefs(c).edit().putBoolean("mirror", on).apply()
+
+    /** Mandare anche quelle che Non disturbare ferma sul telefono. */
+    fun quiet(c: Context): Boolean = prefs(c).getBoolean("quiet", false)
+    fun setQuiet(c: Context, on: Boolean) = prefs(c).edit().putBoolean("quiet", on).apply()
+
+    /** [passes] = Non disturbare la lascia passare. Quelle silenziose restano fuori sempre. */
+    internal fun loud(c: Context, passes: Boolean, importance: Int): Boolean =
+        (passes || quiet(c)) && importance >= NotificationManager.IMPORTANCE_DEFAULT
 
     /** Con quale schermo del telefono mandarle. */
     enum class Screen { ALWAYS, OFF, ON }
@@ -196,10 +205,8 @@ class WatchNotifications : NotificationListenerService() {
         val skip = Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE or
             Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_LOCAL_ONLY
         if (sbn.notification.flags and skip != 0) return false
-        // Silenziosa sul telefono o fermata da Non disturbare: resta fuori anche dall'orologio.
         val r = Ranking()
-        return !ranking.getRanking(sbn.key, r) ||
-            (r.matchesInterruptionFilter() && r.importance >= android.app.NotificationManager.IMPORTANCE_DEFAULT)
+        return !ranking.getRanking(sbn.key, r) || NoticeSettings.loud(this, r.matchesInterruptionFilter(), r.importance)
     }
 
     private fun callPosted(sbn: StatusBarNotification) {

@@ -1,5 +1,9 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.6.3
+
+- **Notifications in Do Not Disturb.** A new switch in Watch > Notifications, "Also in Do Not Disturb", sends notifications to the watch even while the phone is in Do Not Disturb. It is off at first. Silent notifications are still left out, and the watch's own Do Not Disturb still applies.
+
 ## What's new in 1.6.2
 
 - **Naps in their own row.** After a real night, an afternoon nap recorded by the watch now shows below the sleep analysis with its times. It does not change the total or the score. Walkly shows only naps the watch recorded.
@@ -14,6 +18,10 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.6.3
+
+- **Notifiche in Non disturbare.** Un nuovo interruttore in Orologio > Notifiche, "Anche in Non disturbare", manda le notifiche all'orologio anche quando il telefono è in Non disturbare. All'inizio è spento. Le notifiche silenziose restano fuori, e il Non disturbare dell'orologio vale sempre.
 
 ## Novità della 1.6.2
 

@@ -16,6 +16,7 @@ fun NoticesScreen(
     calls: Boolean,
     goal: Boolean,
     mirror: Boolean,
+    quiet: Boolean,
     screen: NoticeSettings.Screen,
     wornOnly: Boolean,
     /** null = l'orologio non l'ha detto. */
@@ -29,6 +30,7 @@ fun NoticesScreen(
     onCalls: (Boolean) -> Unit,
     onGoal: (Boolean) -> Unit,
     onMirror: (Boolean) -> Unit,
+    onQuiet: (Boolean) -> Unit,
     onScreen: (NoticeSettings.Screen) -> Unit,
     onWornOnly: (Boolean) -> Unit,
     onAll: (Boolean) -> Unit,
@@ -50,6 +52,7 @@ fun NoticesScreen(
         Toggle(str(R.string.notices_calls), calls, true, onCalls)
         Toggle(str(R.string.notices_goal), goal, false, onGoal)
         Toggle(str(R.string.notices_mirror), mirror, false, onMirror)
+        Toggle(str(R.string.notices_quiet), quiet, false, onQuiet)
     }
 
     Heading(str(R.string.notices_when))

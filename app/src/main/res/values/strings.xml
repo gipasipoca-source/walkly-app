@@ -156,7 +156,7 @@
     <string name="watch_lost">Collegamento perso. Premi Collega per riprovare.</string>
     <string name="notices">Notifiche</string>
     <string name="notices_allowed">Accesso consentito</string>
-    <string name="notices_note">Scegli tu cosa mandare: all\'inizio niente. I testi vanno dal telefono all\'orologio via Bluetooth; Walkly non li salva e non li manda ad altri.\n\nRestano fuori le notifiche silenziose, quelle fisse e quelle fermate da Non disturbare. Se ne togli una dall\'orologio sparisce anche dal telefono, e viceversa.</string>
+    <string name="notices_note">Scegli tu cosa mandare: all\'inizio niente. I testi vanno dal telefono all\'orologio via Bluetooth; Walkly non li salva e non li manda ad altri.\n\nRestano fuori le notifiche silenziose, quelle fisse e, se non accendi Anche in Non disturbare, quelle fermate da Non disturbare. Se ne togli una dall\'orologio sparisce anche dal telefono, e viceversa.</string>
     <string name="notices_allow">Consenti l\'accesso alle notifiche</string>
     <string name="notices_restricted">Se Android dice che l\'impostazione è limitata: apri le informazioni sull\'app, tocca i tre puntini in alto a destra e scegli Consenti impostazioni con limitazioni. Poi torna qui.</string>
     <string name="notices_app_info">Informazioni sull\'app</string>
@@ -187,6 +187,7 @@
     <string name="weather_credit">Dati meteo: Open-Meteo.com, licenza CC BY 4.0. Qualità dell\'aria: CAMS ENSEMBLE, Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store.</string>
     <string name="weather_send">Aggiorna e manda all\'orologio</string>
     <string name="notices_mirror">Copia tutte quelle del telefono</string>
+    <string name="notices_quiet">Anche in Non disturbare</string>
     <string name="notices_mirror_note">Arrivano le notifiche di ogni app, anche di quelle che installerai. Per scegliere le app una per una spegni Copia tutte quelle del telefono: le tue scelte restano salvate.</string>
     <string name="notices_when">Quando arrivano</string>
     <string name="notices_screen">Schermo del telefono</string>
@@ -724,5 +725,8 @@
     </string-array>
     <string-array name="news_1_6_2">
         <item>I riposi del pomeriggio registrati dall\'orologio ora si vedono in una riga a parte, sotto l\'analisi del sonno. Non entrano nel totale né nel punteggio.</item>
+    </string-array>
+    <string-array name="news_1_6_3">
+        <item>Interruttore nuovo in Orologio, Notifiche: Anche in Non disturbare. Se lo accendi, le notifiche arrivano sull\'orologio anche quando il telefono è in Non disturbare.</item>
     </string-array>
 </resources>
