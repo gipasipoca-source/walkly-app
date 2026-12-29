@@ -87,6 +87,8 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
             else -> Format.duration(slept) + "\n" + str(R.string.no_stages)
         }
         T(why, type(13.0, line = 1.5), palette.muted, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp), align = TextAlign.Center)
+        // Senza le fasi restano battito, ossigeno e orario.
+        if (asleep) today?.sleep?.let { SleepDetails(it) }
         return
     }
 
@@ -217,4 +219,5 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
         }
     }
     if (series == Series.STRESS) StressLegend()
+    if (asleep) today?.sleep?.let { SleepDetails(it) }
 }

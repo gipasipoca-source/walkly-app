@@ -21,6 +21,7 @@ Walkly è un'app Android che parla **direttamente con un Redmi Watch 6** via Blu
 ## Cosa fa
 
 - **Oggi:** cerchi per calorie, passi e attività; sonno, battito, distanza, ossigeno, stress, frequenza a riposo; grafici del giorno e degli ultimi 7 giorni.
+- **Analisi del sonno:** punteggio della notte, minuti per fase, risvegli, battito e ossigeno nel sonno, regolarità. Le fasi le riconosce l'orologio; il punteggio lo calcola Walkly e può essere diverso da quello di Mi Fitness.
 - **Cronologia:** ogni giorno con tutti i suoi valori, e i grafici di 15 o 30 giorni. Walkly conserva i totali di ogni giorno finché non la disinstalli.
 - **Passi del telefono:** quando l'orologio non è al polso contano quelli del telefono. La stessa camminata non entra mai due volte. Distanza, calorie e attività di quei passi si ricavano dalla lunghezza del tuo passo, dal peso e dall'altezza, e sono segnate come stime.
 - **Come vuoi tu:** tieni premuta una scheda per spostarla, cambiarne la larghezza o nasconderla.

@@ -177,13 +177,18 @@ class Today(
     /** La notte scorsa: inizio, fine e quando comincia ogni fase (null = non registrata). */
     val night: LongRange?,
     val stages: List<Pair<Long, Stage?>>,
+    /** Com'è andata quella notte; null = l'orologio non l'ha registrata. */
+    val sleep: SleepReport? = null,
 )
 
 /** Sotto quest'ora e mezza, in secondi, una pausa non divide la notte. */
-private const val PAUSE = 90 * 60L
+internal const val PAUSE = 90 * 60L
 
 /** Con meno minuti di così la notte non è il sonno principale: chi dorme di giorno. */
 private const val SHORT_NIGHT = 180
+
+/** Quanti giorni prima si guardano per sapere a che ora ci si addormenta di solito. */
+internal const val USUAL_DAYS = 7L
 
 /** Tutto quello che si ricava dai file. Lancia un'eccezione se un file non ha la forma attesa: meglio nessun dato che un dato inventato. */
 internal class WatchData {
@@ -452,13 +457,20 @@ internal class WatchData {
         }
         var total = 0.0
         val steps = added.sortedBy { it.first }.map { (at, n) -> total += n; at to total.roundToInt() }
-        val night = nightly(zone).filter { it.second == date }.map { it.first }
+        val all = nightly(zone)
+        val night = all.filter { it.second == date }.map { it.first }
         val stages = night.flatMapIndexed { i, one ->
             val known = one.stages.ifEmpty { sleeps.filter { it.meets(one) && it.stages.isNotEmpty() }.maxByOrNull { it.end }?.stages.orEmpty() }
             // Fra un sonno e l'altro non c'è una fase.
             if (i == night.lastIndex || known.isEmpty()) known else known + (one.end to null)
         }.takeIf { all -> all.any { it.second != null } }.orEmpty()
-        return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night.firstOrNull()?.let { it.start..night.last().end }, stages)
+        // A che ora ci si addormenta di solito: le vere notti della settimana prima.
+        fun bedtime(s: Sleep, d: LocalDate) = Duration.between(d.atStartOfDay(), local(s.start, zone)).toMinutes().toInt()
+        val before = all.groupBy({ it.second }, { it.first }).mapNotNull { (d, parts) ->
+            if (d == null || d >= date || d < date.minusDays(USUAL_DAYS) || parts.sumOf { it.minutes } < SHORT_NIGHT) null else bedtime(parts.first(), d)
+        }
+        val report = night.firstOrNull()?.let { SleepReport.of(night, stages, minutes, bedtime(it, date), before) }
+        return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night.firstOrNull()?.let { it.start..night.last().end }, stages, report)
     }
 
     /**
@@ -647,13 +659,15 @@ internal object WatchFiles {
         }
     }
 
-    /** Un giorno passato, misura per misura. Legge solo i file di quei giorni. */
+    /** Un giorno passato, misura per misura. Legge solo i file di quei giorni, e i sonni della settimana prima. */
     fun day(c: Context, date: LocalDate): Today {
         val zone = ZoneId.systemDefault()
         val end = date.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1
         val around = date.minusDays(2).atStartOfDay(zone).toEpochSecond()..end
+        val week = date.minusDays(USUAL_DAYS + 2).atStartOfDay(zone).toEpochSecond()..end
+        fun wanted(id: FileId) = id.seconds in if (id.kind == FileId.Kind.SLEEP || id.kind == FileId.Kind.STAGES) week else around
         val out = WatchData()
-        out.addAll(files(c).filterKeys { !it.sport && it.seconds in around }.mapNotNull { (id, f) -> read(f)?.let { id to it } })
+        out.addAll(files(c).filterKeys { !it.sport && wanted(it) }.mapNotNull { (id, f) -> read(f)?.let { id to it } })
         return out.today(minOf(end, Instant.now().epochSecond), zone, PhoneSteps.load(c, month = true))
     }
 

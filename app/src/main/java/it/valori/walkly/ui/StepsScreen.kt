@@ -129,6 +129,8 @@ fun StepsScreen(
             if (m?.status == Status.NOT_GRANTED) onConnect else null,
         )
     }
+    // Il punteggio di oggi, non quello di ieri rimasto in memoria dopo mezzanotte.
+    val score = today?.takeIf { it.date == LocalDate.now() }?.sleep?.score?.let { " · " + str(R.string.sleep_score, it) }.orEmpty()
     var series by rememberSaveable { mutableStateOf(Series.STEPS) }
     var onlyToday by remember { mutableStateOf(Settings.chartToday(c)) }
     Board(
@@ -195,7 +197,7 @@ fun StepsScreen(
                 R.string.resting_hr, snap?.resting,
                 snap?.resting?.let { m -> Format.dayLong(c, Instant.ofEpochMilli(m.at).atZone(ZoneId.systemDefault()).toLocalDate()) },
             ) { v -> Format.number(c, v) + " bpm" }
-            Card.SLEEP -> tile(R.string.sleep, snap?.sleep, str(if (byDay) R.string.today else R.string.last_night), snap?.history?.any { d -> d.sleepMin != null } == true) { v -> Format.shortDuration(v) }
+            Card.SLEEP -> tile(R.string.sleep, snap?.sleep, str(if (byDay) R.string.today else R.string.last_night) + score, snap?.history?.any { d -> d.sleepMin != null } == true) { v -> Format.shortDuration(v) }
             Card.DISTANCE -> tile(
                 R.string.distance, snap?.walked, str(R.string.today) + if (snap?.walkedEstimated == true) " · " + str(R.string.estimate) else "",
             ) { v -> Format.distance(c, v) }
