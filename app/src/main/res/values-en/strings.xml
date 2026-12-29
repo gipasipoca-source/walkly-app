@@ -679,7 +679,7 @@
     <string name="refresh_always">Always</string>
     <string name="refresh_min">%1$d min</string>
     <string name="refresh_note">Each reading updates the app and the widget. The more often it reads, the more battery the watch and the phone use. With the screen off Android can delay it: when the phone is left still it usually allows about one reading every 10 minutes.\n\nLive heart rate runs only while Walkly is open.</string>
-    <string name="refresh_always_note">The watch measures heart rate and sends its values all the time: this uses a lot more battery, on the watch and on the phone. The widget updates about every 15 seconds while the screen is on, and as soon as you turn it on.</string>
+    <string name="refresh_always_note">The watch measures heart rate and sends its values all the time: this uses a lot more battery, on the watch and on the phone. The widget updates about every 15 seconds while the screen is on, and as soon as you turn it on. After 10 minutes with the screen off the continuous heart rate stops, so as not to disturb your sleep; the reading every 5 minutes goes on.</string>
     <string name="refresh_limited">Android is limiting Walkly in the background. For more punctual readings, let it use the battery without restrictions.</string>
     <string name="refresh_free">Remove restrictions</string>
     <string-array name="news_1_4_0">
@@ -691,5 +691,9 @@
     </string-array>
     <string-array name="news_1_5_0">
         <item>The watch can tell you when you reach your step goal, phone steps included. Turn it on in Watch, Notifications.</item>
+    </string-array>
+    <string-array name="news_1_5_1">
+        <item>Sleep now counts every part the watch recorded, even when you wake up several times or sleep during the day.</item>
+        <item>With \"Always\", the continuous heart rate stops after 10 minutes with the phone screen off, so as not to disturb your sleep.</item>
     </string-array>
 </resources>

@@ -103,6 +103,8 @@ fun StepsScreen(
     onDiary: () -> Unit = {},
 ) {
     val c = LocalText.current
+    // Chi si addormenta di giorno non ha dormito "la notte scorsa".
+    val byDay = today?.night?.let { Instant.ofEpochSecond(it.first).atZone(ZoneId.systemDefault()).hour in 6..17 } == true
     // I permessi di Health Connect contano solo per chi legge da lì: con l'orologio un dato che manca è solo un dato che manca.
     val snap = if (watch != null || !connected) data?.withoutPermissions() else data
     // Collegato: niente da dire. Se manca da qualche secondo, un avviso; all'apertura il collegamento ha il tempo di farsi.
@@ -193,7 +195,7 @@ fun StepsScreen(
                 R.string.resting_hr, snap?.resting,
                 snap?.resting?.let { m -> Format.dayLong(c, Instant.ofEpochMilli(m.at).atZone(ZoneId.systemDefault()).toLocalDate()) },
             ) { v -> Format.number(c, v) + " bpm" }
-            Card.SLEEP -> tile(R.string.sleep, snap?.sleep, str(R.string.last_night), snap?.history?.any { d -> d.sleepMin != null } == true) { v -> Format.shortDuration(v) }
+            Card.SLEEP -> tile(R.string.sleep, snap?.sleep, str(if (byDay) R.string.today else R.string.last_night), snap?.history?.any { d -> d.sleepMin != null } == true) { v -> Format.shortDuration(v) }
             Card.DISTANCE -> tile(
                 R.string.distance, snap?.walked, str(R.string.today) + if (snap?.walkedEstimated == true) " · " + str(R.string.estimate) else "",
             ) { v -> Format.distance(c, v) }

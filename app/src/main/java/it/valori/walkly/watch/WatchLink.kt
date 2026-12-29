@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.SystemClock
 import android.text.format.DateFormat
 import it.valori.walkly.Lang
 import it.valori.walkly.Settings
@@ -129,6 +130,7 @@ fun Snapshot.live(w: WatchState): Snapshot {
 @SuppressLint("MissingPermission")
 object WatchLink {
     private val SERIAL_PORT = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+    private const val DARK = 10 * 60_000L
     private val CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss")
     private val NAME = Regex("^redmi watch 6( nfc)?( [0-9a-f]{4})?$", RegexOption.IGNORE_CASE)
 
@@ -145,6 +147,20 @@ object WatchLink {
         visible = value
         current?.follow()
     }
+
+    /** Da quando lo schermo del telefono è spento, in millisecondi dall'accensione del telefono; 0 = è acceso. */
+    @Volatile private var darkSince = 0L
+
+    fun screen(on: Boolean) {
+        darkSince = if (on) 0L else SystemClock.elapsedRealtime()
+        current?.follow()
+    }
+
+    /**
+     * Con lo schermo spento da un po' nessuno guarda il battito in tempo reale: si ferma, così di notte l'orologio misura il
+     * sonno a modo suo. Lo storico si legge lo stesso.
+     */
+    internal fun dark(): Boolean = darkSince != 0L && SystemClock.elapsedRealtime() - darkSince >= DARK
 
     /** È cambiata la scelta di quanto spesso leggere. */
     fun follow() {
@@ -340,8 +356,8 @@ object WatchLink {
         }
         fun follow() = run { session.live(liveNeeded()) }
 
-        /** Durante un allenamento di Walkly, o con "Sempre", il battito serve anche a schermo spento. */
-        private fun liveNeeded() = visible || Settings.refresh(c) == Settings.REFRESH_ALWAYS || state.value.sport?.here == true
+        /** Durante un allenamento di Walkly il battito serve anche a schermo spento. */
+        private fun liveNeeded() = visible || (Settings.refresh(c) == Settings.REFRESH_ALWAYS && !dark()) || state.value.sport?.here == true
 
         private var pulse = 0
         private var awake: PowerManager.WakeLock? = null
@@ -458,7 +474,10 @@ object WatchLink {
                 later(20) { if (!session.ready) end(WatchStatus.NO_ANSWER) }
                 every(10) { session.tick() }
                 every(600) { if (session.ready) session.askBattery() }
-                every(20) { session.checkLive() }
+                every(20) {
+                    session.live(liveNeeded())
+                    session.checkLive()
+                }
                 every(5) { session.checkSync() }
                 every(5) { session.checkInstall() }
                 // A schermo spento questo timer si ferma: ci pensa WatchTimer.
@@ -600,6 +619,7 @@ object WatchLink {
         override fun stressAllDay(on: Boolean) = change { it.copy(stressAllDay = on) }
 
         private val sports = HashSet<String>()
+        private val naps = HashMap<String, String>()
 
         override fun wanted(id: FileId, finished: Boolean): Boolean {
             // Quali file di allenamento ha questo orologio, per riconoscere i formati nuovi.
@@ -633,6 +653,15 @@ object WatchLink {
                 WatchFiles.save(c, id, data, finished && WatchFiles.settled(id))
             } catch (e: Exception) {
                 note("storico: file non salvato")
+            }
+            // Com'è fatto il file del sonno, una volta sola finché non cambia.
+            if (id.kind == FileId.Kind.SLEEP || id.kind == FileId.Kind.STAGES) {
+                val how = try {
+                    if (id.kind == FileId.Kind.SLEEP) SleepPackets.describe(id, data) else "sonno: tipo ${id.subtype}, versione ${id.version}"
+                } catch (e: Exception) {
+                    "sonno: tipo ${id.subtype}, versione ${id.version}, non letto"
+                }
+                if (naps.put(id.name, how) != how) note(how)
             }
             if (id.sport) {
                 if (id.kind == FileId.Kind.WORKOUT && WorkoutFormat.summary(id, data).values.isEmpty()) {

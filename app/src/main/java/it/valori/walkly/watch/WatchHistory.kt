@@ -87,6 +87,81 @@ internal class DaySummary(val steps: Int?, val kcal: Int?, val restingBpm: Int?,
 /** Un sonno: inizio e fine in secondi; [asleep] = minuti dormiti senza i risvegli, null se l'orologio non li ha divisi. */
 internal class Sleep(val start: Long, val end: Long, val asleep: Int?, val stages: List<Pair<Long, Stage?>> = emptyList()) {
     val minutes: Int get() = asleep ?: ((end - start) / 60).toInt()
+    fun meets(o: Sleep) = start < o.end && o.start < end
+}
+
+/**
+ * I pacchetti in coda al file di un sonno. Chi si sveglia di notte ha un riassunto per ogni parte, in un pacchetto solo o in
+ * più pacchetti: vanno sommati. L'orologio può anche ripetere un pacchetto aggiornato: vale l'ultimo per ogni momento.
+ */
+internal class SleepPackets(b: ByteBuffer) {
+    class Part(val start: Long, val end: Long, val asleep: Int)
+
+    val parts = ArrayList<Part>()
+    val stages = ArrayList<Pair<Long, Stage?>>()
+    /** Quanti pacchetti di ogni tipo. */
+    val types = java.util.TreeMap<Int, Int>()
+
+    init {
+        while (b.remaining() >= 17) {
+            if (b.getInt(b.position()) != 0xFFFCFAFB.toInt()) {
+                b.get()
+                continue
+            }
+            b.position(b.position() + 5) // segno, lunghezza
+            val at = b.long
+            b.get() // parità
+            val type = b.get().toInt() and 0xFF
+            val size = ((b.get().toInt() and 0xFF) shl 8) or (b.get().toInt() and 0xFF)
+            types[type] = (types[type] ?: 0) + 1
+            // Questi tipi non hanno contenuto: al posto della lunghezza ci sono altri segnali.
+            if (type in EMPTY) continue
+            if (size > b.remaining()) break
+            val d = b.slice().order(ByteOrder.BIG_ENDIAN)
+            if (type == 16) summary(at, d, size)
+            if (type == 17) phases(at, d, size)
+            b.position(b.position() + size)
+        }
+        parts.sortBy { it.start }
+        stages.sortBy { it.first }
+    }
+
+    private fun ByteBuffer.word(at: Int) = getShort(at).toInt() and 0xFFFF
+
+    private fun summary(from: Long, d: ByteBuffer, size: Int) {
+        val found = ArrayList<Part>()
+        var at = from
+        for (i in 0..size - 11 step 13) {
+            val asleep = d.word(i + 1).takeIf { it > 0 } ?: (5..9 step 2).sumOf { d.word(i + it) }
+            val end = at + (asleep + d.word(i + 3)) * 60
+            if (asleep > 0) found += Part(at, end, asleep)
+            // L'ultimo byte è la pausa prima della parte dopo.
+            at = end + if (i + 13 <= size) (d.get(i + 12).toInt() and 0xFF) * 60 else 0
+        }
+        parts.removeAll { old -> found.any { old.start < it.end && it.start < old.end } }
+        parts += found
+    }
+
+    private fun phases(from: Long, d: ByteBuffer, size: Int) {
+        var at = from
+        val found = (0 until size / 2).map {
+            val v = d.word(it * 2)
+            (at to when (v shr 12) { 0 -> Stage.AWAKE; 1 -> Stage.LIGHT; 2 -> Stage.DEEP; 3 -> Stage.REM; else -> null }).also { at += (v and 0xFFF) * 60 }
+        }
+        if (found.isEmpty()) return
+        stages.removeAll { it.first in from until maxOf(at, from + 1) }
+        stages += found
+    }
+
+    companion object {
+        private val EMPTY = setOf(0x2, 0x3, 0x9, 0xC, 0xD, 0xE, 0xF, 0x12)
+
+        /** Com'è fatto il file, per il registro: tipi e quantità, mai orari o durate. */
+        fun describe(id: FileId, data: ByteArray): String {
+            val p = SleepPackets(ByteBuffer.wrap(data, 0, data.size - 4).slice().order(ByteOrder.LITTLE_ENDIAN).apply { position(FileId.SIZE + 1) })
+            return "sonno: tipo ${id.subtype}, versione ${id.version}, pacchetti ${p.types}, parti ${p.parts.size}, " + if (p.stages.isEmpty()) "senza fasi" else "con fasi"
+        }
+    }
 }
 
 /** Le fasi del sonno, dalla più profonda. */
@@ -103,6 +178,12 @@ class Today(
     val night: LongRange?,
     val stages: List<Pair<Long, Stage?>>,
 )
+
+/** Sotto quest'ora e mezza, in secondi, una pausa non divide la notte. */
+private const val PAUSE = 90 * 60L
+
+/** Con meno minuti di così la notte non è il sonno principale: chi dorme di giorno. */
+private const val SHORT_NIGHT = 180
 
 /** Tutto quello che si ricava dai file. Lancia un'eccezione se un file non ha la forma attesa: meglio nessun dato che un dato inventato. */
 internal class WatchData {
@@ -245,61 +326,17 @@ internal class WatchData {
     }
 
     private fun readSleep(id: FileId, b: ByteBuffer) {
-        val v = id.version
-        val header = ByteArray(when (v) { in 1..4 -> 1; 5 -> 2; else -> throw Unknown() })
-        b.get(header)
+        b.skip(when (id.version) { in 1..4 -> 1; 5 -> 2; 6 -> 3; else -> throw Unknown() })
         b.get() // sonno finito o no: il file di un sonno in corso viene poi sostituito
         val start = b.u32()
         val end = b.u32()
-        var bit = 3
-        if (v >= 4 && header.bit(bit++)) b.get()
-        if (v >= 5) {
-            b.skip(17)
-            bit += 5
-        }
-        // Battito, ossigeno e russamento della notte: qui servono solo per arrivare al riassunto.
-        for (size in if (v >= 3) listOf(1, 1, 4) else listOf(1, 1)) {
-            if (header.bit(bit++)) {
-                b.u16()
-                val count = b.u16()
-                if (count > 0) b.skip((if (v >= 2) 4 else 0) + count * size)
-            }
-        }
-        val stages = ArrayList<Pair<Long, Stage?>>()
-        sleep(start, end, asleep(b, stages), stages)
-    }
-
-    /** I minuti di sonno profondo, leggero e REM, dal pacchetto "riassunto" in coda al file; null se manca. Le fasi finiscono in [stages]. */
-    private fun asleep(b: ByteBuffer, stages: MutableList<Pair<Long, Stage?>>): Int? {
-        var found: Int? = null
-        while (b.remaining() >= 17) {
-            if (b.getInt(b.position()) != 0xFFFCFAFB.toInt()) {
-                b.get()
-                continue
-            }
-            b.skip(5) // segno, lunghezza
-            var at = b.long
-            b.get() // parità
-            val type = b.u8()
-            val size = (b.u8() shl 8) or b.u8()
-            // Questi tipi non hanno contenuto: al posto della lunghezza ci sono altri segnali.
-            if (type in EMPTY) continue
-            if (size > b.remaining()) break
-            if (type == 16 && size >= 11) {
-                val d = b.slice().order(ByteOrder.BIG_ENDIAN)
-                found = (5..9 step 2).sumOf { d.getShort(it).toInt() and 0xFFFF }
-            }
-            if (type == 17) {
-                val d = b.slice().order(ByteOrder.BIG_ENDIAN)
-                repeat(size / 2) {
-                    val v = d.short.toInt() and 0xFFFF
-                    stages += at to when (v shr 12) { 0 -> Stage.AWAKE; 1 -> Stage.LIGHT; 2 -> Stage.DEEP; 3 -> Stage.REM; else -> null }
-                    at += (v and 0xFFF) * 60
-                }
-            }
-            b.skip(size)
-        }
-        return found
+        // Fra qui e i pacchetti ci sono battito, ossigeno e russamento, diversi da versione a versione: si cerca il segno del primo.
+        val p = SleepPackets(b)
+        // Inizio e fine del file possono essere quelli di una sola parte.
+        val near = p.parts.filter { it.start > start - 86_400 && it.end < end + 86_400 }
+        val from = minOf(start, near.firstOrNull()?.start ?: start)
+        val to = maxOf(end, near.lastOrNull()?.end ?: end)
+        sleep(from, to, p.parts.takeIf { it.isNotEmpty() }?.sumOf { it.asleep }, p.stages)
     }
 
     private fun sleep(start: Long, end: Long, asleep: Int?, stages: List<Pair<Long, Stage?>>) {
@@ -310,21 +347,35 @@ internal class WatchData {
             stages.sortedBy { it.first }.takeIf { all -> all.all { it.first in start - 7200..end + 7200 } }.orEmpty())
     }
 
-    private companion object {
-        val EMPTY = setOf(0x2, 0x3, 0x9, 0xC, 0xD, 0xE, 0xF, 0x12)
+    /**
+     * Lo stesso sonno può arrivare in più file, anche presi a metà notte: ne resta uno, il più lungo. Fra quelli lunghi quasi
+     * uguali vale quello con i minuti dormiti. Ogni sonno con la sua notte, dal primo; null = riposo del pomeriggio.
+     * Chi dorme di giorno può trovarsi il sonno diviso dall'orologio in tanti riposi: senza una vera notte si contano tutti.
+     */
+    private fun nightly(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
+        val left = sleeps.toMutableList()
+        val kept = ArrayList<Sleep>()
+        while (left.isNotEmpty()) {
+            val longest = left.maxBy { it.end - it.start }
+            val best = left.filter { it.meets(longest) && it.end - it.start >= (longest.end - longest.start) * 0.8 }
+                .maxWith(compareBy({ it.asleep ?: -1 }, { it.end }))
+            kept += best
+            left.removeAll { it.meets(best) || it.meets(longest) }
+        }
+        var before: Pair<Sleep, LocalDate?>? = null
+        val all = kept.sortedBy { it.start }.map { s ->
+            // Chi si riaddormenta dopo una breve pausa sta ancora dormendo la stessa notte, anche se è passato mezzogiorno.
+            val same = before?.takeIf { s.start - it.first.end < PAUSE }?.second
+            (s to (same ?: HealthRepository.nightOf(local(s.start, zone), local(s.end, zone)))).also { before = it }
+        }
+        val nights = all.filter { it.second != null }.groupBy({ it.second }, { it.first.minutes }).mapValues { it.value.sum() }
+        return all.map { (s, night) -> s to (night ?: day(s.end, zone).takeIf { (nights[it] ?: 0) < SHORT_NIGHT }) }
     }
 
-    /** Lo stesso sonno può arrivare in più file: ne resta uno, quello con i minuti dormiti e finito più tardi. */
+    /** I minuti dormiti di ogni notte. */
     fun nights(zone: ZoneId): Map<LocalDate, Double> {
-        val kept = ArrayList<Sleep>()
-        for (s in sleeps.sortedWith(compareByDescending<Sleep> { it.asleep != null }.thenByDescending { it.end })) {
-            if (kept.none { s.start < it.end && it.start < s.end }) kept += s
-        }
         val out = HashMap<LocalDate, Double>()
-        for (s in kept) {
-            val night = HealthRepository.nightOf(local(s.start, zone), local(s.end, zone)) ?: continue
-            out[night] = (out[night] ?: 0.0) + s.minutes
-        }
+        for ((s, night) in nightly(zone)) if (night != null) out[night] = (out[night] ?: 0.0) + s.minutes
         return out
     }
 
@@ -401,11 +452,13 @@ internal class WatchData {
         }
         var total = 0.0
         val steps = added.sortedBy { it.first }.map { (at, n) -> total += n; at to total.roundToInt() }
-        val nights = sleeps.filter { HealthRepository.nightOf(local(it.start, zone), local(it.end, zone)) == date }
-        val night = nights.maxWithOrNull(compareBy({ it.asleep != null }, { it.end - it.start }))
-        val stages = nights.filter { night != null && it.start < night.end && night.start < it.end && it.stages.any { s -> s.second != null } }
-            .maxByOrNull { it.end }?.stages.orEmpty()
-        return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night?.let { it.start..it.end }, stages)
+        val night = nightly(zone).filter { it.second == date }.map { it.first }
+        val stages = night.flatMapIndexed { i, one ->
+            val known = one.stages.ifEmpty { sleeps.filter { it.meets(one) && it.stages.isNotEmpty() }.maxByOrNull { it.end }?.stages.orEmpty() }
+            // Fra un sonno e l'altro non c'è una fase.
+            if (i == night.lastIndex || known.isEmpty()) known else known + (one.end to null)
+        }.takeIf { all -> all.any { it.second != null } }.orEmpty()
+        return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night.firstOrNull()?.let { it.start..night.last().end }, stages)
     }
 
     /**

@@ -1,18 +1,14 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 1.5.0
+## What's new in 1.5.1
 
-- **Step goal on the watch:** a notification tells you when you reach your daily goal, counting the steps from the phone too. Turn it on in Watch, Notifications.
-- **"Only when worn" for notifications is now handled by the watch.** Until now Walkly waited for the watch to say whether it was being worn, and the Redmi Watch 6 did not. Walkly now turns on the watch's own setting and shows in Notifications when the watch has confirmed it.
-- **Background updates, as often as you like:** in Details you choose how often Walkly reads the watch while closed and updates the widget: always, 5, 15 or 30 minutes. "Always" uses a lot more battery, on the watch and on the phone.
-- **Readings also run with the screen off.** Android may still delay them when the phone is left still. In Details you can remove its battery restrictions for Walkly.
+- **Sleep counts every part.** When the watch split your sleep into several parts or naps, Walkly could show only one of them. It now adds them up, daytime sleep included. After a real night, an afternoon nap is still left out. Walkly can only count what the watch recorded.
+- **"Always" is gentler at night.** The continuous heart rate stops after 10 minutes with the phone screen off, because it might disturb how the watch detects sleep. The reading every 5 minutes goes on.
 
-## Novità della 1.5.0
+## Novità della 1.5.1
 
-- **Obiettivo di passi sull'orologio:** una notifica ti avvisa quando raggiungi l'obiettivo del giorno, contando anche i passi del telefono. Si accende in Orologio, Notifiche.
-- **"Solo al polso" per le notifiche passa all'orologio.** Finora Walkly aspettava che l'orologio dicesse se era indossato, e il Redmi Watch 6 non lo diceva. Ora Walkly accende l'impostazione dell'orologio stesso e in Notifiche mostra quando l'ha confermata.
-- **Aggiornamento in background a scelta:** in Dettagli scegli ogni quanto Walkly legge l'orologio da chiusa e aggiorna il widget: sempre, 5, 15 o 30 minuti. "Sempre" consuma parecchia batteria in più, di orologio e telefono.
-- **Le letture partono anche a schermo spento.** Android può comunque ritardarle quando il telefono resta fermo. Da Dettagli puoi togliere a Walkly le sue restrizioni di batteria.
+- **Il sonno conta tutte le parti.** Quando l'orologio divideva il sonno in più parti o pisolini, Walkly poteva mostrarne una sola. Ora le somma, anche se dormi di giorno. Dopo una vera notte, il riposo del pomeriggio resta escluso. Walkly può contare solo quello che l'orologio ha registrato.
+- **"Sempre" è più leggero di notte.** Il battito continuo si ferma dopo 10 minuti a schermo spento, perché potrebbe disturbare il modo in cui l'orologio riconosce il sonno. La lettura ogni 5 minuti resta.
 
 ## Install · Installazione
 

@@ -679,7 +679,7 @@
     <string name="refresh_always">Sempre</string>
     <string name="refresh_min">%1$d min</string>
     <string name="refresh_note">A ogni lettura si aggiornano app e widget. Più spesso legge, più batteria consumano orologio e telefono. A schermo spento Android può ritardare: con il telefono fermo di solito permette una lettura ogni 10 minuti circa.\n\nIl battito in tempo reale è attivo solo con Walkly aperta.</string>
-    <string name="refresh_always_note">L\'orologio misura il battito e manda i valori di continuo: consuma parecchia batteria in più, sua e del telefono. Il widget si aggiorna ogni 15 secondi circa a schermo acceso, e appena lo riaccendi.</string>
+    <string name="refresh_always_note">L\'orologio misura il battito e manda i valori di continuo: consuma parecchia batteria in più, sua e del telefono. Il widget si aggiorna ogni 15 secondi circa a schermo acceso, e appena lo riaccendi. Con lo schermo spento da 10 minuti il battito continuo si ferma, per non disturbare il sonno; la lettura ogni 5 minuti resta.</string>
     <string name="refresh_limited">Android sta limitando Walkly in background. Per letture più puntuali, permettile di usare la batteria senza restrizioni.</string>
     <string name="refresh_free">Togli le restrizioni</string>
     <string-array name="news_1_4_0">
@@ -691,5 +691,9 @@
     </string-array>
     <string-array name="news_1_5_0">
         <item>L\'orologio può avvisarti quando raggiungi l\'obiettivo di passi, contando anche quelli del telefono. Si accende in Orologio, Notifiche.</item>
+    </string-array>
+    <string-array name="news_1_5_1">
+        <item>Il sonno conta tutte le parti registrate dall\'orologio, anche quando ti svegli più volte o dormi di giorno.</item>
+        <item>Con «Sempre» il battito continuo si ferma dopo 10 minuti a schermo spento, per non disturbare il sonno.</item>
     </string-array>
 </resources>
