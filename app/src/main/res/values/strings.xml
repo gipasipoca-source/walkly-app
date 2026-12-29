@@ -712,4 +712,9 @@
         <item>Il sonno conta tutte le parti registrate dall\'orologio, anche quando ti svegli più volte o dormi di giorno.</item>
         <item>Con «Sempre» il battito continuo si ferma dopo 10 minuti a schermo spento, per non disturbare il sonno.</item>
     </string-array>
+    <string-array name="news_1_6_0">
+        <item>Analisi del sonno: punteggio, minuti per fase, risvegli, battito, ossigeno e regolarità. La trovi nel grafico di Passi, scegliendo Oggi e poi Sonno, e nella Cronologia.</item>
+        <item>Se l\'orologio non riconosce un sonno lungo, Walkly ne stima durata e orari da battito, passi e uso del telefono. Lo segna come stima.</item>
+        <item>Con lo schermo spento da 10 minuti Walkly legge l\'orologio ogni 2 ore, per non disturbare il sonno. L\'avviso dell\'obiettivo può arrivare più tardi.</item>
+    </string-array>
 </resources>

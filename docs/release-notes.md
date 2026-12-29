@@ -1,14 +1,16 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 1.5.1
+## What's new in 1.6.0
 
-- **Sleep counts every part.** When the watch split your sleep into several parts or naps, Walkly could show only one of them. It now adds them up, daytime sleep included. After a real night, an afternoon nap is still left out. Walkly can only count what the watch recorded.
-- **"Always" is gentler at night.** The continuous heart rate stops after 10 minutes with the phone screen off, because it might disturb how the watch detects sleep. The reading every 5 minutes goes on.
+- **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
+- **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
+- **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
 
-## Novità della 1.5.1
+## Novità della 1.6.0
 
-- **Il sonno conta tutte le parti.** Quando l'orologio divideva il sonno in più parti o pisolini, Walkly poteva mostrarne una sola. Ora le somma, anche se dormi di giorno. Dopo una vera notte, il riposo del pomeriggio resta escluso. Walkly può contare solo quello che l'orologio ha registrato.
-- **"Sempre" è più leggero di notte.** Il battito continuo si ferma dopo 10 minuti a schermo spento, perché potrebbe disturbare il modo in cui l'orologio riconosce il sonno. La lettura ogni 5 minuti resta.
+- **Analisi del sonno.** Punteggio della notte, minuti per fase, risvegli, battito e ossigeno nel sonno, e quanto l'ora in cui ti addormenti si scosta dal solito. In Passi scegli Oggi e poi Sonno, oppure apri un giorno della Cronologia. Le fasi le riconosce l'orologio; il punteggio è di Walkly e può essere diverso da quello di Mi Fitness.
+- **Il sonno che l'orologio non riconosce.** Se l'orologio registra meno di 3 ore, Walkly può stimare un sonno più lungo da battito basso, assenza di passi e telefono non usato. È segnato come stima, senza fasi né punteggio, e può contare di più se resti fermo da sveglio. Per questo Walkly ricorda per 35 giorni quando lo schermo del telefono era acceso: questi orari restano sul telefono.
+- **Meno letture mentre dormi.** Con lo schermo spento da 10 minuti Walkly legge l'orologio ogni 2 ore, perché letture frequenti potrebbero disturbare il modo in cui riconosce il sonno. L'avviso dell'obiettivo di passi può arrivare più tardi.
 
 ## Install · Installazione
 

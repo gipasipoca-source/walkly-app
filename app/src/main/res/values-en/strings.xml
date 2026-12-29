@@ -712,4 +712,9 @@
         <item>Sleep now counts every part the watch recorded, even when you wake up several times or sleep during the day.</item>
         <item>With \"Always\", the continuous heart rate stops after 10 minutes with the phone screen off, so as not to disturb your sleep.</item>
     </string-array>
+    <string-array name="news_1_6_0">
+        <item>Sleep analysis: score, minutes per stage, awakenings, heart rate, blood oxygen and regularity. Find it in the chart in Steps, choosing Today and then Sleep, and in History.</item>
+        <item>If the watch misses a long sleep, Walkly estimates its length and times from heart rate, steps and phone use. It is marked as an estimate.</item>
+        <item>After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, so as not to disturb your sleep. The goal notice can come later.</item>
+    </string-array>
 </resources>
