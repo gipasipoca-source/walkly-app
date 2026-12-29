@@ -49,6 +49,8 @@ data class Snapshot(
     val stepMeters: Double? = null,
     /** Quante calorie attive vale un passo del telefono; null = manca il peso o la lunghezza del passo. */
     val kcalPerStep: Double? = null,
+    /** [sleep] è una stima di Walkly: l'orologio non ha riconosciuto quel sonno. */
+    val sleepEstimated: Boolean = false,
 ) {
     /** Allenamenti più camminata svelta. */
     val activity: Metric get() = if (walk == null || (active.ok && walk == 0.0)) active else Metric.of((active.takeIf { it.ok }?.value ?: 0.0) + walk)
@@ -71,7 +73,7 @@ data class Snapshot(
         fun old(m: Metric) = if (m.ok) none else m
         return copy(
             day = today, steps = old(steps), distance = old(distance), calories = old(calories),
-            active = old(active), sleep = old(sleep), spo2 = old(spo2), stress = old(stress), phone = null, walk = null,
+            active = old(active), sleep = old(sleep), spo2 = old(spo2), stress = old(stress), phone = null, walk = null, sleepEstimated = false,
         )
     }
 
@@ -101,7 +103,7 @@ data class Snapshot(
                     .put("stress", d.stress ?: JSONObject.NULL).put("phone", d.phone)
             )
         }
-        o.put("history", h).put("walk", walk ?: JSONObject.NULL).put("stepMeters", stepMeters ?: JSONObject.NULL).put("kcalPerStep", kcalPerStep ?: JSONObject.NULL)
+        o.put("sleepE", sleepEstimated).put("history", h).put("walk", walk ?: JSONObject.NULL).put("stepMeters", stepMeters ?: JSONObject.NULL).put("kcalPerStep", kcalPerStep ?: JSONObject.NULL)
         phone?.let {
             o.put("phone", JSONObject().put("watch", it.watch ?: JSONObject.NULL).put("counted", it.counted).put("sure", it.sure).put("open", it.open))
         }
@@ -131,7 +133,7 @@ data class Snapshot(
                     },
                     if (o.has("stress")) m("stress") else Metric(Status.NO_DATA),
                     o.optJSONObject("phone")?.let { PhoneShare(num(it, "watch"), it.getDouble("counted"), it.getDouble("sure"), it.getDouble("open")) },
-                    num(o, "walk"), num(o, "stepMeters"), num(o, "kcalPerStep"),
+                    num(o, "walk"), num(o, "stepMeters"), num(o, "kcalPerStep"), o.optBoolean("sleepE"),
                 ).forToday()
             } catch (e: Exception) {
                 null

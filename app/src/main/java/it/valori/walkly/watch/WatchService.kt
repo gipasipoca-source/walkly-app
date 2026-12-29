@@ -58,7 +58,12 @@ class WatchService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             val on = intent.action == Intent.ACTION_SCREEN_ON
             WatchLink.screen(on)
-            if (on) scope.launch { follow() }
+            scope.launch(Dispatchers.IO) { PhoneUse.screen(this@WatchService, on) }
+            if (on) {
+                // La prossima lettura poteva essere lontana due ore.
+                WatchTimer.set(this@WatchService)
+                scope.launch { follow() }
+            }
         }
     }
 
@@ -95,7 +100,9 @@ class WatchService : Service() {
         }
         registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
         // Il servizio può partire quando lo schermo è già spento.
-        WatchLink.screen(getSystemService(PowerManager::class.java).isInteractive)
+        val lit = getSystemService(PowerManager::class.java).isInteractive
+        WatchLink.screen(lit)
+        if (lit) PhoneUse.screen(this, true)
         scope.launch {
             WatchLink.state.map { it.syncedAt }.distinctUntilChanged().collect {
                 if (it > 0 && !WatchLink.visible) saving.withLock {

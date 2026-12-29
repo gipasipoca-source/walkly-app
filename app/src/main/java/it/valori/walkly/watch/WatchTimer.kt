@@ -56,8 +56,17 @@ class WatchTimer : BroadcastReceiver() {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         @Volatile private var next = 0L
 
-        /** Ogni quanto si legge lo storico. Con "Sempre" i valori arrivano in tempo reale e lo storico li completa. */
-        fun period(c: Context): Long = (Settings.refresh(c).takeIf { it != Settings.REFRESH_ALWAYS } ?: 5) * 60_000L
+        private const val QUIET = 120 * 60_000L
+
+        /**
+         * Ogni quanto si legge lo storico. Con "Sempre" i valori arrivano in tempo reale e lo storico li completa.
+         * Con lo schermo spento da un po' si legge di rado: forse chi porta l'orologio dorme, e chiedergli di continuo i file
+         * potrebbe spezzare il sonno che sta registrando. Quando lo schermo si riaccende si torna alla scelta fatta.
+         */
+        fun period(c: Context): Long {
+            val chosen = (Settings.refresh(c).takeIf { it != Settings.REFRESH_ALWAYS } ?: 5) * 60_000L
+            return if (WatchLink.dark()) maxOf(chosen, QUIET) else chosen
+        }
 
         private fun intent(c: Context) = PendingIntent.getBroadcast(
             c, 0, Intent(c, WatchTimer::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

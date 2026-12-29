@@ -197,7 +197,7 @@ fun StepsScreen(
                 R.string.resting_hr, snap?.resting,
                 snap?.resting?.let { m -> Format.dayLong(c, Instant.ofEpochMilli(m.at).atZone(ZoneId.systemDefault()).toLocalDate()) },
             ) { v -> Format.number(c, v) + " bpm" }
-            Card.SLEEP -> tile(R.string.sleep, snap?.sleep, str(if (byDay) R.string.today else R.string.last_night) + score, snap?.history?.any { d -> d.sleepMin != null } == true) { v -> Format.shortDuration(v) }
+            Card.SLEEP -> tile(R.string.sleep, snap?.sleep, str(if (byDay) R.string.today else R.string.last_night) + (if (snap?.sleepEstimated == true) " · " + str(R.string.estimate) else score), snap?.history?.any { d -> d.sleepMin != null } == true) { v -> Format.shortDuration(v) }
             Card.DISTANCE -> tile(
                 R.string.distance, snap?.walked, str(R.string.today) + if (snap?.walkedEstimated == true) " · " + str(R.string.estimate) else "",
             ) { v -> Format.distance(c, v) }

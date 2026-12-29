@@ -85,7 +85,11 @@ internal class Minute(val steps: Int?, val kcal: Int?, val meters: Int?, val bpm
 internal class DaySummary(val steps: Int?, val kcal: Int?, val restingBpm: Int?, val stress: Int?)
 
 /** Un sonno: inizio e fine in secondi; [asleep] = minuti dormiti senza i risvegli, null se l'orologio non li ha divisi. */
-internal class Sleep(val start: Long, val end: Long, val asleep: Int?, val stages: List<Pair<Long, Stage?>> = emptyList()) {
+internal class Sleep(
+    val start: Long, val end: Long, val asleep: Int?, val stages: List<Pair<Long, Stage?>> = emptyList(),
+    /** Non riconosciuto dall'orologio: vedi [SleepGuess]. */
+    val estimated: Boolean = false,
+) {
     val minutes: Int get() = asleep ?: ((end - start) / 60).toInt()
     fun meets(o: Sleep) = start < o.end && o.start < end
 }
@@ -199,6 +203,8 @@ internal class WatchData {
     val spo2 = HashMap<Long, Int>()
     val stress = HashMap<Long, Int>()
     var workouts: List<Workout> = emptyList()
+    /** Quando si è usato il telefono, in secondi. */
+    var phoneUse: List<LongRange> = emptyList()
 
     fun add(id: FileId, data: ByteArray) {
         val b = ByteBuffer.wrap(data, 0, data.size - 4).slice().order(ByteOrder.LITTLE_ENDIAN)
@@ -357,7 +363,7 @@ internal class WatchData {
      * uguali vale quello con i minuti dormiti. Ogni sonno con la sua notte, dal primo; null = riposo del pomeriggio.
      * Chi dorme di giorno può trovarsi il sonno diviso dall'orologio in tanti riposi: senza una vera notte si contano tutti.
      */
-    private fun nightly(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
+    private fun recorded(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
         val left = sleeps.toMutableList()
         val kept = ArrayList<Sleep>()
         while (left.isNotEmpty()) {
@@ -377,12 +383,33 @@ internal class WatchData {
         return all.map { (s, night) -> s to (night ?: day(s.end, zone).takeIf { (nights[it] ?: 0) < SHORT_NIGHT }) }
     }
 
-    /** I minuti dormiti di ogni notte. */
-    fun nights(zone: ZoneId): Map<LocalDate, Double> {
-        val out = HashMap<LocalDate, Double>()
-        for ((s, night) in nightly(zone)) if (night != null) out[night] = (out[night] ?: 0.0) + s.minutes
-        return out
+    /** I sonni dell'orologio; dove ne ha registrato troppo poco, quello stimato al posto dei suoi. */
+    private fun nightly(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
+        var all = recorded(zone)
+        for (date in minutes.keys.map { day(it * 60, zone) }.distinct().sorted()) {
+            val slept = all.filter { it.second == date }.sumOf { it.first.minutes }
+            if (slept >= SHORT_NIGHT) continue
+            // Dalla sera prima: serve anche la veglia, per sapere qual è il battito a riposo.
+            val from = date.minusDays(1).atTime(18, 0).atZone(zone).toEpochSecond() / 60
+            val to = date.plusDays(1).atStartOfDay(zone).toEpochSecond() / 60
+            val guess = SleepGuess.find(minutes, phoneUse, from, to) { s ->
+                val end = local(s.end, zone)
+                (HealthRepository.nightOf(local(s.start, zone), end) ?: end.toLocalDate()) == date &&
+                    all.none { it.second != date && it.first.meets(s) }
+            } ?: continue
+            if (guess.minutes >= slept + 60) all = (all.filter { it.second != date } + (guess to date)).sortedBy { it.first.start }
+        }
+        return all
     }
+
+    /** I minuti dormiti di una notte. */
+    private class Slept(val minutes: Double, val estimated: Boolean) {
+        /** Una stima non prende il posto di un sonno vero letto altrove, in Health Connect. */
+        fun over(other: Double?): Slept = if (estimated && (other ?: 0.0) >= SHORT_NIGHT) Slept(other!!, false) else this
+    }
+
+    private fun nights(zone: ZoneId): Map<LocalDate, Slept> = nightly(zone).filter { it.second != null }.groupBy({ it.second!! }, { it.first })
+        .mapValues { (_, parts) -> Slept(parts.sumOf { it.minutes }.toDouble(), parts.any { it.estimated }) }
 
     /** I passi del telefono da contare in un giorno, per intervallo: quelli sicuri e quelli in momenti ancora senza dati dell'orologio. */
     private fun phoneSlots(d: LocalDate, phone: PhoneSteps, now: Long, zone: ZoneId): Pair<Map<Long, Double>, Map<Long, Double>> {
@@ -460,7 +487,7 @@ internal class WatchData {
         val all = nightly(zone)
         val night = all.filter { it.second == date }.map { it.first }
         val stages = night.flatMapIndexed { i, one ->
-            val known = one.stages.ifEmpty { sleeps.filter { it.meets(one) && it.stages.isNotEmpty() }.maxByOrNull { it.end }?.stages.orEmpty() }
+            val known = if (one.estimated) emptyList() else one.stages.ifEmpty { sleeps.filter { it.meets(one) && it.stages.isNotEmpty() }.maxByOrNull { it.end }?.stages.orEmpty() }
             // Fra un sonno e l'altro non c'è una fase.
             if (i == night.lastIndex || known.isEmpty()) known else known + (one.end to null)
         }.takeIf { all -> all.any { it.second != null } }.orEmpty()
@@ -488,6 +515,7 @@ internal class WatchData {
         val nights = nights(zone)
         return base.map { b ->
             val d = b.date
+            val slept = nights[d]?.over(b.sleep)
             val mine = past[d].orEmpty()
             val sum = summaries[d]
             fun biggest(vararg v: Number?) = v.mapNotNull { it?.toDouble() }.maxOrNull()
@@ -509,7 +537,7 @@ internal class WatchData {
                 plus(biggest(b.meters, counted { it.meters }), addMeters),
                 plus(biggest(b.kcal, sum?.kcal, counted { it.kcal }), addKcal),
                 if (walk == null || (active != null && walk == 0.0)) active else (active ?: 0.0) + walk,
-                nights[d] ?: b.sleep,
+                slept?.minutes ?: b.sleep,
                 // Come nel grafico dei 7 giorni, la media è quella delle misure automatiche.
                 mine.mapNotNull { it.bpm }.takeIf { it.isNotEmpty() }?.average() ?: b.bpm ?: pulse.takeIf { it.isNotEmpty() }?.average(),
                 if (pulse.isEmpty()) b.bpmLow else pulse.min().toDouble(),
@@ -518,6 +546,7 @@ internal class WatchData {
                 sum?.stress?.toDouble() ?: tense.takeIf { it.isNotEmpty() }?.average() ?: b.stress,
                 air.takeIf { it.isNotEmpty() }?.average() ?: b.spo2,
                 addMeters != null, addKcal != null, walk != null && !(active != null && walk == 0.0),
+                slept?.estimated == true,
             )
         }
     }
@@ -566,7 +595,7 @@ internal class WatchData {
             Day(
                 h.date,
                 if (fromPhone > 0) (watch ?: 0.0) + fromPhone else watch,
-                nights[h.date] ?: h.sleepMin,
+                nights[h.date]?.over(h.sleepMin)?.minutes ?: h.sleepMin,
                 if (beats.isEmpty()) h.bpm else beats.average(),
                 // La media fatta dall'orologio, altrimenti quella delle sue misure.
                 summaries[h.date]?.stress?.toDouble() ?: measured[h.date]?.average() ?: h.stress,
@@ -577,6 +606,7 @@ internal class WatchData {
         val today = share(s.day, steps.value)
         val sport = workouts.filter { day(it.start, zone) == s.day }.mapNotNull { it[Field.ACTIVE] }.takeIf { it.isNotEmpty() }?.sum()?.div(60)
         val active = bigger(s.active, sport)
+        val slept = nights[s.day]?.over(s.sleep.takeIf { it.ok }?.value)
         return s.copy(
             dataAt = maxOf(s.dataAt, syncedAt),
             steps = if (today != null && today.extra > 0) Metric.of(today.total) else steps,
@@ -586,7 +616,8 @@ internal class WatchData {
             active = active,
             // Health Connect può avere allenamenti che l'orologio non ha: si aggiunge solo quello che avanza.
             walk = brisk(s.day, phone, now, zone)?.let { maxOf(0.0, (sport ?: 0.0) + it - (active.value ?: 0.0)) },
-            sleep = nights[s.day]?.let { Metric.of(it) } ?: s.sleep,
+            sleep = slept?.let { Metric.of(it.minutes) } ?: s.sleep,
+            sleepEstimated = slept?.estimated == true,
             heart = newer(s.heart, heartLast?.first, heartLast?.second),
             // È un dato del giorno, senza un'ora sua: a parità di giorno vale quello dell'orologio.
             resting = if (restingLast != null && s.resting.at > 0 && day(restingLast.key, zone) == day(s.resting.at / 1000, zone))
@@ -645,6 +676,7 @@ internal object WatchFiles {
             }
         }
         out.addAll(read)
+        out.phoneUse = PhoneUse.load(c)
         out.workouts = workouts(c)
         return out
     }
@@ -668,6 +700,7 @@ internal object WatchFiles {
         fun wanted(id: FileId) = id.seconds in if (id.kind == FileId.Kind.SLEEP || id.kind == FileId.Kind.STAGES) week else around
         val out = WatchData()
         out.addAll(files(c).filterKeys { !it.sport && wanted(it) }.mapNotNull { (id, f) -> read(f)?.let { id to it } })
+        out.phoneUse = PhoneUse.load(c)
         return out.today(minOf(end, Instant.now().epochSecond), zone, PhoneSteps.load(c, month = true))
     }
 

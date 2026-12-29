@@ -98,7 +98,7 @@ fun DiaryDayScreen(
     }, { m -> tile(R.string.stress, day.stress, day.stress?.let { str(stressLevel(it)) + " · " + average }, m) { Format.number(c, it) } })
     TilePair(12.dp, { m -> tile(R.string.spo2_short, day.spo2, average, m) { Format.number(c, it) + "%" } },
         { m -> tile(R.string.resting_hr, day.resting, null, m) { Format.number(c, it) + " bpm" } })
-    TilePair(14.dp, { m -> tile(R.string.sleep, day.sleep, str(R.string.diary_night), m) { Format.shortDuration(it) } },
+    TilePair(14.dp, { m -> tile(R.string.sleep, day.sleep, str(R.string.diary_night) + if (day.sleepEstimated) " · " + str(R.string.estimate) else "", m) { Format.shortDuration(it) } },
         { m -> tile(R.string.distance, day.meters, if (day.metersEstimated) str(R.string.estimate) else null, m) { Format.distance(c, it) } })
 
     var series by rememberSaveable { mutableStateOf(Series.STEPS) }

@@ -27,6 +27,7 @@ data class DayLog(
     val metersEstimated: Boolean = false,
     val kcalEstimated: Boolean = false,
     val activityEstimated: Boolean = false,
+    val sleepEstimated: Boolean = false,
 ) {
     val empty: Boolean get() = listOf(steps, meters, kcal, activity, sleep, bpm, resting, stress, spo2).all { it == null }
 
@@ -38,7 +39,7 @@ data class DayLog(
         meters = meters ?: older.meters, metersEstimated = if (meters == null) older.metersEstimated else metersEstimated,
         kcal = kcal ?: older.kcal, kcalEstimated = if (kcal == null) older.kcalEstimated else kcalEstimated,
         activity = activity ?: older.activity, activityEstimated = if (activity == null) older.activityEstimated else activityEstimated,
-        sleep = sleep ?: older.sleep,
+        sleep = sleep ?: older.sleep, sleepEstimated = if (sleep == null) older.sleepEstimated else sleepEstimated,
         bpm = bpm ?: older.bpm, bpmLow = if (bpm == null) older.bpmLow else bpmLow, bpmHigh = if (bpm == null) older.bpmHigh else bpmHigh,
         resting = resting ?: older.resting, stress = stress ?: older.stress, spo2 = spo2 ?: older.spo2,
     )
@@ -50,6 +51,7 @@ data class DayLog(
             return DayLog(
                 s.day, v(s.steps), s.phone?.extra ?: 0.0, v(s.walked), v(s.burned), v(s.activity), v(s.sleep),
                 metersEstimated = s.walkedEstimated, kcalEstimated = s.burnedEstimated, activityEstimated = s.activityEstimated,
+                sleepEstimated = s.sleepEstimated,
             )
         }
     }
@@ -97,7 +99,7 @@ object Diary {
                 "steps" to d.steps, "phone" to d.phone.takeIf { it > 0 }, "meters" to d.meters, "kcal" to d.kcal, "activity" to d.activity,
                 "sleep" to d.sleep, "bpm" to d.bpm, "low" to d.bpmLow, "high" to d.bpmHigh, "resting" to d.resting, "stress" to d.stress, "spo2" to d.spo2,
             )) if (v != null) put(k, v)
-            for ((k, on) in listOf("metersE" to d.metersEstimated, "kcalE" to d.kcalEstimated, "activityE" to d.activityEstimated)) if (on) put(k, true)
+            for ((k, on) in listOf("metersE" to d.metersEstimated, "kcalE" to d.kcalEstimated, "activityE" to d.activityEstimated, "sleepE" to d.sleepEstimated)) if (on) put(k, true)
         })
     }.toString()
 
@@ -109,7 +111,7 @@ object Diary {
             DayLog(
                 LocalDate.parse(o.getString("d")), v("steps"), v("phone") ?: 0.0, v("meters"), v("kcal"), v("activity"), v("sleep"),
                 v("bpm"), v("low"), v("high"), v("resting"), v("stress"), v("spo2"),
-                o.optBoolean("metersE"), o.optBoolean("kcalE"), o.optBoolean("activityE"),
+                o.optBoolean("metersE"), o.optBoolean("kcalE"), o.optBoolean("activityE"), o.optBoolean("sleepE"),
             )
         }
     }

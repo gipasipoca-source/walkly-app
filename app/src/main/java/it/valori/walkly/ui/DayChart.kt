@@ -81,9 +81,11 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
     val slept = sleep?.takeIf { it.ok }?.value
     if (known.isEmpty()) {
         val why = when {
-            past -> str(R.string.diary_no_detail)
+            past && today?.sleep?.estimated != true -> str(R.string.diary_no_detail)
             !asleep -> str(R.string.no_data_today)
             slept == null -> str(R.string.no_night)
+            today?.sleep?.estimated == true && night != null ->
+                Format.duration(slept) + " · " + str(R.string.estimate) + "\n" + str(R.string.day_range, hour(night.first), hour(night.last)) + "\n\n" + str(R.string.sleep_guess)
             else -> Format.duration(slept) + "\n" + str(R.string.no_stages)
         }
         T(why, type(13.0, line = 1.5), palette.muted, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp), align = TextAlign.Center)

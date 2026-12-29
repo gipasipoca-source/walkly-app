@@ -21,7 +21,7 @@ Walkly is an Android app that talks **directly to a Redmi Watch 6** over Bluetoo
 ## What it does
 
 - **Today:** rings for calories, steps and activity; sleep, heart rate, distance, blood oxygen, stress, resting heart rate; charts for the day and the last 7 days.
-- **Sleep analysis:** a score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, regularity. The watch detects the stages; Walkly works out the score, which can differ from the one in Mi Fitness.
+- **Sleep analysis:** a score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, regularity. The watch detects the stages; Walkly works out the score, which can differ from the one in Mi Fitness. If the watch misses a long sleep, for example during the day, Walkly estimates its length and times.
 - **History:** every day with all its values, and charts over 15 or 30 days. Walkly keeps the daily totals until you uninstall it.
 - **Phone steps:** when the watch is not on your wrist, the steps counted by the phone fill in. The same walk is never counted twice. Distance, calories and activity for those steps are worked out from your own step length, weight and height, and marked as estimates.
 - **Your layout:** touch and hold a card to move it, change its width or hide it.

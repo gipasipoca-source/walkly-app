@@ -20,6 +20,8 @@ class SleepReport internal constructor(
     val spo2: Int?,
     /** Di quanti minuti l'ora in cui ci si è addormentati si scosta da quella solita; null = troppe poche notti per dirlo. */
     val shift: Int?,
+    /** Il sonno l'ha stimato Walkly dal battito: vedi [SleepGuess]. */
+    val estimated: Boolean = false,
 ) {
     /** Da 0 a 100; null senza le fasi, perché con la sola durata direbbe troppo poco. */
     val score: Int? = if (stages.isEmpty()) null else score()
@@ -79,7 +81,9 @@ class SleepReport internal constructor(
                 woke.takeIf { known },
                 beats.takeIf { it.isNotEmpty() }?.average()?.roundToInt(), beats.minOrNull(),
                 air.takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
-                if (bedtimes.size < USUAL_NIGHTS) null else (bedtime - bedtimes.average()).roundToInt(),
+                // Di una stima l'ora di inizio è troppo incerta per un confronto.
+                if (bedtimes.size < USUAL_NIGHTS || night.any { it.estimated }) null else (bedtime - bedtimes.average()).roundToInt(),
+                night.any { it.estimated },
             )
         }
     }

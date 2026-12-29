@@ -158,7 +158,7 @@ object WatchLink {
 
     /**
      * Con lo schermo spento da un po' nessuno guarda il battito in tempo reale: si ferma, così di notte l'orologio misura il
-     * sonno a modo suo. Lo storico si legge lo stesso.
+     * sonno a modo suo. Anche lo storico si legge più di rado: vedi [WatchTimer.period].
      */
     internal fun dark(): Boolean = darkSince != 0L && SystemClock.elapsedRealtime() - darkSince >= DARK
 

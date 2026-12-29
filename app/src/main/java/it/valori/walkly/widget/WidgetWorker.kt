@@ -12,6 +12,7 @@ import it.valori.walkly.watch.WatchFiles
 import it.valori.walkly.watch.Weather
 import it.valori.walkly.watch.WatchLink
 import it.valori.walkly.watch.WatchService
+import it.valori.walkly.watch.WatchTimer
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.TimeUnit
@@ -26,8 +27,11 @@ class WidgetWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             WatchService.start(applicationContext)
             // Finché questo lavoro è in corso il telefono resta sveglio: il tempo per leggere lo storico.
             val before = WatchFiles.syncedAt(applicationContext)
-            WatchLink.sync()
-            withTimeoutOrNull(60_000) { WatchLink.state.first { it.syncedAt > before } }
+            // Di notte vale la stessa regola delle altre letture: di rado.
+            if (!WatchLink.dark() || System.currentTimeMillis() - before >= WatchTimer.period(applicationContext)) {
+                WatchLink.sync()
+                withTimeoutOrNull(60_000) { WatchLink.state.first { it.syncedAt > before } }
+            }
         }
         withTimeoutOrNull(45_000) { Weather.update(applicationContext) }
         HealthRepository(applicationContext).background()?.save(applicationContext)

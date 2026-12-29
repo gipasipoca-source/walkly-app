@@ -63,7 +63,7 @@ class StepsWidget : AppWidgetProvider() {
         val bpm = snap?.heart?.takeIf { it.ok && System.currentTimeMillis() - it.at < 24 * 3_600_000L }?.value
         val stepsText = steps?.let { Format.steps(c, it) } ?: "–"
         val state = Lang.s(c, R.string.w_state, Format.steps(c, goal.toDouble()))
-        val sleep = snap?.sleep?.takeIf { it.ok }?.value?.let { Format.shortDuration(it) } ?: "–"
+        val sleep = snap?.sleep?.takeIf { it.ok }?.value?.let { (if (snap.sleepEstimated) "~" else "") + Format.shortDuration(it) } ?: "–"
         val heart = bpm?.roundToInt()?.toString() ?: "–"
         val stressValue = snap?.stress?.takeIf { it.ok && System.currentTimeMillis() - it.at < 24 * 3_600_000L }?.value
         val stress = stressValue?.let { Format.number(c, it) } ?: "–"
