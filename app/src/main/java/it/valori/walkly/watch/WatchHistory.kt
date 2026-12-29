@@ -501,7 +501,8 @@ internal class WatchData {
         val before = all.groupBy({ it.second }, { it.first }).mapNotNull { (d, parts) ->
             if (d == null || d >= date || d < date.minusDays(USUAL_DAYS) || parts.sumOf { it.minutes } < SHORT_NIGHT) null else bedtime(parts.first(), d)
         }
-        val report = night.firstOrNull()?.let { SleepReport.of(night, stages, minutes, bedtime(it, date), before) }
+        val naps = all.filter { it.second == null && day(it.first.end, zone) == date }.map { it.first }
+        val report = night.firstOrNull()?.let { SleepReport.of(night, stages, minutes, bedtime(it, date), before, naps) }
         return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night.firstOrNull()?.let { it.start..night.last().end }, stages, report)
     }
 

@@ -34,6 +34,7 @@ private fun scoreLevel(score: Int): Int = when {
 @Composable
 fun SleepDetails(r: SleepReport) {
     val c = LocalText.current
+    fun hour(at: Long) = Format.stamp(c, at * 1000).takeLast(5)
     Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
         r.score?.let {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -44,7 +45,6 @@ fun SleepDetails(r: SleepReport) {
         }
         Column(Modifier.padding(bottom = if (r.parts.isEmpty()) 0.dp else 8.dp)) {
             r.parts.forEachIndexed { i, p ->
-                fun hour(at: Long) = Format.stamp(c, at * 1000).takeLast(5)
                 ListRow(str(R.string.sleep_part, hour(p.start), hour(p.end)), Format.duration(p.minutes.toDouble()) + if (p.estimated) " · " + str(R.string.estimate) else "", i == 0)
             }
         }
@@ -68,7 +68,7 @@ fun SleepDetails(r: SleepReport) {
                     else -> str(R.string.sleep_earlier, Format.duration(-it.toDouble()))
                 }
             },
-        )
+        ) + r.naps.map { str(R.string.sleep_nap, hour(it.start), hour(it.end)) to Format.duration(it.minutes.toDouble()) }
         Column(Modifier.padding(top = 6.dp)) { rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == 0) } }
         if (r.score != null && r.estimated) Note(str(R.string.sleep_guess), Modifier.padding(top = 6.dp))
         if (r.score != null) Note(str(R.string.sleep_score_note), Modifier.padding(top = 6.dp))

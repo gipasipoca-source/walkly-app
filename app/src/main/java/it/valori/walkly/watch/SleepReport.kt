@@ -24,6 +24,8 @@ class SleepReport internal constructor(
     val estimated: Boolean = false,
     /** I sonni separati di quel giorno, in ordine; vuoto se è uno solo. */
     val parts: List<Part> = emptyList(),
+    /** I riposi del pomeriggio registrati dall'orologio: si mostrano, ma non entrano nel totale né nel punteggio. */
+    val naps: List<Part> = emptyList(),
 ) {
     /** Inizio e fine in secondi. */
     class Part(val start: Long, val end: Long, val minutes: Int, val estimated: Boolean)
@@ -57,11 +59,13 @@ class SleepReport internal constructor(
         /** Con meno notti di così non c'è un'ora solita. */
         const val USUAL_NIGHTS = 3
 
+        private fun part(s: Sleep) = Part(s.start, s.end, s.minutes, s.estimated)
+
         /**
          * [night] = i sonni della notte, in ordine; [stages] = quando comincia ogni fase (null = non registrata);
          * [bedtimes] = a che minuto, rispetto alla mezzanotte, ci si è addormentati questa notte e in quelle prima.
          */
-        fun of(night: List<Sleep>, stages: List<Pair<Long, Stage?>>, minutes: Map<Long, Minute>, bedtime: Int, bedtimes: List<Int>): SleepReport? {
+        fun of(night: List<Sleep>, stages: List<Pair<Long, Stage?>>, minutes: Map<Long, Minute>, bedtime: Int, bedtimes: List<Int>, naps: List<Sleep> = emptyList()): SleepReport? {
             if (night.isEmpty()) return null
             val stop = night.last().end
             class Span(val stage: Stage?, val seconds: Long)
@@ -92,7 +96,8 @@ class SleepReport internal constructor(
                 night.any { it.estimated },
                 // Una breve pausa resta nella stessa notte.
                 if (night.none { it.estimated } && night.zipWithNext { a, b -> b.start - a.end }.none { it >= PAUSE }) emptyList()
-                else night.map { Part(it.start, it.end, it.minutes, it.estimated) }.takeIf { it.size > 1 }.orEmpty(),
+                else night.map(::part).takeIf { it.size > 1 }.orEmpty(),
+                naps.map(::part),
             )
         }
     }

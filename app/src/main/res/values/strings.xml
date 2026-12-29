@@ -51,6 +51,7 @@
     <string name="no_data_today">Nessun dato per oggi. Arrivano dallo storico dell\'orologio, ogni pochi minuti.</string>
     <string name="no_night">Nessun sonno registrato la notte scorsa.</string>
     <string name="sleep_part">Dalle %1$s alle %2$s</string>
+    <string name="sleep_nap">Pisolino %1$s–%2$s</string>
     <string name="sleep_guess">L\'orologio non ha riconosciuto tutto il sonno. Walkly lo stima da battito basso, assenza di passi e telefono non usato: se sei rimasto fermo da sveglio, può contare di più.</string>
     <string name="no_stages">L\'orologio non ha registrato le fasi di questo sonno.</string>
     <string name="stage_deep">Profondo</string>
@@ -720,5 +721,8 @@
     </string-array>
     <string-array name="news_1_6_1">
         <item>Il sonno può avere più parti: Walkly stima anche più di un sonno al giorno e li elenca con i loro orari. Un sonno di almeno 3 ore il pomeriggio ora conta anche dopo una vera notte.</item>
+    </string-array>
+    <string-array name="news_1_6_2">
+        <item>I riposi del pomeriggio registrati dall\'orologio ora si vedono in una riga a parte, sotto l\'analisi del sonno. Non entrano nel totale né nel punteggio.</item>
     </string-array>
 </resources>

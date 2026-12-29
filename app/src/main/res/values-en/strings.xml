@@ -51,6 +51,7 @@
     <string name="no_data_today">No data for today yet. It comes from the watch history every few minutes.</string>
     <string name="no_night">No sleep recorded last night.</string>
     <string name="sleep_part">%1$s to %2$s</string>
+    <string name="sleep_nap">Nap %1$s–%2$s</string>
     <string name="sleep_guess">The watch did not detect all of this sleep. Walkly estimates it from a low heart rate, no steps and the phone not being used: if you lay still while awake, it can count too much.</string>
     <string name="no_stages">The watch did not record the stages of this sleep.</string>
     <string name="stage_deep">Deep</string>
@@ -720,5 +721,8 @@
     </string-array>
     <string-array name="news_1_6_1">
         <item>Sleep can have several parts: Walkly can estimate more than one sleep a day and lists them with their times. An afternoon sleep of at least 3 hours now counts even after a real night.</item>
+    </string-array>
+    <string-array name="news_1_6_2">
+        <item>Afternoon naps recorded by the watch now show in a separate row, below the sleep analysis. They do not change the total or the score.</item>
     </string-array>
 </resources>
