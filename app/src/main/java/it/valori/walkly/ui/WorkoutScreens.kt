@@ -59,7 +59,7 @@ private fun WorkoutList(workouts: List<Workout>, onOpen: (Workout) -> Unit) {
 @Composable
 fun WorkoutsScreen(watch: WatchState?, workouts: List<Workout>, onOpen: (Workout) -> Unit, onStart: () -> Unit, onSport: (Int) -> Unit, onWatch: () -> Unit) {
     val ready = watch?.status == WatchStatus.READY
-    if (watch == null) Reminder(str(R.string.connect_prompt), str(R.string.connect), onWatch)
+    if (watch == null) Reminder(str(R.string.connect_prompt), str(R.string.connect), onClick = onWatch)
     val sport = watch?.sport
     if (sport != null) LiveSportCard(sport, ready, onSport)
     else if (ready) {

@@ -37,7 +37,7 @@ fun HealthScreen(
     onOxygen: (Int) -> Unit,
 ) {
     if (state.status != WatchStatus.READY) {
-        Reminder(str(if (state.busy) R.string.watch_connecting else R.string.watch_away), str(R.string.connect), onWatch)
+        Reminder(str(if (state.busy) R.string.watch_connecting else R.string.watch_away), str(R.string.connect), onClick = onWatch)
         PadCard { Note(str(R.string.health_away)) }
         return
     }

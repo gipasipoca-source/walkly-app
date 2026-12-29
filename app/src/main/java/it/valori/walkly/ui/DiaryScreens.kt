@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import it.valori.walkly.DayLog
 import it.valori.walkly.Diary
@@ -76,15 +75,15 @@ fun DiaryDayScreen(
     val c = LocalText.current
     PadCard {
         @Composable
-        fun ring(label: Int, color: Color, v: Double?, goal: Int, target: String, estimated: Boolean, text: (Double) -> String) = Ring(
-            str(label), color, v?.let(text) ?: str(R.string.nd),
+        fun ring(kind: RingKind, label: Int, v: Double?, goal: Int, target: String, estimated: Boolean, text: (Double) -> String) = Ring(
+            kind, str(label), v?.let(text) ?: str(R.string.nd),
             if (v == null) str(R.string.no_data) else str(R.string.of_goal, target, Format.goalPercent(v, goal)) + if (estimated) " · " + str(R.string.estimate) else "",
             v?.let { (it / goal).toFloat() },
         )
         Rings(listOf(
-            ring(R.string.steps, colors.ok, day.steps, goal, Format.steps(c, goal.toDouble()), false) { Format.steps(c, it) },
-            ring(R.string.calories, colors.warm, day.kcal, kcalGoal, Format.number(c, kcalGoal.toDouble()), day.kcalEstimated) { Format.number(c, it) + " kcal" },
-            ring(R.string.activity, colors.accent, day.activity, activeGoal, Format.duration(activeGoal.toDouble()), day.activityEstimated) { Format.duration(it) },
+            ring(RingKind.CALORIES, R.string.calories, day.kcal, kcalGoal, Format.number(c, kcalGoal.toDouble()), day.kcalEstimated) { Format.number(c, it) + " kcal" },
+            ring(RingKind.STEPS, R.string.steps, day.steps, goal, Format.steps(c, goal.toDouble()), false) { Format.steps(c, it) },
+            ring(RingKind.ACTIVITY, R.string.activity, day.activity, activeGoal, Format.duration(activeGoal.toDouble()), day.activityEstimated) { Format.duration(it) },
         ))
         if (day.phone >= 1) Note(str(R.string.from_phone, Format.steps(c, day.phone)), Modifier.padding(top = 16.dp))
     }

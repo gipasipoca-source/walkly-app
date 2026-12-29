@@ -49,7 +49,7 @@ fun Confirm(title: String, text: String, action: String, onCancel: () -> Unit, o
 }
 
 @Composable
-private fun Choice(text: String, fill: Color, ink: Color, modifier: Modifier, onClick: () -> Unit) {
+internal fun Choice(text: String, fill: Color, ink: Color, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier.press(onClick = onClick).heightIn(min = 48.dp).background(fill, RoundedCornerShape(24.dp)).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,

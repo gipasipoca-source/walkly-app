@@ -112,8 +112,8 @@ fun StepsScreen(
         if (away) delay(AWAY_MS)
         warn = away
     }
-    if (!connected) Reminder(str(R.string.connect_prompt), str(R.string.connect), onWatch)
-    else if (away && warn) Reminder(str(R.string.watch_away), str(R.string.connect), onWatch)
+    if (!connected) Reminder(str(R.string.connect_prompt), str(R.string.connect), onClick = onWatch)
+    else if (away && warn) Reminder(str(R.string.watch_away), str(R.string.connect), onClick = onWatch)
 
     @Composable
     fun tile(label: Int, m: Metric?, note: String?, waiting: Boolean = false, text: (Double) -> String) {
@@ -149,10 +149,10 @@ fun StepsScreen(
         when (slot.card) {
             Card.RINGS -> PadCard {
                 @Composable
-                fun ring(label: Int, color: Color, m: Metric?, goal: Int, value: (Double) -> String, target: String, estimated: Boolean = false): Ring {
+                fun ring(kind: RingKind, label: Int, m: Metric?, goal: Int, value: (Double) -> String, target: String, estimated: Boolean = false): Ring {
                     val v = m?.takeIf { it.ok }?.value
                     return Ring(
-                        str(label), color, v?.let(value) ?: str(R.string.nd),
+                        kind, str(label), v?.let(value) ?: str(R.string.nd),
                         when {
                             m == null -> str(R.string.reading)
                             v == null -> missing(c, m)
@@ -163,9 +163,9 @@ fun StepsScreen(
                     )
                 }
                 Rings(listOf(
-                    ring(R.string.steps, colors.ok, snap?.steps, goal, { Format.steps(c, it) }, Format.steps(c, goal.toDouble())),
-                    ring(R.string.calories, colors.warm, snap?.burned, kcalGoal, { Format.number(c, it) + " kcal" }, Format.number(c, kcalGoal.toDouble()), snap?.burnedEstimated == true),
-                    ring(R.string.activity, colors.accent, snap?.activity, activeGoal, { Format.duration(it) }, Format.duration(activeGoal.toDouble()), snap?.activityEstimated == true),
+                    ring(RingKind.CALORIES, R.string.calories, snap?.burned, kcalGoal, { Format.number(c, it) + " kcal" }, Format.number(c, kcalGoal.toDouble()), snap?.burnedEstimated == true),
+                    ring(RingKind.STEPS, R.string.steps, snap?.steps, goal, { Format.steps(c, it) }, Format.steps(c, goal.toDouble())),
+                    ring(RingKind.ACTIVITY, R.string.activity, snap?.activity, activeGoal, { Format.duration(it) }, Format.duration(activeGoal.toDouble()), snap?.activityEstimated == true),
                 ))
                 // Appena dopo mezzanotte è normale non avere ancora passi: si dice, con l'ultimo giorno disponibile.
                 val m = snap?.steps

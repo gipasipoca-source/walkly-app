@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -24,6 +25,7 @@ import it.valori.walkly.Snapshot
 import it.valori.walkly.ui.DarkPalette
 import it.valori.walkly.ui.LightPalette
 import it.valori.walkly.ui.Palette
+import it.valori.walkly.ui.RingKind
 import it.valori.walkly.ui.stressColor
 import it.valori.walkly.watch.WatchLink
 import kotlin.math.roundToInt
@@ -67,14 +69,15 @@ class StepsWidget : AppWidgetProvider() {
         val stress = stressValue?.let { Format.number(c, it) } ?: "–"
         val calories = snap?.burned?.takeIf { it.ok }?.value?.let { (if (snap.burnedEstimated) "≈ " else "") + Format.number(c, it) } ?: "–"
 
-        /** Passi, calorie e attività rispetto agli obiettivi, dal cerchio esterno. */
+        /** Calorie, passi e attività rispetto agli obiettivi, dal cerchio esterno. */
         private val fractions = listOf(
-            steps?.let { (it / goal).toFloat() },
             snap?.burned?.takeIf { it.ok }?.value?.let { (it / Settings.kcalGoal(c)).toFloat() },
+            steps?.let { (it / goal).toFloat() },
             snap?.activity?.takeIf { it.ok }?.value?.let { (it / Settings.activeGoal(c)).toFloat() },
         )
-        val ringsLight by lazy { RingsImage.render(c, fractions, false) }
-        val ringsDark by lazy { RingsImage.render(c, fractions, true) }
+        private val images = HashMap<Pair<Boolean, Boolean>, Bitmap>()
+        private val context = c
+        fun rings(night: Boolean, icons: Boolean): Bitmap = images.getOrPut(night to icons) { RingsImage.render(context, fractions, night, icons) }
 
         // Opacità 0–100 → alfa 1–254 (One UI sfoca solo in questo intervallo); a 0% lo sfondo sparisce del tutto.
         private val opacity = Settings.opacity(c)
@@ -154,12 +157,12 @@ class StepsWidget : AppWidgetProvider() {
             if (m != 0) for (id in muted) v.setTextColor(id, m)
         }
 
-        private fun rings(c: Context, v: RemoteViews, i: Info) {
+        private fun rings(c: Context, v: RemoteViews, i: Info, icons: Boolean = true) {
             if (Build.VERSION.SDK_INT >= 31 && !i.manual && !i.white) {
                 // Automatico: anche i colori dei cerchi seguono da soli il tema di Android.
-                v.setIcon(R.id.w_rings, "setImageIcon", Icon.createWithBitmap(i.ringsLight), Icon.createWithBitmap(i.ringsDark))
+                v.setIcon(R.id.w_rings, "setImageIcon", Icon.createWithBitmap(i.rings(false, icons)), Icon.createWithBitmap(i.rings(true, icons)))
             } else {
-                v.setImageViewBitmap(R.id.w_rings, if (i.night || i.white) i.ringsDark else i.ringsLight)
+                v.setImageViewBitmap(R.id.w_rings, i.rings(i.night || i.white, icons))
             }
             v.setContentDescription(R.id.w_rings, Lang.s(c, R.string.steps_today) + " " + i.stepsText + " " + i.state)
         }
@@ -177,7 +180,7 @@ class StepsWidget : AppWidgetProvider() {
             val v = base(c, i, R.layout.widget_steps_strip)
             v.setTextViewText(R.id.w_level, i.stepsText)
             v.setTextViewText(R.id.w_state, i.state)
-            rings(c, v, i)
+            rings(c, v, i, icons = false)
             ink(v, i, intArrayOf(R.id.w_level), intArrayOf(R.id.w_state))
             return v
         }
@@ -212,7 +215,7 @@ class StepsWidget : AppWidgetProvider() {
             ink(v, i, LABELS, intArrayOf())
             mark(v, i, R.id.w_c_heart) { it.heart }
             mark(v, i, R.id.w_c_stress) { p -> i.stressValue?.let { stressColor(p, it) } ?: p.muted }
-            mark(v, i, R.id.w_c_calories) { it.warm }
+            mark(v, i, R.id.w_c_calories) { Tint(RingKind.CALORIES.color) }
             mark(v, i, R.id.w_c_sleep) { it.sleep }
             if (Build.VERSION.SDK_INT >= 31) {
                 v.setInt(R.id.w_rings, "setMaxHeight", (size.rings * c.resources.displayMetrics.density).roundToInt())

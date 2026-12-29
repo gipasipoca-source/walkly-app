@@ -32,6 +32,9 @@
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <!-- Installare l'aggiornamento scaricato dall'app: Android chiede comunque il permesso e una conferma -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <queries>
         <!-- L'elenco delle app fra cui scegliere le notifiche da mandare all'orologio -->
         <intent>
@@ -65,6 +68,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Passa l'APK scaricato all'installatore di Android, in sola lettura e solo a lui -->
+        <provider
+            android:name=".update.ApkProvider"
+            android:authorities="${applicationId}.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <!-- Health Connect chiede una pagina che spieghi l'uso dei dati (Android 13 e precedenti) -->
         <activity

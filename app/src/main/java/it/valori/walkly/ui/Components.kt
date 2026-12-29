@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import it.valori.walkly.SliderHaptics
 import kotlin.math.roundToInt
+import it.valori.walkly.R
 
 internal val CardShape = RoundedCornerShape(28.dp)
 
@@ -314,16 +316,16 @@ fun Slider(value: Int, min: Int, max: Int, step: Int, label: String, spoken: Str
     )
 }
 
-/** Promemoria in alto, con un pulsante. */
+/** Promemoria in alto, con un pulsante e, se si può nascondere, una ×. */
 @Composable
-fun Reminder(text: String, action: String, onClick: () -> Unit) {
+fun Reminder(text: String, action: String, onHide: (() -> Unit)? = null, onClick: () -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Row(
         Modifier.padding(bottom = 12.dp).fillMaxWidth()
             .cssShadow(24.dp, 2.dp, 12.dp, 0.04f)
             .background(colors.card, shape).border(1.dp, colors.edge, shape)
             .heightIn(min = 60.dp)
-            .padding(PaddingValues(start = 18.dp, top = 6.dp, end = 8.dp, bottom = 6.dp)),
+            .padding(PaddingValues(start = 18.dp, top = 6.dp, end = if (onHide == null) 8.dp else 0.dp, bottom = 6.dp)),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -333,6 +335,16 @@ fun Reminder(text: String, action: String, onClick: () -> Unit) {
                 .background(colors.accent, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) { T(action, type(14.0, FontWeight.Bold), Color.White, maxLines = 1) }
+        if (onHide != null) {
+            val ink = colors.muted
+            val label = str(R.string.hide_reminder)
+            Canvas(Modifier.press(onClick = onHide).semantics { contentDescription = label }.size(44.dp)) {
+                val a = 15.dp.toPx()
+                val b = size.width - a
+                drawLine(ink, Offset(a, a), Offset(b, b), 2.dp.toPx(), StrokeCap.Round)
+                drawLine(ink, Offset(b, a), Offset(a, b), 2.dp.toPx(), StrokeCap.Round)
+            }
+        }
     }
 }
 

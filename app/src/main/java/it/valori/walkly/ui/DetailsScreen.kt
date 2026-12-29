@@ -62,6 +62,8 @@ fun DetailsScreen(
     onCards: () -> Unit,
     onAbout: () -> Unit,
     onLink: (String) -> Unit,
+    /** La scheda degli aggiornamenti dell'app. */
+    updates: @Composable () -> Unit = {},
 ) {
     val c = LocalText.current
     Heading("Health Connect")
@@ -70,7 +72,7 @@ fun DetailsScreen(
         ListRow(str(R.string.manage), "›", onClick = onConnect)
     }
 
-    Heading(str(R.string.updates))
+    Heading(str(R.string.data))
     ListCard {
         ListRow(str(R.string.last_data), Format.stamp(c, dataAt), true)
         ListRow(str(R.string.last_read), if (reading) str(R.string.reading) else Format.stamp(c, readAt))
@@ -130,6 +132,8 @@ fun DetailsScreen(
         Slider(choices.opacity, 0, 100, 5, str(R.string.background_opacity), "${choices.opacity}%", choices.onOpacity)
         Note(str(R.string.opacity_note))
     }
+
+    updates()
 
     ListCard {
         ListRow(str(R.string.cards), "›", true, onClick = onCards)

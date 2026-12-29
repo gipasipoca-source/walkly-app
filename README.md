@@ -20,7 +20,7 @@ Walkly is an Android app that talks **directly to a Redmi Watch 6** over Bluetoo
 
 ## What it does
 
-- **Today:** rings for steps, calories and activity; sleep, heart rate, distance, blood oxygen, stress, resting heart rate; charts for the day and the last 7 days.
+- **Today:** rings for calories, steps and activity; sleep, heart rate, distance, blood oxygen, stress, resting heart rate; charts for the day and the last 7 days.
 - **History:** every day with all its values, and charts over 15 or 30 days. Walkly keeps the daily totals until you uninstall it.
 - **Phone steps:** when the watch is not on your wrist, the steps counted by the phone fill in. The same walk is never counted twice. Distance, calories and activity for those steps are worked out from your own step length, weight and height, and marked as estimates.
 - **Your layout:** touch and hold a card to move it, change its width or hide it.
@@ -29,6 +29,7 @@ Walkly is an Android app that talks **directly to a Redmi Watch 6** over Bluetoo
 - **Monitoring:** choose how often the watch measures heart rate, stress, sleep and blood oxygen.
 - **Watch faces:** switch between those on the watch, uninstall the ones you added, or install new ones: 97 in the built-in gallery, or a `.face` file. Before installing you can change colors and, on many, use your own photo as background. Files not made for the screen of the Redmi Watch 6 are refused, but a faulty face could still lock up the watch: that risk is yours.
 - **On the watch:** notifications from the apps you choose, calls, weather.
+- **Updates inside the app:** a new version is announced, downloaded, checked and passed to Android to install.
 - **Home screen widget**, light and dark theme, Italian and English.
 
 ## What it needs
@@ -77,6 +78,7 @@ Your health data stays on the phone. Walkly uses the Internet only for:
 - **weather**, off until you turn it on: [Open-Meteo](https://open-meteo.com) receives the city you choose or your location;
 - **the map of a workout**, when you open one that has a route: [OpenStreetMap](https://www.openstreetmap.org) receives the area shown, not the route;
 - **the watch face gallery**, when you open it: GitHub receives the request for the previews and files you open;
+- **updates**: about every hour GitHub is asked which version is the latest, with nothing about you or your phone; the APK is downloaded only when you ask. The automatic check can be turned off in Details;
 - **finding the watch key**, only if you choose the automatic way: you sign in on Xiaomi's site, in the browser.
 
 Like any site, they also see your IP address. Walkly only copies the history from the watch and never deletes it there.

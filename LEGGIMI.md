@@ -20,7 +20,7 @@ Walkly è un'app Android che parla **direttamente con un Redmi Watch 6** via Blu
 
 ## Cosa fa
 
-- **Oggi:** cerchi per passi, calorie e attività; sonno, battito, distanza, ossigeno, stress, frequenza a riposo; grafici del giorno e degli ultimi 7 giorni.
+- **Oggi:** cerchi per calorie, passi e attività; sonno, battito, distanza, ossigeno, stress, frequenza a riposo; grafici del giorno e degli ultimi 7 giorni.
 - **Cronologia:** ogni giorno con tutti i suoi valori, e i grafici di 15 o 30 giorni. Walkly conserva i totali di ogni giorno finché non la disinstalli.
 - **Passi del telefono:** quando l'orologio non è al polso contano quelli del telefono. La stessa camminata non entra mai due volte. Distanza, calorie e attività di quei passi si ricavano dalla lunghezza del tuo passo, dal peso e dall'altezza, e sono segnate come stime.
 - **Come vuoi tu:** tieni premuta una scheda per spostarla, cambiarne la larghezza o nasconderla.
@@ -29,6 +29,7 @@ Walkly è un'app Android che parla **direttamente con un Redmi Watch 6** via Blu
 - **Monitoraggio:** scegli ogni quanto l'orologio misura battito, stress, sonno e ossigeno.
 - **Watchface:** passi da una all'altra tra quelle dell'orologio, disinstalli quelle aggiunte da te, o ne installi di nuove: 97 dalla galleria interna, oppure un file `.face`. Prima di installarla puoi cambiarne i colori e, in molte, usare una tua foto come sfondo. I file non adatti allo schermo del Redmi Watch 6 sono rifiutati, ma una watchface difettosa potrebbe comunque bloccare l'orologio: il rischio è tuo.
 - **Sull'orologio:** notifiche delle app che scegli, chiamate, meteo.
+- **Aggiornamenti in app:** una nuova versione viene annunciata, scaricata, controllata e passata ad Android per l'installazione.
 - **Widget**, tema chiaro e scuro, italiano e inglese.
 
 ## Cosa serve
@@ -77,6 +78,7 @@ I tuoi dati restano sul telefono. Walkly usa Internet solo per:
 - **il meteo**, spento finché non lo attivi: [Open-Meteo](https://open-meteo.com) riceve la città che scegli o la tua posizione;
 - **la mappa di un allenamento**, quando ne apri uno con un percorso: [OpenStreetMap](https://www.openstreetmap.org) riceve la zona mostrata, non il percorso;
 - **la galleria di watchface**, quando la apri: GitHub riceve la richiesta delle anteprime e dei file che apri;
+- **gli aggiornamenti**: circa ogni ora chiede a GitHub qual è l'ultima versione, senza dati tuoi o del telefono; l'APK si scarica solo quando lo chiedi. Il controllo automatico si spegne in Dettagli;
 - **trovare la chiave dell'orologio**, solo se scegli il modo automatico: l'accesso avviene nel browser, sul sito di Xiaomi.
 
 Come ogni sito, anche questi vedono il tuo indirizzo IP. Walkly copia soltanto lo storico dell'orologio e non lo cancella mai.

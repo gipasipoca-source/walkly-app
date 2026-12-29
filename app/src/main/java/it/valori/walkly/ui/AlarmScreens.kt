@@ -83,7 +83,7 @@ fun AlarmsScreen(
     // Possono essere cambiate sull'orologio: si rileggono ogni volta che si apre la scheda.
     LaunchedEffect(ready) { if (ready) onAsk() }
     if (!ready) {
-        Reminder(str(if (state.busy) R.string.watch_connecting else R.string.watch_away), str(R.string.connect), onWatch)
+        Reminder(str(if (state.busy) R.string.watch_connecting else R.string.watch_away), str(R.string.connect), onClick = onWatch)
         PadCard { Note(str(R.string.alarm_away)) }
         return
     }

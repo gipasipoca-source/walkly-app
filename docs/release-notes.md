@@ -1,25 +1,28 @@
-New in Walkly, the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
+Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-- **History:** every day with all its values, and charts over 15 or 30 days (in Steps, below the chart). From now on daily totals stay until you uninstall Walkly. Past days appear only if Health Connect or the watch still have them.
-- **Watch face gallery:** 97 faces with previews, by [Hassan Shakil](https://github.com/hassan-xsf/watchfaces). Before installing one you can change its colors and, on 75 of them, use your own photo as background.
-- **Uninstall watch faces** from Walkly. The active one and the system ones are protected.
-- **Find the watch key automatically:** sign in to Xiaomi in the browser and Walkly finds the key. Only Xiaomi sees your password. The Termux method is still there, and both have a step by step guide.
+## What's new in 1.3.0
 
-**Good to know:** installing, customizing and uninstalling faces was tried on a real Redmi Watch 6, but not all 97 faces were. A faulty one could lock up the watch, so start with one. The automatic key search works with Xiaomi's servers today, but it is not an official feature: if it ever fails, use the Termux method.
+- **New rings** for calories, steps and activity, in the app and in the home screen widget.
+- **Updates inside the app:** Walkly tells you when a new version is out, downloads it, checks that it is really Walkly and hands it to Android to install. You can look for updates by hand, or turn the automatic check off, in Details.
 
-Install it over the version you have: your key, settings and workouts stay. If you are new to Walkly, start from the [guide](https://github.com/gipasipoca-source/walkly-app#install).
+## Novità della 1.3.0
+
+- **Cerchi nuovi** per calorie, passi e attività, nell'app e nel widget.
+- **Aggiornamenti in app:** Walkly ti avvisa quando esce una nuova versione, la scarica, controlla che sia davvero Walkly e la passa ad Android per l'installazione. In Dettagli puoi cercarli a mano o spegnere il controllo automatico.
+
+## Install · Installazione
+
+Install it by hand over the version you have: your key, settings and workouts stay. The next versions will arrive from inside the app. New to Walkly? Start from the [guide](https://github.com/gipasipoca-source/walkly-app#install).
+
+Installala a mano sopra la versione che hai: chiave, impostazioni e allenamenti restano. Le prossime arriveranno dall'app. Prima volta? Parti dalla [guida in italiano](https://github.com/gipasipoca-source/walkly-app/blob/main/LEGGIMI.md).
+
+## Privacy
+
+The update check asks GitHub about every hour and sends nothing about you or your phone. Il controllo degli aggiornamenti chiede a GitHub circa ogni ora e non manda niente di tuo o del telefono.
+
+## Support · Sostieni il progetto
+
+Walkly is free, with no ads and no tracking. Walkly è gratuita, senza pubblicità e senza tracciamento.
+[PayPal](https://www.paypal.me/SimonePola92) · [Ko-fi](https://ko-fi.com/simonepola)
 
 Not affiliated with Xiaomi. Not a medical device. Free software, AGPL-3.0, no warranty.
-
----
-
-**Italiano.** Le novità:
-
-- **Cronologia:** ogni giorno con tutti i suoi valori, e i grafici di 15 o 30 giorni (in Passi, sotto il grafico). Da ora i totali di ogni giorno restano finché non disinstalli Walkly. I giorni passati ci sono solo se Health Connect o l'orologio li hanno ancora.
-- **Galleria di watchface:** 97 con anteprima, di [Hassan Shakil](https://github.com/hassan-xsf/watchfaces). Prima di installarne una puoi cambiarne i colori e, in 75, usare una tua foto come sfondo.
-- **Disinstallare le watchface** da Walkly. Quella attiva e quelle di sistema sono protette.
-- **Chiave dell'orologio in automatico:** entri in Xiaomi dal browser e Walkly la trova. La password la vede solo Xiaomi. Resta anche il modo con Termux, e tutti e due hanno la guida passo a passo.
-
-**Da sapere:** installazione, modifica e disinstallazione sono state provate su un vero Redmi Watch 6, ma non con tutte le 97 watchface. Una difettosa può bloccare l'orologio, quindi comincia con una sola. La ricerca automatica della chiave oggi funziona con i server Xiaomi, ma non è una via ufficiale: se un giorno smette, usa il modo con Termux.
-
-Installala sopra la versione che hai: chiave, impostazioni e allenamenti restano. Se è la prima volta, parti dalla [guida in italiano](https://github.com/gipasipoca-source/walkly-app/blob/main/LEGGIMI.md).

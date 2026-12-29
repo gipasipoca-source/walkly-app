@@ -33,7 +33,6 @@
     <string name="active_calories">Calorie attive</string>
     <string name="exercise">Allenamenti (minuti attivi)</string>
     <string name="background">Lettura in background (widget)</string>
-    <string name="updates">Aggiornamento</string>
     <string name="last_data">Ultimo dato ricevuto</string>
     <string name="last_read">Letto da Walkly</string>
     <string name="connect_prompt">Collega l\'orologio per vedere i tuoi dati</string>
@@ -80,7 +79,7 @@
     <string name="w_state">su %1$s</string>
     <string name="w_time">dati delle %1$s</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_text">Walkly legge da Health Connect passi, distanza, calorie attive, allenamenti, sonno, frequenza cardiaca e ossigeno nel sangue scritti da Mi Fitness e, se la usi, da Better Mi Fitness Sync, solo per mostrarli nell\'app e nel widget. Legge anche i passi contati dal telefono, se li lasci accesi.\n\nSe colleghi l\'orologio direttamente, Walkly riceve dal Bluetooth battito, batteria, passi, distanza, calorie, sonno, stress, ossigeno nel sangue e allenamenti con il loro percorso. Ne tiene una copia nella sua memoria privata: le misure ora per ora per 35 giorni, i totali di ogni giorno e gli allenamenti finché non disinstalli l\'app. All\'orologio manda l\'ora, la lingua, il modello del telefono e, se le attivi, il meteo, le sveglie che imposti e le notifiche che scegli, senza salvare i loro testi. La chiave dell\'orologio resta cifrata sul telefono. Peso e altezza, se li scrivi, servono solo a stimare distanza e calorie e restano sul telefono.\n\nI dati restano sul telefono: Walkly non li invia a nessuno e non ha account, pubblicità o statistiche d\'uso.\n\nInternet serve per il meteo, se lo attivi, per la mappa degli allenamenti, per la galleria di watchface e per trovare la chiave dell\'orologio, se scegli il modo automatico. Open-Meteo.com riceve la città che scegli o la tua posizione precisa. OpenStreetMap riceve la zona della mappa che apri, non il percorso. GitHub riceve la richiesta delle watchface che apri nella galleria. Xiaomi riceve l\'accesso che fai nel browser: Walkly non vede la password e dimentica il permesso appena trovata la chiave. Nessuno di loro riceve gli altri dati dell\'orologio.\n\nPuoi togliere i permessi in qualsiasi momento da Health Connect.</string>
+    <string name="privacy_text">Walkly legge da Health Connect passi, distanza, calorie attive, allenamenti, sonno, frequenza cardiaca e ossigeno nel sangue scritti da Mi Fitness e, se la usi, da Better Mi Fitness Sync, solo per mostrarli nell\'app e nel widget. Legge anche i passi contati dal telefono, se li lasci accesi.\n\nSe colleghi l\'orologio direttamente, Walkly riceve dal Bluetooth battito, batteria, passi, distanza, calorie, sonno, stress, ossigeno nel sangue e allenamenti con il loro percorso. Ne tiene una copia nella sua memoria privata: le misure ora per ora per 35 giorni, i totali di ogni giorno e gli allenamenti finché non disinstalli l\'app. All\'orologio manda l\'ora, la lingua, il modello del telefono e, se le attivi, il meteo, le sveglie che imposti e le notifiche che scegli, senza salvare i loro testi. La chiave dell\'orologio resta cifrata sul telefono. Peso e altezza, se li scrivi, servono solo a stimare distanza e calorie e restano sul telefono.\n\nI dati restano sul telefono: Walkly non li invia a nessuno e non ha account, pubblicità o statistiche d\'uso.\n\nInternet serve per controllare e scaricare gli aggiornamenti, per il meteo, se lo attivi, per la mappa degli allenamenti, per la galleria di watchface e per trovare la chiave dell\'orologio, se scegli il modo automatico. Open-Meteo.com riceve la città che scegli o la tua posizione precisa. OpenStreetMap riceve la zona della mappa che apri, non il percorso. GitHub riceve la richiesta delle watchface che apri nella galleria e quella degli aggiornamenti, circa ogni ora, senza dati tuoi o del telefono: il controllo automatico si spegne in Dettagli. Xiaomi riceve l\'accesso che fai nel browser: Walkly non vede la password e dimentica il permesso appena trovata la chiave. Nessuno di loro riceve gli altri dati dell\'orologio.\n\nPuoi togliere i permessi in qualsiasi momento da Health Connect.</string>
     <string name="none_today">Passi di oggi non ancora arrivati\n%1$s: %2$s</string>
     <string name="not_yet">Non ancora arrivato</string>
     <string name="no_data_week">Questo dato non è arrivato negli ultimi 7 giorni</string>
@@ -155,7 +154,7 @@
     <string name="weather_city">Città</string>
     <string name="weather_near">Posizione</string>
     <string name="weather_here">Posizione attuale</string>
-    <string name="weather_off_note">Con il meteo spento Walkly non usa Internet.\n\nSe lo attivi, chiede le previsioni a Open-Meteo.com, senza account, e le manda all\'orologio circa ogni ora.</string>
+    <string name="weather_off_note">Se lo attivi, Walkly chiede le previsioni a Open-Meteo.com, senza account, e le manda all\'orologio circa ogni ora.</string>
     <string name="weather_city_note">A Open-Meteo.com vanno il nome che cerchi e le coordinate della città, non la tua posizione. Come ogni sito vede anche il tuo indirizzo Internet. Open-Meteo conserva i registri del server per 90 giorni.</string>
     <string name="weather_near_note">A Open-Meteo.com va solo la tua posizione precisa, per le previsioni, con una connessione cifrata. Come ogni sito vede anche il tuo indirizzo Internet. Open-Meteo conserva i registri del server per 90 giorni.\n\nIl nome della località lo trova Walkly sul telefono. La posizione si legge quando apri Walkly; con l\'app chiusa vale l\'ultima.</string>
     <string name="weather_allow">Consenti la posizione precisa</string>
@@ -625,4 +624,50 @@
     <string name="key_auto_text">Entri nel tuo account Xiaomi dal browser e Walkly trova la chiave da sola. La password la vede solo Xiaomi.</string>
     <string name="key_manual">A mano</string>
     <string name="about_faces">Watchface di Hassan Shakil</string>
+    <string name="data">Dati</string>
+    <string name="app_updates">Aggiornamenti</string>
+    <string name="update_current">Versione attuale %1$s</string>
+    <string name="update_check">Cerca aggiornamenti</string>
+    <string name="update_checking">Controllo in corso…</string>
+    <string name="update_none">L\'app è aggiornata</string>
+    <string name="update_available">Aggiornamento disponibile: %1$s</string>
+    <string name="update_failed">Impossibile controllare gli aggiornamenti</string>
+    <string name="update_last">Ultimo controllo: %1$s</string>
+    <string name="never">mai</string>
+    <string name="update_auto">Controllo automatico</string>
+    <string name="update_notify">Notifica degli aggiornamenti</string>
+    <string name="update_allow">Permetti le notifiche</string>
+    <string name="update_note">Il controllo automatico chiede a GitHub circa ogni ora, anche con l\'app chiusa se la notifica è accesa. Nessun tracciamento.</string>
+    <string name="update_title">Aggiornamento disponibile</string>
+    <string name="update_text">È disponibile la versione %1$s.</string>
+    <string name="update_tap">Walkly %1$s: tocca per vedere le novità</string>
+    <string name="update_remind">Aggiornamento %1$s disponibile</string>
+    <string name="update_later">Più tardi</string>
+    <string name="update_get">Scarica e installa</string>
+    <string name="update_downloading">Download in corso… %1$d%%</string>
+    <string name="update_ready">Download completato e controllato. Tocca Installa per continuare.</string>
+    <string name="update_permission">Autorizzazione necessaria</string>
+    <string name="update_permission_text">Per installare l\'aggiornamento dall\'app, Android richiede di autorizzare Walkly a installare app.</string>
+    <string name="update_settings">Apri impostazioni</string>
+    <string name="update_broken">Download non riuscito</string>
+    <string name="update_retry">Riprova</string>
+    <string name="close">Chiudi</string>
+    <string name="hide_reminder">Nascondi promemoria</string>
+    <string name="update_page">Apri la pagina della release</string>
+    <string name="update_err_network">Connessione assente o interrotta.</string>
+    <string name="update_err_space">Spazio insufficiente sul telefono.</string>
+    <string name="update_err_rate">GitHub ha limitato le richieste. Riprova tra un po\'.</string>
+    <string name="update_err_missing">In questa release non c\'è un APK da scaricare nell\'app.</string>
+    <string name="update_err_corrupt">Il file scaricato non è valido.</string>
+    <string name="update_err_old">Il file scaricato non è più recente della versione installata.</string>
+    <string name="update_err_signature">La firma dell\'aggiornamento non corrisponde a quella dell\'app installata.</string>
+    <string name="update_err_other">Qualcosa è andato storto.</string>
+    <string name="news_title">Novità della versione %1$s</string>
+    <string name="news_this">Novità di questa versione</string>
+    <string name="news_open">Leggi</string>
+    <string name="news_read">Ho capito</string>
+    <string-array name="news_1_3_0">
+        <item>Cerchi nuovi per calorie, passi e attività, nell\'app e nel widget.</item>
+        <item>Aggiornamenti in app: Walkly ti avvisa quando esce una nuova versione, la scarica, controlla la firma e la passa ad Android per l\'installazione. Trovi tutto in Dettagli.</item>
+    </string-array>
 </resources>

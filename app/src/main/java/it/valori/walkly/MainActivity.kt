@@ -93,6 +93,14 @@ import it.valori.walkly.watch.Battery
 import it.valori.walkly.watch.Today
 import it.valori.walkly.watch.Workout
 import it.valori.walkly.watch.live
+import it.valori.walkly.ui.NewsDialog
+import it.valori.walkly.ui.Reminder
+import it.valori.walkly.ui.UpdateActions
+import it.valori.walkly.ui.UpdateCard
+import it.valori.walkly.ui.UpdateDialog
+import it.valori.walkly.update.Phase
+import it.valori.walkly.update.Updater
+import it.valori.walkly.update.Window
 import it.valori.walkly.widget.StepsWidget
 import it.valori.walkly.widget.WidgetWorker
 import java.io.ByteArrayOutputStream
@@ -156,6 +164,13 @@ class MainActivity : ComponentActivity() {
     private var watchKey by mutableStateOf(false)
     private var bluetoothOn by mutableStateOf(false)
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { WatchService.start(this) }
+
+    // Notifica degli aggiornamenti. Se Android non mostra più la richiesta, si aprono le sue impostazioni.
+    private var canNotify by mutableStateOf(true)
+    private val askUpdates = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        canNotify = ok
+        if (!ok && Build.VERSION.SDK_INT >= 33 && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) appInfo()
+    }
     private val askBluetooth = registerForActivityResult(ActivityResultContracts.RequestPermission()) { lookForWatch() }
 
     // Notifiche sull'orologio. L'elenco delle app si legge quando si apre la pagina.
@@ -228,6 +243,7 @@ class MainActivity : ComponentActivity() {
                 val openWatch = { lookForWatch(); tab = 3; page = 3 }
                 val scroll = rememberScrollState()
                 val watch by WatchLink.state.collectAsState()
+                val update by Updater.state.collectAsState()
                 // Finita una lettura dello storico, schermate e widget si aggiornano.
                 LaunchedEffect(watch.syncedAt) { if (watch.syncedAt > (snap?.readAt ?: 0L)) refresh() }
                 // Partito l'allenamento, si torna alla scheda dove lo si segue.
@@ -274,6 +290,10 @@ class MainActivity : ComponentActivity() {
                     ) {
                         val data = Access.entries.filter { it != Access.BACKGROUND }
                         val count = data.count { it.permission in granted }
+                        if (page in TABS && !editing) {
+                            if (update.remindNews) Reminder(str(R.string.news_title, BuildConfig.VERSION_NAME), str(R.string.news_open), { Updater.hide(Window.NEWS) }) { Updater.openNews(applicationContext) }
+                            if (update.remindUpdate) Reminder(str(R.string.update_remind, update.latest), str(R.string.faces_install), { Updater.hide(Window.UPDATE) }) { Updater.openUpdate(applicationContext) }
+                        }
                         when (page) {
                             0 -> StepsScreen(
                                 snap?.forToday()?.live(watch), goal, kcalGoal, activeGoal, connected = snap == null || (available && count > 0) || watchKey, reading,
@@ -287,7 +307,15 @@ class MainActivity : ComponentActivity() {
                                 phoneSteps, snap?.forToday()?.live(watch)?.phone?.extra, ::usePhoneSteps,
                                 onConnect = { page = 2 }, onGuide = { page = 9 }, onCards = { page = 0; tab = 0; editing = true }, onAbout = { page = 12 },
                                 onLink = { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) },
-                            )
+                            ) {
+                                UpdateCard(update, remember { Updater.news(applicationContext).isNotEmpty() }, UpdateActions(
+                                    onCheck = { Updater.check(applicationContext, true) }, onOpen = { Updater.openUpdate(applicationContext) },
+                                    onNews = { Updater.openNews(applicationContext) },
+                                    onAuto = { Updater.setAuto(applicationContext, it) },
+                                    onNotify = { Updater.setNotify(applicationContext, it); if (it) allowNotifications() },
+                                    onAllow = if (canNotify) null else ::allowNotifications,
+                                ))
+                            }
                             3 -> WatchScreen(
                                 watch, watch.power ?: savedBattery, watchKey, watches?.map(::nameOf), bluetoothOn,
                                 onAsk = { askBluetooth.launch(Manifest.permission.BLUETOOTH_CONNECT) },
@@ -413,12 +441,36 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                if (update.window == Window.NEWS) NewsDialog(
+                    remember { Updater.news(applicationContext) }, onClose = { Updater.close(applicationContext) },
+                    onRead = { Updater.close(applicationContext, read = true) },
+                )
+                // Finito lo scaricamento si passa subito all'installazione.
+                var downloading by remember { mutableStateOf(false) }
+                LaunchedEffect(update.phase) {
+                    if (downloading && update.phase == Phase.READY) Updater.install(this@MainActivity)
+                    downloading = update.phase == Phase.DOWNLOADING
+                }
+                if (update.window == Window.UPDATE) UpdateDialog(
+                    update, onStart = { Updater.download(applicationContext) }, onInstall = { Updater.install(this@MainActivity) },
+                    onSettings = { open(Updater.settings(this@MainActivity), R.string.watch_battery_missing) },
+                    onCancel = { Updater.cancel(applicationContext) }, onLater = { Updater.close(applicationContext) },
+                    onPage = { open(Intent(Intent.ACTION_VIEW, Uri.parse(update.page)), R.string.about_no_browser) },
+                )
             }
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     override fun onResume() {
         super.onResume()
+        canNotify = Updater.canNotify(this)
+        Updater.resume(this, intent.getBooleanExtra(Updater.EXTRA, false))
+        intent.removeExtra(Updater.EXTRA)
         // L'opacità può cambiare anche dalla finestra del widget.
         opacity = Settings.opacity(this)
         WatchLink.askAlarms()
@@ -447,8 +499,13 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         if (isChangingConfigurations) return
         WatchLink.visible(false)
+        Updater.stop()
         snap?.forToday()?.live(WatchLink.state.value)?.save(applicationContext)
         StepsWidget.updateAll(applicationContext)
+    }
+
+    private fun allowNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && !Updater.canNotify(this)) askUpdates.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun connectWatch(device: BluetoothDevice) {
