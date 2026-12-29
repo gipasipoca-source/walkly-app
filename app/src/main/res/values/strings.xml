@@ -88,6 +88,9 @@
     <string name="light">Chiaro</string>
     <string name="dark">Scuro</string>
     <string name="appearance_note">Automatico segue il tema di Android. La scelta vale anche per il widget.</string>
+    <string name="dynamic">Dinamico</string>
+    <string name="dynamic_note">Dinamico prende i colori dallo sfondo del telefono e segue il chiaro o lo scuro di Android. Il widget resta chiaro o scuro come Android.</string>
+    <string name="dynamic_old">Dinamico richiede Android 12 o successivo: su questo telefono segue il chiaro o lo scuro di Android.</string>
     <string name="units">Unità di misura</string>
     <string name="km">Chilometri</string>
     <string name="miles">Miglia</string>
@@ -728,5 +731,8 @@
     </string-array>
     <string-array name="news_1_6_3">
         <item>Interruttore nuovo in Orologio, Notifiche: Anche in Non disturbare. Se lo accendi, le notifiche arrivano sull\'orologio anche quando il telefono è in Non disturbare.</item>
+    </string-array>
+    <string-array name="news_1_7_0">
+        <item>Tema Dinamico: in Dettagli, Aspetto, scegli Dinamico e Walkly prende i colori dallo sfondo del telefono. Richiede Android 12 o successivo.</item>
     </string-array>
 </resources>

@@ -63,14 +63,14 @@ object Settings {
     fun refresh(c: Context): Int = app(c).getInt("refresh", 15).takeIf { it in REFRESH } ?: 15
     fun setRefresh(c: Context, value: Int) = app(c).edit().putInt("refresh", value).apply()
 
-    /** "auto" (segue Android), "light" o "dark". */
+    /** "auto" (segue Android), "light", "dark" o "dynamic" (chiaro o scuro come Android, con i colori dello sfondo; solo nell'app). */
     fun theme(c: Context): String =
-        app(c).getString("theme", "auto").let { if (it == "light" || it == "dark") it else "auto" }
+        app(c).getString("theme", "auto").let { if (it == "light" || it == "dark" || it == "dynamic") it else "auto" }
 
     fun setTheme(c: Context, value: String) = app(c).edit().putString("theme", value).apply()
 
-    /** Vero se il tema è scelto a mano e non segue Android. */
-    fun manualTheme(c: Context): Boolean = theme(c) != "auto"
+    /** Vero se il chiaro o lo scuro è scelto a mano e non segue Android. */
+    fun manualTheme(c: Context): Boolean = theme(c) == "light" || theme(c) == "dark"
 
     /** Vero se ora va usato il tema scuro. */
     fun night(c: Context): Boolean = when (theme(c)) {

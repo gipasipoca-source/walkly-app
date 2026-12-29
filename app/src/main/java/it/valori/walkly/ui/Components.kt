@@ -220,7 +220,11 @@ fun Btn(text: String, secondary: Boolean = false, enabled: Boolean = true, onCli
 
 /** Selettore a segmenti. */
 @Composable
-fun <V> Segments(options: List<Pair<V, String>>, selected: V, modifier: Modifier = Modifier, onSelect: (V) -> Unit) {
+fun <V> Segments(options: List<Pair<V, String>>, selected: V, modifier: Modifier = Modifier, onSelect: (V) -> Unit) = Segments(options, selected, false, modifier, onSelect)
+
+/** Con [fit] le parole lunghe hanno più posto. */
+@Composable
+fun <V> Segments(options: List<Pair<V, String>>, selected: V, fit: Boolean, modifier: Modifier = Modifier, onSelect: (V) -> Unit) {
     val pill = RoundedCornerShape(17.dp)
     Row(
         modifier.fillMaxWidth().background(colors.track, RoundedCornerShape(20.dp)).padding(3.dp),
@@ -229,7 +233,7 @@ fun <V> Segments(options: List<Pair<V, String>>, selected: V, modifier: Modifier
         for ((v, text) in options) {
             val on = v == selected
             Box(
-                Modifier.weight(1f)
+                Modifier.weight(if (fit) text.length + 3f else 1f)
                     .then(if (on) Modifier.cssShadow(17.dp, 1.dp, 4.dp, 0.14f).background(colors.card, pill) else Modifier)
                     .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton) { onSelect(v) }
                     .semantics { this.selected = on }

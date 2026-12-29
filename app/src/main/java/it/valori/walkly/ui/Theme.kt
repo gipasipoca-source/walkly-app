@@ -128,8 +128,10 @@ fun WalklyTheme(theme: String, lang: String, content: @Composable () -> Unit) {
             isAppearanceLightNavigationBars = !night
         }
     }
+    // Cambiando lo sfondo del telefono Android ricrea la pagina, e i colori si rileggono.
+    val own = remember(theme, night, config) { if (theme == "dynamic") DynamicPalette.of(base, night) else null }
     CompositionLocalProvider(
-        LocalPalette provides if (night) DarkPalette else LightPalette,
+        LocalPalette provides (own ?: if (night) DarkPalette else LightPalette),
         LocalText provides text,
         content = content,
     )

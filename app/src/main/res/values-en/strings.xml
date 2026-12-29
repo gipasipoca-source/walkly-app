@@ -88,6 +88,9 @@
     <string name="light">Light</string>
     <string name="dark">Dark</string>
     <string name="appearance_note">Automatic follows the Android theme. The choice also applies to the widget.</string>
+    <string name="dynamic">Dynamic</string>
+    <string name="dynamic_note">Dynamic takes its colors from the phone wallpaper and follows the light or dark mode of Android. The widget stays light or dark like Android.</string>
+    <string name="dynamic_old">Dynamic needs Android 12 or later: on this phone it follows the light or dark mode of Android.</string>
     <string name="units">Units</string>
     <string name="km">Kilometers</string>
     <string name="miles">Miles</string>
@@ -728,5 +731,8 @@
     </string-array>
     <string-array name="news_1_6_3">
         <item>New switch in Watch, Notifications: Also in Do Not Disturb. Turn it on and notifications reach the watch even while the phone is in Do Not Disturb.</item>
+    </string-array>
+    <string-array name="news_1_7_0">
+        <item>Dynamic theme: in Details, Appearance, choose Dynamic and Walkly takes its colors from the phone wallpaper. It needs Android 12 or later.</item>
     </string-array>
 </resources>
