@@ -90,7 +90,7 @@
     <string name="appearance_note">Automatico segue il tema di Android. La scelta vale anche per il widget.</string>
     <string name="dynamic">Dinamico</string>
     <string name="theme_sport">Sportivo</string>
-    <string name="theme_sport_note">Sportivo è sempre scuro, con accenti giallo lime e numeri in corsivo. Il widget resta scuro, con i suoi colori.</string>
+    <string name="theme_sport_note">Sportivo ha accenti giallo lime e numeri in corsivo, e segue il chiaro o lo scuro di Android. Il widget resta chiaro o scuro come Android, con i suoi colori.</string>
     <string name="dynamic_note">Dinamico prende i colori dallo sfondo del telefono e segue il chiaro o lo scuro di Android. Il widget resta chiaro o scuro come Android.</string>
     <string name="dynamic_old">Dinamico richiede Android 12 o successivo: su questo telefono segue il chiaro o lo scuro di Android.</string>
     <string name="units">Unità di misura</string>
@@ -756,5 +756,8 @@
         <item>Meteo più affidabile, come in Fuelly: niente pioggia se non cade acqua o se la stazione meteo vicina segna asciutto. Vale anche sull\'orologio.</item>
         <item>Con Walkly aperta il meteo si aggiorna ogni 20 minuti.</item>
         <item>Nella pagina Meteo vedi cosa ha osservato la stazione. La tua posizione non le viene mandata.</item>
+    </string-array>
+    <string-array name="news_1_8_1">
+        <item>Il tema Sportivo segue il chiaro o lo scuro di Android: ora ha anche la versione chiara.</item>
     </string-array>
 </resources>

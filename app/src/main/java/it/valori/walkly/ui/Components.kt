@@ -164,7 +164,7 @@ fun Toggle(label: String, on: Boolean, first: Boolean, onChange: (Boolean) -> Un
 fun SwitchMark(on: Boolean) {
     val slide by animateFloatAsState(if (on) 1f else 0f, tween(200, easing = CssEase), label = "interruttore")
     val off = colors.track
-    val accent = colors.accent
+    val accent = colors.fill
     val ink = colors.ink
     Canvas(Modifier.size(46.dp, 26.dp)) {
         drawRoundRect(lerp(off, accent, slide), cornerRadius = CornerRadius(size.height / 2))
@@ -212,7 +212,7 @@ fun Btn(text: String, secondary: Boolean = false, enabled: Boolean = true, onCli
             .press(enabled = enabled, onClick = onClick)
             .alpha(if (enabled) 1f else 0.5f)
             .heightIn(min = 52.dp)
-            .background(if (secondary) colors.track else colors.accent, RoundedCornerShape(26.dp))
+            .background(if (secondary) colors.track else colors.fill, RoundedCornerShape(26.dp))
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -258,7 +258,7 @@ fun Slider(value: Int, min: Int, max: Int, step: Int, label: String, spoken: Str
     val view = LocalView.current
     val change by rememberUpdatedState(onChange)
     var current by remember(value) { mutableIntStateOf(value) }
-    val accent = colors.accent
+    val accent = colors.fill
     val track = colors.track
     val ink = colors.ink
 
@@ -339,7 +339,7 @@ fun Reminder(text: String, action: String, onHide: (() -> Unit)? = null, onClick
         T(text, type(14.0, FontWeight.SemiBold, line = 1.3), colors.text, Modifier.weight(1f), maxLines = 3)
         Box(
             Modifier.press(onClick = onClick).widthIn(min = 76.dp).height(44.dp)
-                .background(colors.accent, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
+                .background(colors.fill, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) { T(action, type(14.0, FontWeight.Bold), colors.ink, maxLines = 1) }
         if (onHide != null) {

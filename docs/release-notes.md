@@ -1,5 +1,9 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.8.1
+
+- **Sport theme, light and dark.** Sport now follows the light or dark mode of Android. In the new light version lime fills buttons, switches and sliders, while text uses a dark olive green that is easy to read. The widget follows Android too.
+
 ## What's new in 1.8.0
 
 - **Sport theme.** In Details > Appearance choose Sport: always dark, with lime accents and italic numbers and titles. Steps, calories and activity rings keep their colors, and the widget stays dark.
@@ -39,6 +43,10 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.1
+
+- **Tema Sportivo chiaro e scuro.** Sportivo ora segue il chiaro o lo scuro di Android. Nella nuova versione chiara il lime riempie pulsanti, interruttori e cursori, mentre i testi sono verde oliva scuro, che si legge bene. Anche il widget segue Android.
 
 ## Novità della 1.8.0
 

@@ -41,7 +41,9 @@ data class Palette(
     /** Linee del cuore e del sonno nel grafico, come sopra. */
     val heart: Color,
     val sleep: Color,
-    /** Testi e segni sopra [accent]. */
+    /** Riempimento di pulsanti, interruttori e cursori: di solito è [accent], che colora anche i testi. */
+    val fill: Color = accent,
+    /** Testi e segni sopra [fill]. */
     val ink: Color = Color.White,
     /** Tema Sportivo: anche numeri, titoli e pulsanti in corsivo. */
     val sport: Boolean = false,
@@ -87,8 +89,8 @@ val DarkPalette = Palette(
     sleep = Color(0xFFA588FF),
 )
 
-/** Il tema Sportivo: sempre scuro, con il giallo lime da maglia tecnica. Non viene da Voltly. */
-val SportPalette = Palette(
+/** Il tema Sportivo, con il giallo lime da maglia tecnica. Non viene da Voltly. */
+val SportDarkPalette = Palette(
     night = true,
     bg = Color(0xFF06080A),
     card = Color(0xFF12171B),
@@ -106,6 +108,30 @@ val SportPalette = Palette(
     warm = Color(0xFFFF8A1F),
     heart = Color(0xFFFF3D68),
     sleep = Color(0xFF9D7CFF),
+    ink = Color(0xFF0B1000),
+    sport = true,
+)
+
+/** Di giorno il lime resta nei riempimenti: come testo sul bianco non si leggerebbe, quindi i testi sono verde oliva scuro. */
+val SportLightPalette = Palette(
+    night = false,
+    bg = Color(0xFFF1F4EC),
+    card = Color(0xFFFDFEFB),
+    text = Color(0xFF0B0F08),
+    muted = Color(0xFF626B5C),
+    label = Color(0xFF2D3329),
+    line = Color(0xFFE6EAE0),
+    edge = Color(1f, 1f, 1f, 0.9f),
+    glass = Color(251, 253, 247).copy(alpha = 0.93f),
+    sel = Color(0xFFBDF500).copy(alpha = 0.55f),
+    track = Color(0xFFDDE3D5),
+    accent = Color(0xFF4A6A00),
+    ok = Color(0xFF0B8A56),
+    low = Color(0xFFC23018),
+    warm = Color(0xFFDB6A00),
+    heart = Color(0xFFE0224F),
+    sleep = Color(0xFF6E45E0),
+    fill = Color(0xFFBDF500),
     ink = Color(0xFF0B1000),
     sport = true,
 )
@@ -139,7 +165,7 @@ fun type(size: Double, weight: FontWeight = FontWeight.Normal, line: Double = 0.
 @Composable
 fun WalklyTheme(theme: String, lang: String, content: @Composable () -> Unit) {
     val night = when (theme) {
-        "dark", "sport" -> true
+        "dark" -> true
         "light" -> false
         else -> isSystemInDarkTheme()
     }
@@ -156,7 +182,7 @@ fun WalklyTheme(theme: String, lang: String, content: @Composable () -> Unit) {
         }
     }
     // Cambiando lo sfondo del telefono Android ricrea la pagina, e i colori si rileggono.
-    val own = remember(theme, night, config) { if (theme == "sport") SportPalette else if (theme == "dynamic") DynamicPalette.of(base, night) else null }
+    val own = remember(theme, night, config) { if (theme == "sport") (if (night) SportDarkPalette else SportLightPalette) else if (theme == "dynamic") DynamicPalette.of(base, night) else null }
     CompositionLocalProvider(
         LocalPalette provides (own ?: if (night) DarkPalette else LightPalette),
         LocalText provides text,

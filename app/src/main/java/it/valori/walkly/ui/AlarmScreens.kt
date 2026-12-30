@@ -195,7 +195,7 @@ private fun Days(days: Int, onChange: (Int) -> Unit) {
             val bit = 1 shl d.ordinal
             val on = days and bit != 0
             Box(
-                Modifier.background(if (on) colors.accent else colors.track, CircleShape)
+                Modifier.background(if (on) colors.fill else colors.track, CircleShape)
                     .toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Checkbox) { onChange(days xor bit) }
                     .semantics { contentDescription = d.getDisplayName(TextStyle.FULL, locale) }
                     .width(38.dp).height(38.dp),

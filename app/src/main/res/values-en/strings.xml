@@ -90,7 +90,7 @@
     <string name="appearance_note">Automatic follows the Android theme. The choice also applies to the widget.</string>
     <string name="dynamic">Dynamic</string>
     <string name="theme_sport">Sport</string>
-    <string name="theme_sport_note">Sport is always dark, with lime accents and italic numbers. The widget stays dark, with its own colors.</string>
+    <string name="theme_sport_note">Sport has lime accents and italic numbers, and follows the light or dark mode of Android. The widget stays light or dark like Android, with its own colors.</string>
     <string name="dynamic_note">Dynamic takes its colors from the phone wallpaper and follows the light or dark mode of Android. The widget stays light or dark like Android.</string>
     <string name="dynamic_old">Dynamic needs Android 12 or later: on this phone it follows the light or dark mode of Android.</string>
     <string name="units">Units</string>
@@ -756,5 +756,8 @@
         <item>More reliable weather, as in Fuelly: no rain if no water is falling or if the nearby weather station reports dry. On the watch too.</item>
         <item>While Walkly is open the weather updates every 20 minutes.</item>
         <item>The Weather page shows what the station observed. Your location is not sent to it.</item>
+    </string-array>
+    <string-array name="news_1_8_1">
+        <item>The Sport theme follows the light or dark mode of Android: it now has a light version too.</item>
     </string-array>
 </resources>

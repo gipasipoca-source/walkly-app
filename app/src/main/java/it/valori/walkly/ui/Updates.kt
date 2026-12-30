@@ -98,7 +98,7 @@ fun UpdateDialog(
                 Box(
                     Modifier.padding(top = 14.dp, bottom = 8.dp).fillMaxWidth().height(14.dp).background(colors.track, RoundedCornerShape(7.dp))
                         .semantics { progressBarRangeInfo = ProgressBarRangeInfo(s.percent / 100f, 0f..1f) },
-                ) { Box(Modifier.fillMaxWidth(s.percent / 100f).fillMaxHeight().background(colors.accent, RoundedCornerShape(7.dp))) }
+                ) { Box(Modifier.fillMaxWidth(s.percent / 100f).fillMaxHeight().background(colors.fill, RoundedCornerShape(7.dp))) }
                 T(str(R.string.update_downloading, s.percent), type(15.0, FontWeight.SemiBold), colors.label)
             }
             Phase.READY -> T(str(R.string.update_ready), type(15.0, line = 1.5), colors.label, Modifier.padding(top = 6.dp))
@@ -145,7 +145,7 @@ fun NewsDialog(news: List<WhatsNew.Entry>, onClose: () -> Unit, onRead: () -> Un
             }
         }
     }) {
-        Row(Modifier.padding(top = 16.dp)) { Choice(str(R.string.news_read), colors.accent, colors.ink, Modifier.weight(1f), onRead) }
+        Row(Modifier.padding(top = 16.dp)) { Choice(str(R.string.news_read), colors.fill, colors.ink, Modifier.weight(1f), onRead) }
     }
 }
 
@@ -153,7 +153,7 @@ fun NewsDialog(news: List<WhatsNew.Entry>, onClose: () -> Unit, onRead: () -> Un
 private fun Buttons(cancel: String, onCancel: () -> Unit, action: String? = null, onAction: () -> Unit = {}) =
     Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Choice(cancel, colors.track, colors.text, Modifier.weight(1f), onCancel)
-        if (action != null) Choice(action, colors.accent, colors.ink, Modifier.weight(1f), onAction)
+        if (action != null) Choice(action, colors.fill, colors.ink, Modifier.weight(1f), onAction)
     }
 
 /** Una finestra al centro: il testo scorre se è lungo, i pulsanti restano in vista. */

@@ -71,18 +71,18 @@ object Settings {
     fun refresh(c: Context): Int = app(c).getInt("refresh", 15).takeIf { it in REFRESH } ?: 15
     fun setRefresh(c: Context, value: Int) = app(c).edit().putInt("refresh", value).apply()
 
-    /** "auto" (segue Android), "light", "dark", "sport" (sempre scuro) o "dynamic" (chiaro o scuro come Android, con i colori dello sfondo; solo nell'app). */
+    /** "auto" (segue Android), "light", "dark"; "sport" e "dynamic" sono chiari o scuri come Android, con colori propri solo nell'app. */
     fun theme(c: Context): String =
         app(c).getString("theme", "auto").let { if (it == "light" || it == "dark" || it == "sport" || it == "dynamic") it else "auto" }
 
     fun setTheme(c: Context, value: String) = app(c).edit().putString("theme", value).apply()
 
     /** Vero se il chiaro o lo scuro è scelto a mano e non segue Android. */
-    fun manualTheme(c: Context): Boolean = theme(c) != "auto" && theme(c) != "dynamic"
+    fun manualTheme(c: Context): Boolean = theme(c) == "light" || theme(c) == "dark"
 
     /** Vero se ora va usato il tema scuro. */
     fun night(c: Context): Boolean = when (theme(c)) {
-        "dark", "sport" -> true
+        "dark" -> true
         "light" -> false
         else -> c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }

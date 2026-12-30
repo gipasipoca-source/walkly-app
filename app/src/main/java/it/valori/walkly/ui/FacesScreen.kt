@@ -257,7 +257,7 @@ fun FaceFileScreen(
 
 @Composable
 private fun Bar(percent: Int) = Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(8.dp).background(colors.track, CircleShape)) {
-    Box(Modifier.fillMaxWidth(percent / 100f).height(8.dp).background(colors.accent, CircleShape))
+    Box(Modifier.fillMaxWidth(percent / 100f).height(8.dp).background(colors.fill, CircleShape))
 }
 
 /** Il nome di un cursore e il suo valore. */

@@ -62,9 +62,9 @@ fun SupportCard(onLink: (String) -> Unit) {
 @Composable
 private fun Give(name: String, modifier: Modifier, onClick: () -> Unit) {
     // Come in Voltly: se il bianco sull'accento si legge poco (sotto 4,5:1), il testo prende il colore dello sfondo.
-    val ink = if (1.05f / (colors.accent.luminance() + 0.05f) >= 4.5f) Color.White else colors.bg
+    val ink = if (colors.sport) colors.ink else if (1.05f / (colors.accent.luminance() + 0.05f) >= 4.5f) Color.White else colors.bg
     Box(
-        modifier.press(onClick = onClick).heightIn(min = 52.dp).background(colors.accent, RoundedCornerShape(26.dp)).padding(horizontal = 8.dp),
+        modifier.press(onClick = onClick).heightIn(min = 52.dp).background(colors.fill, RoundedCornerShape(26.dp)).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) { T(name, type(16.0, FontWeight.Bold), ink, align = TextAlign.Center, maxLines = 1) }
 }

@@ -305,7 +305,7 @@ private fun Tools(slot: Slot, name: String, lifted: Boolean, onWide: () -> Unit,
     val down = str(R.string.cards_down)
     Box(
         modifier.pointerInput(Unit) { detectTapGestures { } }.padding(bottom = 12.dp)
-            .glow(colors.accent, if (slot.hidden) 0.4f else 1f, if (lifted) 3.dp else 2.dp)
+            .glow(colors.fill, if (slot.hidden) 0.4f else 1f, if (lifted) 3.dp else 2.dp)
             .semantics {
                 contentDescription = name
                 customActions = listOf(CustomAccessibilityAction(up) { onStep(-1) }, CustomAccessibilityAction(down) { onStep(1) })
@@ -327,7 +327,7 @@ private fun Tool(icon: String, spoken: String, action: () -> Unit) {
         action()
     }
     Box(
-        Modifier.press(onClick = onClick).size(44.dp).background(colors.accent, RoundedCornerShape(22.dp))
+        Modifier.press(onClick = onClick).size(44.dp).background(colors.fill, RoundedCornerShape(22.dp))
             .clearAndSetSemantics { contentDescription = spoken; onClick { onClick(); true } },
         contentAlignment = Alignment.Center,
     ) { LineIcon(icon, colors.ink) }
