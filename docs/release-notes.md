@@ -1,5 +1,10 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.7.2
+
+- **The chart stays where you put it.** The data you choose in the chart, for example Sleep, stays selected when you change page or reopen Walkly. The same goes for History and its number of days.
+- **Empty chart.** When data is missing you now see the empty chart, with the reason, instead of only a message. The page no longer changes height.
+
 ## What's new in 1.7.1
 
 - **No readings while you sleep.** After 10 minutes with the phone screen off, Walkly asks the watch for nothing, whatever interval you chose: no history, no continuous heart rate. The watch keeps recording, and Walkly catches up when you unlock the phone. Lighting the screen for the time or a notification does not end the pause.
@@ -27,6 +32,11 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.7.2
+
+- **Il grafico resta dove lo metti.** Il dato che scegli nel grafico, per esempio Sonno, resta selezionato quando cambi pagina o riapri Walkly. Vale anche per la Cronologia e il suo numero di giorni.
+- **Grafico vuoto.** Quando un dato manca ora si vede il grafico vuoto, con il motivo, invece della sola scritta. La pagina non cambia più altezza.
 
 ## Novità della 1.7.1
 

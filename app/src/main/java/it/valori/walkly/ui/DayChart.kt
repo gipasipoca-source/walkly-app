@@ -31,7 +31,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,9 +54,9 @@ private fun stageName(c: Context, v: Double): String = c.getString(
     }
 )
 
-/** La giornata in corso, ora per ora; per il sonno la notte scorsa, con le sue fasi. Dove manca una misura la linea si interrompe. */
+/** La giornata in corso, ora per ora; per il sonno la notte scorsa, con le sue fasi. Dove manca una misura la linea si interrompe; senza misure resta il grafico vuoto. */
 @Composable
-fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, fromPhone: Double = 0.0) {
+fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, fromPhone: Double = 0.0, loading: Boolean = false) {
     val c = LocalText.current
     val palette = colors
     val measurer = rememberTextMeasurer()
@@ -79,20 +78,19 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
     // Di un giorno passato può mancare il dettaglio anche se il totale c'è.
     val past = today != null && today.date != java.time.LocalDate.now()
     val slept = sleep?.takeIf { it.ok }?.value
-    if (known.isEmpty()) {
+    val empty = known.isEmpty()
+    val guessed = today?.sleep?.estimated == true && night != null
+    if (empty) {
         val why = when {
+            loading -> str(R.string.reading)
             past && today?.sleep?.estimated != true -> str(R.string.diary_no_detail)
             !asleep -> str(R.string.no_data_today)
             slept == null -> str(R.string.no_night)
-            today?.sleep?.estimated == true && night != null ->
-                Format.duration(slept) + " · " + str(R.string.estimate) + "\n" +
-                    (if (today.sleep.parts.isEmpty()) str(R.string.day_range, hour(night.first), hour(night.last)) + "\n" else "") + "\n" + str(R.string.sleep_guess)
+            guessed -> Format.duration(slept) + " · " + str(R.string.estimate) +
+                if (today!!.sleep!!.parts.isEmpty()) "\n" + str(R.string.day_range, hour(night!!.first), hour(night.last)) else ""
             else -> Format.duration(slept) + "\n" + str(R.string.no_stages)
         }
-        T(why, type(13.0, line = 1.5), palette.muted, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp), align = TextAlign.Center)
-        // Senza le fasi restano battito, ossigeno e orario.
-        if (asleep) today?.sleep?.let { SleepDetails(it) }
-        return
+        NoData(why)
     }
 
     fun text(v: Double): String = when (series) {
@@ -102,14 +100,20 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
         Series.STRESS -> stressText(c, v)
     }
 
-    val from = if (asleep) minOf(night!!.first, spots.first().at) else today!!.date.atStartOfDay(zone).toEpochSecond()
-    val to = if (asleep) maxOf(night!!.last, spots.last().at) else today!!.date.plusDays(1).atStartOfDay(zone).toEpochSecond()
+    // Senza una notte non c'è un orario da scrivere sotto al grafico.
+    val timed = !asleep || night != null
+    val date = today?.date ?: java.time.LocalDate.now()
+    val from = if (asleep && night != null) minOf(night.first, spots.firstOrNull()?.at ?: night.first) else date.atStartOfDay(zone).toEpochSecond()
+    val to = if (asleep && night != null) maxOf(night.last, spots.lastOrNull()?.at ?: night.last) else date.plusDays(1).atStartOfDay(zone).toEpochSecond()
     // Una fase vale fino alla successiva; una misura vale per il momento in cui è stata fatta.
-    val chosen = picked?.let { p -> if (asleep) spots.lastOrNull { it.at <= p } ?: spots.first() else known.minBy { abs(it.at - p) } }
+    val chosen = picked?.takeIf { !empty }?.let { p -> if (asleep) spots.lastOrNull { it.at <= p } ?: spots.first() else known.minBy { abs(it.at - p) } }
     val average = known.mapNotNull { it.value }.average()
     val main: String
     val note: String
-    if (chosen != null) {
+    if (empty) {
+        main = str(R.string.no_data)
+        note = ""
+    } else if (chosen != null) {
         main = chosen.value?.let { text(it) } ?: str(R.string.nd)
         note = " · " + hour(chosen.at)
     } else if (asleep) {
@@ -125,7 +129,7 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
             else -> " · " + Format.dayLong(c, today!!.date) + if (fromPhone >= 1) "\n" + str(R.string.from_phone, Format.steps(c, fromPhone)) else ""
         }
     }
-    BasicText(
+    if (!empty) BasicText(
         buildAnnotatedString {
             append(main)
             withStyle(SpanStyle(color = palette.muted, fontWeight = FontWeight.Medium, fontSize = 13.sp)) { append(note) }
@@ -133,7 +137,7 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
         Modifier.padding(bottom = 6.dp).heightIn(min = 40.dp), type(15.0, FontWeight.SemiBold).copy(color = palette.text),
     )
 
-    val (low, high) = if (asleep) 0.0 to Stage.entries.lastIndex.toDouble() else scale(series, known.mapNotNull { it.value })
+    val (low, high) = if (asleep) 0.0 to Stage.entries.lastIndex.toDouble() else if (empty) 0.0 to 100.0 else scale(series, known.mapNotNull { it.value })
     val left = if (asleep) 56f else 38f
     val right = 12f
     // Oltre questo silenzio fra due misure non si traccia una linea: non si sa cosa è successo in mezzo.
@@ -143,7 +147,7 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
         Modifier.fillMaxWidth().aspectRatio(340f / 176f)
             .semantics { contentDescription = spoken }
             .pointerInput(today, series) {
-                awaitEachGesture {
+                if (!empty) awaitEachGesture {
                     fun at(x: Float): Long {
                         val f = (x / (size.width / 340f) - left) / (340f - left - right)
                         return from + (f.coerceIn(0f, 1f) * (to - from)).toLong()
@@ -171,12 +175,15 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
 
         for (v in if (asleep) listOf(0.0, 1.0, 2.0, 3.0) else listOf(low, (low + high) / 2, high)) {
             drawLine(palette.line, Offset(left * u, y(v)), Offset(size.width - right * u, y(v)), 1.dp.toPx())
+            // Senza misure la scala di passi e battito non si conosce: restano le righe, senza numeri.
+            if (empty && !asleep && series != Series.STRESS) continue
             val label = measurer.measure(if (asleep) stageName(c, v) else axis(c, series, v), small)
             drawText(label, topLeft = Offset((left - 6) * u - label.size.width, y(v) - label.size.height / 2f))
         }
         for (i in 0..4) {
             val at = from + (to - from) * i / 4
             drawLine(palette.line, Offset(x(at), top), Offset(x(at), base), 1.dp.toPx())
+            if (!timed) continue
             val label = measurer.measure(if (!asleep && i == 4) "24:00" else hour(at), small)
             val tx = (x(at) - label.size.width / 2f).coerceAtMost(size.width - label.size.width)
             drawText(label, topLeft = Offset(tx, size.height - label.size.height))
@@ -222,5 +229,12 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
         }
     }
     if (series == Series.STRESS) StressLegend()
+    if (asleep && empty && guessed) Note(str(R.string.sleep_guess), Modifier.padding(top = 10.dp))
+    // Anche senza le fasi restano battito, ossigeno e orario.
     if (asleep) today?.sleep?.let { SleepDetails(it) }
 }
+
+/** Sopra a un grafico vuoto, al posto del valore: perché non c'è niente. */
+@Composable
+internal fun NoData(why: String) =
+    T(why, type(13.0, line = 1.5), colors.muted, Modifier.padding(bottom = 6.dp).heightIn(min = 40.dp))

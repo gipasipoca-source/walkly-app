@@ -48,7 +48,7 @@
     <string name="perm_note">If the request does not appear, Android blocks it after two refusals: grant the permission in Health Connect.</string>
     <string name="bg_note">Background reading is only used to update the widget every 30 minutes. Without it, the widget updates when you open Walkly.</string>
     <string name="week">7 days</string>
-    <string name="no_data_today">No data for today yet. It comes from the watch history every few minutes.</string>
+    <string name="no_data_today">No data for today yet. It comes from the watch history.</string>
     <string name="no_night">No sleep recorded last night.</string>
     <string name="sleep_part">%1$s to %2$s</string>
     <string name="sleep_nap">Nap %1$s–%2$s</string>
@@ -737,5 +737,9 @@
     </string-array>
     <string-array name="news_1_7_1">
         <item>Walkly no longer reads the watch while you sleep: after 10 minutes with the phone screen off it stops completely, and catches up when you unlock the phone. Notifications and calls keep arriving.</item>
+    </string-array>
+    <string-array name="news_1_7_2">
+        <item>The chart stays on the data you chose, for example Sleep, even when you change page or reopen Walkly.</item>
+        <item>When data is missing you see an empty chart instead of only a message.</item>
     </string-array>
 </resources>

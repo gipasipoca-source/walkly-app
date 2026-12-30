@@ -48,7 +48,13 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-enum class Series { STEPS, SLEEP, HEART, STRESS }
+enum class Series {
+    STEPS, SLEEP, HEART, STRESS;
+
+    companion object {
+        fun of(name: String?): Series = entries.firstOrNull { it.name == name } ?: STEPS
+    }
+}
 
 internal fun Day.of(series: Series): Double? = when (series) {
     Series.STEPS -> steps
@@ -64,43 +70,41 @@ internal fun valueText(c: android.content.Context, series: Series, v: Double): S
     Series.STRESS -> stressText(c, v)
 }
 
-/** Storico di più giorni con lo stile del grafico "Consumi" di Voltly. Un giorno senza dati resta vuoto, non vale 0. */
+/** Storico di più giorni con lo stile del grafico "Consumi" di Voltly. Un giorno senza dati resta vuoto, non vale 0; senza nessun dato resta il grafico vuoto. */
 @Composable
-fun HistoryChart(days: List<Day>, series: Series, none: String = str(R.string.no_data_week)) {
+fun HistoryChart(all: List<Day>, series: Series, none: String = str(R.string.no_data_week)) {
     val c = LocalText.current
     val palette = colors
     val measurer = rememberTextMeasurer()
+    // Prima della prima lettura non c'è neanche l'elenco dei giorni.
+    val days = all.ifEmpty { (6L downTo 0L).map { Day(LocalDate.now().minusDays(it), null, null, null) } }
     var picked by remember(series, days.size) { mutableStateOf<Int?>(null) }
 
     val values = days.map { it.of(series) }
     val known = values.filterNotNull()
     val tint = { v: Double -> tint(palette, series, v) }
-    if (known.isEmpty()) {
-        T(none, type(13.0, line = 1.5), palette.muted, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
-        return
-    }
+    val empty = known.isEmpty()
 
     fun text(v: Double): String = valueText(c, series, v)
 
     // Lettura sopra il grafico: il giorno toccato, altrimenti l'ultimo giorno con un dato.
     val index = picked ?: values.indexOfLast { it != null }
-    val average = known.average()
+    val average = if (empty) 0.0 else known.average()
     val averageText = when (series) {
         Series.STEPS -> str(R.string.avg_steps, Format.steps(c, average))
         Series.SLEEP -> str(R.string.avg_sleep, Format.duration(average))
         Series.HEART -> str(R.string.avg_bpm, Format.number(c, average))
         Series.STRESS -> str(R.string.avg_sleep, Format.number(c, average))
     }
-    val read = buildAnnotatedString {
+    if (empty) NoData(none) else BasicText(buildAnnotatedString {
         append(values[index]?.let { text(it) } ?: str(R.string.nd))
         withStyle(SpanStyle(color = palette.muted, fontWeight = FontWeight.Medium, fontSize = 13.sp)) {
             append(" · " + Format.dayLong(c, days[index].date))
             if (picked == null) append("\n$averageText")
         }
-    }
-    BasicText(read, Modifier.padding(bottom = 6.dp).heightIn(min = 40.dp), type(15.0, FontWeight.SemiBold).copy(color = palette.text))
+    }, Modifier.padding(bottom = 6.dp).heightIn(min = 40.dp), type(15.0, FontWeight.SemiBold).copy(color = palette.text))
 
-    val bounds = scale(series, known)
+    val bounds = if (empty) 0.0 to 100.0 else scale(series, known)
     val low = bounds.first
     val high = bounds.second
     val spoken = days.indices.joinToString(", ") { i ->
@@ -114,7 +118,7 @@ fun HistoryChart(days: List<Day>, series: Series, none: String = str(R.string.no
         Modifier.fillMaxWidth().aspectRatio(340f / 176f)
             .semantics { contentDescription = spoken }
             .pointerInput(days, series) {
-                awaitEachGesture {
+                if (!empty) awaitEachGesture {
                     fun at(x: Float): Int {
                         val u = size.width / 340f
                         val f = (x / u - left) / (340f - left - right)
@@ -144,6 +148,8 @@ fun HistoryChart(days: List<Day>, series: Series, none: String = str(R.string.no
 
         for (v in listOf(low, (low + high) / 2, high)) {
             drawLine(palette.line, Offset(left * u, y(v)), Offset(size.width - right * u, y(v)), 1.dp.toPx())
+            // Senza dati la scala non si conosce, tranne quella dello stress: restano le righe, senza numeri.
+            if (empty && series != Series.STRESS) continue
             val label = measurer.measure(axis(c, series, v), small)
             drawText(label, topLeft = Offset((left - 6) * u - label.size.width, y(v) - label.size.height / 2f))
         }

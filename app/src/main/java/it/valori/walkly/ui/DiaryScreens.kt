@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -17,6 +17,7 @@ import it.valori.walkly.Diary
 import it.valori.walkly.Format
 import it.valori.walkly.Metric
 import it.valori.walkly.R
+import it.valori.walkly.Settings
 import it.valori.walkly.watch.Today
 import java.time.LocalDate
 
@@ -39,8 +40,8 @@ fun DiaryScreen(
     onDay: (LocalDate) -> Unit,
 ) {
     val c = LocalText.current
-    var series by rememberSaveable { mutableStateOf(Series.STEPS) }
-    var count by rememberSaveable { mutableStateOf(15) }
+    var series by remember { mutableStateOf(Series.of(Settings.diarySeries(c))) }
+    var count by remember { mutableStateOf(Settings.diaryDays(c)) }
     if (days == null) return PadCard { Note(str(R.string.reading)) }
     val oldest = days.firstOrNull { !it.empty }?.date ?: return PadCard { Note(str(R.string.diary_none)) }
     val whole = (today.toEpochDay() - oldest.toEpochDay()).toInt() + 1
@@ -49,8 +50,8 @@ fun DiaryScreen(
         Segments(
             listOfNotNull(15 to str(R.string.diary_days, 15), 30 to str(R.string.diary_days, 30), (0 to str(R.string.diary_all)).takeIf { whole > 30 }),
             count, Modifier.padding(bottom = 10.dp),
-        ) { count = it }
-        SeriesPicker(series) { series = it }
+        ) { count = it; Settings.setDiaryDays(c, it) }
+        SeriesPicker(series) { series = it; Settings.setDiarySeries(c, it.name) }
         HistoryChart(shown.map { it.day() }, series, str(R.string.diary_missing))
     }
     ListCard {
@@ -101,11 +102,10 @@ fun DiaryDayScreen(
     TilePair(14.dp, { m -> tile(R.string.sleep, day.sleep, str(R.string.diary_night) + if (day.sleepEstimated) " · " + str(R.string.estimate) else "", m) { Format.shortDuration(it) } },
         { m -> tile(R.string.distance, day.meters, if (day.metersEstimated) str(R.string.estimate) else null, m) { Format.distance(c, it) } })
 
-    var series by rememberSaveable { mutableStateOf(Series.STEPS) }
+    var series by remember { mutableStateOf(Series.of(Settings.diarySeries(c))) }
     PadCard {
-        SeriesPicker(series) { series = it }
-        if (details == null) Note(str(R.string.reading))
-        else DayChart(details, series, Metric.of(day.steps), Metric.of(day.sleep), day.phone)
+        SeriesPicker(series) { series = it; Settings.setDiarySeries(c, it.name) }
+        DayChart(details, series, Metric.of(day.steps), Metric.of(day.sleep), day.phone, loading = details == null)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.weight(1f)) { Btn(str(R.string.diary_before), secondary = true, enabled = onBefore != null) { onBefore?.invoke() } }

@@ -11,7 +11,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -131,7 +130,7 @@ fun StepsScreen(
     }
     // Il punteggio di oggi, non quello di ieri rimasto in memoria dopo mezzanotte.
     val score = today?.takeIf { it.date == LocalDate.now() }?.sleep?.score?.let { " · " + str(R.string.sleep_score, it) }.orEmpty()
-    var series by rememberSaveable { mutableStateOf(Series.STEPS) }
+    var series by remember { mutableStateOf(Series.of(Settings.chartSeries(c))) }
     var onlyToday by remember { mutableStateOf(Settings.chartToday(c)) }
     Board(
         slots, if (weather == null || weather.mode == Weather.Mode.OFF) setOf(Card.WEATHER) else emptySet(),
@@ -209,8 +208,8 @@ fun StepsScreen(
                         listOf(true to str(R.string.today), false to str(R.string.week)),
                         onlyToday, Modifier.padding(bottom = 10.dp),
                     ) { onlyToday = it; Settings.setChartToday(c, it) }
-                    SeriesPicker(series) { series = it }
-                    if (onlyToday) DayChart(today?.takeIf { it.date == LocalDate.now() }, series, snap?.steps, snap?.sleep, snap?.phone?.extra ?: 0.0)
+                    SeriesPicker(series) { series = it; Settings.setChartSeries(c, it.name) }
+                    if (onlyToday) DayChart(today?.takeIf { it.date == LocalDate.now() }, series, snap?.steps, snap?.sleep, snap?.phone?.extra ?: 0.0, loading = reading && today == null)
                     else HistoryChart(snap?.history ?: emptyList(), series)
                     Btn(str(R.string.diary), secondary = true, onClick = onDiary)
                 }

@@ -48,7 +48,7 @@
     <string name="perm_note">Se la richiesta non compare, Android la blocca dopo due rifiuti: concedi il permesso da Health Connect.</string>
     <string name="bg_note">La lettura in background serve solo ad aggiornare il widget ogni 30 minuti. Senza, il widget si aggiorna quando apri Walkly.</string>
     <string name="week">7 giorni</string>
-    <string name="no_data_today">Nessun dato per oggi. Arrivano dallo storico dell\'orologio, ogni pochi minuti.</string>
+    <string name="no_data_today">Nessun dato per oggi. Arrivano dallo storico dell\'orologio.</string>
     <string name="no_night">Nessun sonno registrato la notte scorsa.</string>
     <string name="sleep_part">Dalle %1$s alle %2$s</string>
     <string name="sleep_nap">Pisolino %1$s–%2$s</string>
@@ -737,5 +737,9 @@
     </string-array>
     <string-array name="news_1_7_1">
         <item>Mentre dormi Walkly non legge più l\'orologio: con lo schermo del telefono spento da 10 minuti si ferma del tutto, e recupera i dati quando lo sblocchi. Notifiche e chiamate continuano ad arrivare.</item>
+    </string-array>
+    <string-array name="news_1_7_2">
+        <item>Il grafico resta sul dato che hai scelto, per esempio Sonno, anche quando cambi pagina o riapri Walkly.</item>
+        <item>Quando un dato manca si vede il grafico vuoto invece della sola scritta.</item>
     </string-array>
 </resources>

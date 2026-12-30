@@ -57,6 +57,14 @@ object Settings {
     fun chartToday(c: Context): Boolean = app(c).getBoolean("chartToday", false)
     fun setChartToday(c: Context, value: Boolean) = app(c).edit().putBoolean("chartToday", value).apply()
 
+    /** Il dato scelto nel grafico di Passi, e in quelli della Cronologia con i suoi giorni (0 = tutti): restano dove li si è messi. */
+    fun chartSeries(c: Context): String? = app(c).getString("chartSeries", null)
+    fun setChartSeries(c: Context, value: String) = app(c).edit().putString("chartSeries", value).apply()
+    fun diarySeries(c: Context): String? = app(c).getString("diarySeries", null)
+    fun setDiarySeries(c: Context, value: String) = app(c).edit().putString("diarySeries", value).apply()
+    fun diaryDays(c: Context): Int = app(c).getInt("diaryDays", 15).takeIf { it in listOf(0, 15, 30) } ?: 15
+    fun setDiaryDays(c: Context, value: Int) = app(c).edit().putInt("diaryDays", value).apply()
+
     /** Ogni quanti minuti leggere l'orologio con Walkly chiusa; [REFRESH_ALWAYS] = in tempo reale. */
     const val REFRESH_ALWAYS = 0
     val REFRESH = listOf(REFRESH_ALWAYS, 5, 15, 30)
