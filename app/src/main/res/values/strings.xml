@@ -89,6 +89,8 @@
     <string name="dark">Scuro</string>
     <string name="appearance_note">Automatico segue il tema di Android. La scelta vale anche per il widget.</string>
     <string name="dynamic">Dinamico</string>
+    <string name="theme_sport">Sportivo</string>
+    <string name="theme_sport_note">Sportivo è sempre scuro, con accenti giallo lime e numeri in corsivo. Il widget resta scuro, con i suoi colori.</string>
     <string name="dynamic_note">Dinamico prende i colori dallo sfondo del telefono e segue il chiaro o lo scuro di Android. Il widget resta chiaro o scuro come Android.</string>
     <string name="dynamic_old">Dinamico richiede Android 12 o successivo: su questo telefono segue il chiaro o lo scuro di Android.</string>
     <string name="units">Unità di misura</string>
@@ -100,7 +102,7 @@
     <string name="w_state">su %1$s</string>
     <string name="w_time">dati delle %1$s</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_text">Walkly legge da Health Connect passi, distanza, calorie attive, allenamenti, sonno, frequenza cardiaca e ossigeno nel sangue scritti da Mi Fitness e, se la usi, da Better Mi Fitness Sync, solo per mostrarli nell\'app e nel widget. Legge anche i passi contati dal telefono, se li lasci accesi.\n\nSe colleghi l\'orologio direttamente, Walkly riceve dal Bluetooth battito, batteria, passi, distanza, calorie, sonno, stress, ossigeno nel sangue e allenamenti con il loro percorso. Ne tiene una copia nella sua memoria privata: le misure ora per ora per 35 giorni, i totali di ogni giorno e gli allenamenti finché non disinstalli l\'app. All\'orologio manda l\'ora, la lingua, il modello del telefono e, se le attivi, il meteo, le sveglie che imposti e le notifiche che scegli, senza salvare i loro testi. La chiave dell\'orologio resta cifrata sul telefono. Quando il collegamento è attivo Walkly ricorda anche per 35 giorni gli orari in cui lo schermo del telefono era acceso, solo per stimare il sonno. Peso e altezza, se li scrivi, servono solo a stimare distanza e calorie e restano sul telefono.\n\nI dati restano sul telefono: Walkly non li invia a nessuno e non ha account, pubblicità o statistiche d\'uso.\n\nInternet serve per controllare e scaricare gli aggiornamenti, per il meteo, se lo attivi, per la mappa degli allenamenti, per la galleria di watchface e per trovare la chiave dell\'orologio, se scegli il modo automatico. Open-Meteo.com riceve la città che scegli o la tua posizione precisa. OpenStreetMap riceve la zona della mappa che apri, non il percorso. GitHub riceve la richiesta delle watchface che apri nella galleria e quella degli aggiornamenti, circa ogni ora, senza dati tuoi o del telefono: il controllo automatico si spegne in Dettagli. Xiaomi riceve l\'accesso che fai nel browser: Walkly non vede la password e dimentica il permesso appena trovata la chiave. Nessuno di loro riceve gli altri dati dell\'orologio.\n\nPuoi togliere i permessi in qualsiasi momento da Health Connect.</string>
+    <string name="privacy_text">Walkly legge da Health Connect passi, distanza, calorie attive, allenamenti, sonno, frequenza cardiaca e ossigeno nel sangue scritti da Mi Fitness e, se la usi, da Better Mi Fitness Sync, solo per mostrarli nell\'app e nel widget. Legge anche i passi contati dal telefono, se li lasci accesi.\n\nSe colleghi l\'orologio direttamente, Walkly riceve dal Bluetooth battito, batteria, passi, distanza, calorie, sonno, stress, ossigeno nel sangue e allenamenti con il loro percorso. Ne tiene una copia nella sua memoria privata: le misure ora per ora per 35 giorni, i totali di ogni giorno e gli allenamenti finché non disinstalli l\'app. All\'orologio manda l\'ora, la lingua, il modello del telefono e, se le attivi, il meteo, le sveglie che imposti e le notifiche che scegli, senza salvare i loro testi. La chiave dell\'orologio resta cifrata sul telefono. Quando il collegamento è attivo Walkly ricorda anche per 35 giorni gli orari in cui lo schermo del telefono era acceso, solo per stimare il sonno. Peso e altezza, se li scrivi, servono solo a stimare distanza e calorie e restano sul telefono.\n\nI dati restano sul telefono: Walkly non li invia a nessuno e non ha account, pubblicità o statistiche d\'uso.\n\nInternet serve per controllare e scaricare gli aggiornamenti, per il meteo, se lo attivi, per la mappa degli allenamenti, per la galleria di watchface e per trovare la chiave dell\'orologio, se scegli il modo automatico. Open-Meteo.com riceve la città che scegli o la tua posizione precisa. Aviationweather.gov riceve solo la richiesta dell\'elenco delle stazioni meteo di tutto il mondo, senza la tua posizione. OpenStreetMap riceve la zona della mappa che apri, non il percorso. GitHub riceve la richiesta delle watchface che apri nella galleria e quella degli aggiornamenti, circa ogni ora, senza dati tuoi o del telefono: il controllo automatico si spegne in Dettagli. Xiaomi riceve l\'accesso che fai nel browser: Walkly non vede la password e dimentica il permesso appena trovata la chiave. Nessuno di loro riceve gli altri dati dell\'orologio.\n\nPuoi togliere i permessi in qualsiasi momento da Health Connect.</string>
     <string name="none_today">Passi di oggi non ancora arrivati\n%1$s: %2$s</string>
     <string name="not_yet">Non ancora arrivato</string>
     <string name="no_data_week">Questo dato non è arrivato negli ultimi 7 giorni</string>
@@ -176,7 +178,7 @@
     <string name="weather_city">Città</string>
     <string name="weather_near">Posizione</string>
     <string name="weather_here">Posizione attuale</string>
-    <string name="weather_off_note">Se lo attivi, Walkly chiede le previsioni a Open-Meteo.com, senza account, e le manda all\'orologio circa ogni ora.</string>
+    <string name="weather_off_note">Se lo attivi, Walkly chiede le previsioni a Open-Meteo.com, senza account, e le manda all\'orologio circa ogni ora, ogni 20 minuti con Walkly aperta. Prima di mostrare pioggia guarda cosa osserva la stazione meteo più vicina: scarica da aviationweather.gov l\'elenco di tutto il mondo e la cerca sul telefono, così quel sito non riceve la tua posizione.</string>
     <string name="weather_city_note">A Open-Meteo.com vanno il nome che cerchi e le coordinate della città, non la tua posizione. Come ogni sito vede anche il tuo indirizzo Internet. Open-Meteo conserva i registri del server per 90 giorni.</string>
     <string name="weather_near_note">A Open-Meteo.com va solo la tua posizione precisa, per le previsioni, con una connessione cifrata. Come ogni sito vede anche il tuo indirizzo Internet. Open-Meteo conserva i registri del server per 90 giorni.\n\nIl nome della località lo trova Walkly sul telefono. La posizione si legge quando apri Walkly; con l\'app chiusa vale l\'ultima.</string>
     <string name="weather_allow">Consenti la posizione precisa</string>
@@ -187,7 +189,14 @@
     <string name="weather_temperature">Adesso</string>
     <string name="weather_range">Oggi, minima e massima</string>
     <string name="weather_updated">Aggiornato</string>
-    <string name="weather_credit">Dati meteo: Open-Meteo.com, licenza CC BY 4.0. Qualità dell\'aria: CAMS ENSEMBLE, Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store.</string>
+    <string name="weather_credit">Dati meteo: Open-Meteo.com, licenza CC BY 4.0. Qualità dell\'aria: CAMS ENSEMBLE, Copernicus Atmosphere Monitoring Service (CAMS) Atmosphere Data Store. Osservazioni delle stazioni: aviationweather.gov, che non riceve la tua posizione.</string>
+    <string name="weather_sky">Cielo</string>
+    <string name="weather_station">Stazione vicina</string>
+    <string name="weather_station_seen">%1$s a %2$d km: %3$s, %4$s</string>
+    <string name="weather_dry">asciutto</string>
+    <string name="weather_station_none">Nessuna entro 60 km</string>
+    <string name="weather_station_failed">Non raggiunta: vale la stima</string>
+    <string name="weather_station_skipped">Non serviva: pioggia non prevista</string>
     <string name="weather_send">Aggiorna e manda all\'orologio</string>
     <string name="notices_mirror">Copia tutte quelle del telefono</string>
     <string name="notices_quiet">Anche in Non disturbare</string>
@@ -741,5 +750,11 @@
     <string-array name="news_1_7_2">
         <item>Il grafico resta sul dato che hai scelto, per esempio Sonno, anche quando cambi pagina o riapri Walkly.</item>
         <item>Quando un dato manca si vede il grafico vuoto invece della sola scritta.</item>
+    </string-array>
+    <string-array name="news_1_8_0">
+        <item>Nuovo tema Sportivo in Dettagli &gt; Aspetto: scuro, con accenti giallo lime e numeri in corsivo.</item>
+        <item>Meteo più affidabile, come in Fuelly: niente pioggia se non cade acqua o se la stazione meteo vicina segna asciutto. Vale anche sull\'orologio.</item>
+        <item>Con Walkly aperta il meteo si aggiorna ogni 20 minuti.</item>
+        <item>Nella pagina Meteo vedi cosa ha osservato la stazione. La tua posizione non le viene mandata.</item>
     </string-array>
 </resources>

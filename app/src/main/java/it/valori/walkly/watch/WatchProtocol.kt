@@ -745,7 +745,7 @@ internal class WatchSession(
             ProtoWriter().bytes(1, air(h.air)).bytes(2, range(0, h.condition)).bytes(3, range(0, h.temperature)).text(4, "℃")
                 .apply { h.windKmh?.let { bytes(6, wind(it, h.windFrom)) } }.done()
         }))
-        events.note("meteo: mandato, ${days.size} giorni, ${minOf(w.hours.size, 23)} ore, aria " + if (w.air.index != null) "sì" else "no")
+        events.note("meteo: mandato, ${days.size} giorni, ${minOf(w.hours.size, 23)} ore, aria " + (if (w.air.index != null) "sì" else "no") + ", stazione " + w.check.name.lowercase())
     }
 
     private fun place(w: WatchWeather) = ProtoWriter().text(1, Weather.code(w.place)).text(2, w.place).done()

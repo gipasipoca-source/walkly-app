@@ -77,7 +77,7 @@ echo "e4eb8220df0f68c945c21cde5dbc5a0a276e7a035857b568d9423788ef192a30  extracto
 
 I tuoi dati restano sul telefono. Walkly usa Internet solo per:
 
-- **il meteo**, spento finché non lo attivi: [Open-Meteo](https://open-meteo.com) riceve la città che scegli o la tua posizione;
+- **il meteo**, spento finché non lo attivi: [Open-Meteo](https://open-meteo.com) riceve la città che scegli o la tua posizione. L'elenco delle stazioni meteo degli aeroporti di tutto il mondo arriva da [aviationweather.gov](https://aviationweather.gov), che non riceve la tua posizione;
 - **la mappa di un allenamento**, quando ne apri uno con un percorso: [OpenStreetMap](https://www.openstreetmap.org) riceve la zona mostrata, non il percorso;
 - **la galleria di watchface**, quando la apri: GitHub riceve la richiesta delle anteprime e dei file che apri;
 - **gli aggiornamenti**: circa ogni ora chiede a GitHub qual è l'ultima versione, senza dati tuoi o del telefono; l'APK si scarica solo quando lo chiedi. Il controllo automatico si spegne in Dettagli;
@@ -104,7 +104,7 @@ Copyright (C) 2026 gipasipoca-source e, per le parti che ne derivano, gli autori
 Walkly è software libero con licenza **GNU Affero General Public License, versione 3 o successiva**: vedi [LICENSE](LICENSE). Se condividi una versione modificata, devi condividerne il codice con la stessa licenza.
 
 - Il protocollo dell'orologio e i formati dei file vengono da [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) (AGPL-3.0), di José Rebelo, Andreas Shimokawa, Yoran Vulker, Dany Mestas e degli altri autori. I file in `app/src/main/java/it/valori/walkly/watch` ne derivano. Se vuoi usare molti dispositivi diversi, scegli Gadgetbridge.
-- Dati meteo di [Open-Meteo](https://open-meteo.com), CC BY 4.0; qualità dell'aria da CAMS ENSEMBLE, Copernicus. Il servizio gratuito è per usi non commerciali.
+- Dati meteo di [Open-Meteo](https://open-meteo.com), CC BY 4.0; qualità dell'aria da CAMS ENSEMBLE, Copernicus. Il servizio gratuito è per usi non commerciali. Osservazioni delle stazioni (METAR) da [aviationweather.gov](https://aviationweather.gov), National Weather Service degli Stati Uniti, che non ha rapporti con Walkly.
 - Mappa © [autori di OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Nomi delle località: [GeoNames](https://www.geonames.org), CC BY 4.0, dentro l'app.
 - Galleria: [watchface di Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, scaricate dalle release del suo progetto.

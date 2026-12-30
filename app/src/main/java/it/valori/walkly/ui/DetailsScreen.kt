@@ -119,10 +119,12 @@ fun DetailsScreen(
     Heading(str(R.string.appearance))
     PadCard {
         Segments(
-            listOf("auto" to str(R.string.auto), "light" to str(R.string.light), "dark" to str(R.string.dark), "dynamic" to str(R.string.dynamic)),
-            choices.theme, true, Modifier.padding(bottom = 12.dp), choices.onTheme,
+            listOf("auto" to str(R.string.auto), "light" to str(R.string.light), "dark" to str(R.string.dark)),
+            choices.theme, Modifier.padding(bottom = 8.dp), choices.onTheme,
         )
+        Segments(listOf("dynamic" to str(R.string.dynamic), "sport" to str(R.string.theme_sport)), choices.theme, Modifier.padding(bottom = 12.dp), choices.onTheme)
         Note(str(when {
+            choices.theme == "sport" -> R.string.theme_sport_note
             choices.theme != "dynamic" -> R.string.appearance_note
             DynamicPalette.supported -> R.string.dynamic_note
             else -> R.string.dynamic_old

@@ -1,5 +1,12 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.8.0
+
+- **Sport theme.** In Details > Appearance choose Sport: always dark, with lime accents and italic numbers and titles. Steps, calories and activity rings keep their colors, and the widget stays dark.
+- **More reliable weather.** Walkly no longer shows rain, on the watch or in the weather card, when the forecast says rain but no water is falling, or when the nearest airport weather station (within 60 km) reports dry. If a station within 15 km sees rain, it shows even if the forecast missed it.
+- **Fresher weather.** While Walkly is open the weather updates every 20 minutes. With the app closed it stays at about every hour.
+- **Where it comes from.** The Weather page shows the sky and what the station observed. Walkly downloads the worldwide station list (about 260 kB) from aviationweather.gov and finds the nearest one on the phone, so your location is not sent there.
+
 ## What's new in 1.7.2
 
 - **The chart stays where you put it.** The data you choose in the chart, for example Sleep, stays selected when you change page or reopen Walkly. The same goes for History and its number of days.
@@ -32,6 +39,13 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.0
+
+- **Tema Sportivo.** In Dettagli > Aspetto scegli Sportivo: sempre scuro, con accenti giallo lime e numeri e titoli in corsivo. Gli anelli di passi, calorie e attività tengono i loro colori e il widget resta scuro.
+- **Meteo più affidabile.** Walkly non mostra più pioggia, sull'orologio e nella scheda del meteo, quando la previsione la dà ma non cade acqua, o quando la stazione meteo dell'aeroporto più vicino (entro 60 km) segna asciutto. Se una stazione entro 15 km vede piovere, la pioggia si vede anche se la previsione l'ha mancata.
+- **Meteo più fresco.** Con Walkly aperta il meteo si aggiorna ogni 20 minuti. Con l'app chiusa resta circa ogni ora.
+- **Da dove viene.** La pagina Meteo mostra il cielo e cosa ha osservato la stazione. Walkly scarica da aviationweather.gov l'elenco delle stazioni di tutto il mondo (circa 260 kB) e trova la più vicina sul telefono, così la tua posizione non viene mandata lì.
 
 ## Novità della 1.7.2
 

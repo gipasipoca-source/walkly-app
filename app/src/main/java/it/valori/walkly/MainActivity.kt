@@ -112,6 +112,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -157,6 +158,7 @@ class MainActivity : ComponentActivity() {
     private var kcalGoal by mutableIntStateOf(Settings.KCAL_DEFAULT)
     private var activeGoal by mutableIntStateOf(Settings.ACTIVE_DEFAULT)
     private var lang by mutableStateOf("auto")
+    private var weatherJob: Job? = null
     private var theme by mutableStateOf("auto")
     private var miles by mutableStateOf(false)
     private var opacity by mutableIntStateOf(Settings.OPACITY_DEFAULT)
@@ -504,7 +506,13 @@ class MainActivity : ComponentActivity() {
         canLocate = Weather.canLocate(this)
         precise = Weather.precise(this)
         Weather.load(this)
-        Weather.refresh(this)
+        weatherJob?.cancel()
+        weatherJob = lifecycleScope.launch {
+            while (true) {
+                Weather.refresh(applicationContext)
+                delay(Weather.OPEN)
+            }
+        }
         if (watchKey && WatchLink.remembered(this)) {
             WatchLink.resume(this)
             WatchService.start(this)
@@ -516,6 +524,7 @@ class MainActivity : ComponentActivity() {
     /** Il collegamento continua in WatchService; il widget parte dagli ultimi valori visti nell'app. */
     override fun onStop() {
         super.onStop()
+        weatherJob?.cancel()
         if (isChangingConfigurations) return
         WatchLink.visible(false)
         Updater.stop()

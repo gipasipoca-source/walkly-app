@@ -174,7 +174,7 @@ fun Shell(
         if (action != null) Box(
             Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp).press(onClick = action.second)
                 .cssShadow(26.dp, 6.dp, 20.dp, 0.2f).background(colors.accent, RoundedCornerShape(26.dp)).padding(horizontal = 32.dp, vertical = 15.dp),
-        ) { T(action.first, type(16.0, FontWeight.Bold), androidx.compose.ui.graphics.Color.White) }
+        ) { T(action.first, type(16.0, FontWeight.Bold), colors.ink) }
 
         // Barra in basso: vetro sfocato, come in Voltly (da Android 12; prima resta il solo colore quasi pieno).
         val shape = RoundedCornerShape(40.dp)

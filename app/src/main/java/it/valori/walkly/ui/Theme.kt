@@ -41,6 +41,10 @@ data class Palette(
     /** Linee del cuore e del sonno nel grafico, come sopra. */
     val heart: Color,
     val sleep: Color,
+    /** Testi e segni sopra [accent]. */
+    val ink: Color = Color.White,
+    /** Tema Sportivo: anche numeri, titoli e pulsanti in corsivo. */
+    val sport: Boolean = false,
 )
 
 val LightPalette = Palette(
@@ -83,6 +87,29 @@ val DarkPalette = Palette(
     sleep = Color(0xFFA588FF),
 )
 
+/** Il tema Sportivo: sempre scuro, con il giallo lime da maglia tecnica. Non viene da Voltly. */
+val SportPalette = Palette(
+    night = true,
+    bg = Color(0xFF06080A),
+    card = Color(0xFF12171B),
+    text = Color(0xFFFFFFFF),
+    muted = Color(0xFF9AA6B0),
+    label = Color(0xFFD5DDE3),
+    line = Color(0xFF242C32),
+    edge = Color(0xFFC8FF2E).copy(alpha = 0.12f),
+    glass = Color(24, 30, 35).copy(alpha = 0.94f),
+    sel = Color(0xFFC8FF2E).copy(alpha = 0.20f),
+    track = Color(0xFF262F36),
+    accent = Color(0xFFC8FF2E),
+    ok = Color(0xFF1FE59A),
+    low = Color(0xFFFF5A4A),
+    warm = Color(0xFFFF8A1F),
+    heart = Color(0xFFFF3D68),
+    sleep = Color(0xFF9D7CFF),
+    ink = Color(0xFF0B1000),
+    sport = true,
+)
+
 val LocalPalette = staticCompositionLocalOf { LightPalette }
 
 /** Contesto con la lingua scelta: solo per testi, numeri e date. */
@@ -112,7 +139,7 @@ fun type(size: Double, weight: FontWeight = FontWeight.Normal, line: Double = 0.
 @Composable
 fun WalklyTheme(theme: String, lang: String, content: @Composable () -> Unit) {
     val night = when (theme) {
-        "dark" -> true
+        "dark", "sport" -> true
         "light" -> false
         else -> isSystemInDarkTheme()
     }
@@ -129,7 +156,7 @@ fun WalklyTheme(theme: String, lang: String, content: @Composable () -> Unit) {
         }
     }
     // Cambiando lo sfondo del telefono Android ricrea la pagina, e i colori si rileggono.
-    val own = remember(theme, night, config) { if (theme == "dynamic") DynamicPalette.of(base, night) else null }
+    val own = remember(theme, night, config) { if (theme == "sport") SportPalette else if (theme == "dynamic") DynamicPalette.of(base, night) else null }
     CompositionLocalProvider(
         LocalPalette provides (own ?: if (night) DarkPalette else LightPalette),
         LocalText provides text,

@@ -42,7 +42,7 @@ fun Confirm(title: String, text: String, action: String, onCancel: () -> Unit, o
             T(text, type(15.0, line = 1.5), colors.label)
             Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Choice(str(R.string.cancel), colors.track, colors.text, Modifier.weight(1f), onCancel)
-                Choice(action, colors.accent, Color.White, Modifier.weight(1f), onConfirm)
+                Choice(action, colors.accent, colors.ink, Modifier.weight(1f), onConfirm)
             }
         }
     }

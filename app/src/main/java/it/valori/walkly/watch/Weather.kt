@@ -32,7 +32,12 @@ class WatchWeather(
     val place: String, val at: Long, val offset: Int,
     val temperature: Int, val condition: Int, val humidity: Int?, val windKmh: Double?, val windFrom: Int?, val uv: Int?, val pressure: Double?,
     val air: Air, val days: List<DayForecast>, val hours: List<HourForecast>,
+    /** Cosa ha osservato la stazione più vicina; null se non c'è, e [check] dice perché. */
+    val seen: Stations.Seen? = null, val check: Check = Check.SKIPPED,
 ) {
+    /** SKIPPED: con l'app chiusa e senza pioggia prevista la stazione non si guarda. */
+    enum class Check { OK, NONE, FAILED, SKIPPED }
+
     class DayForecast(val condition: Int, val min: Int, val max: Int, val sunrise: Long?, val sunset: Long?, val air: Air)
     class HourForecast(val condition: Int, val temperature: Int, val windKmh: Double?, val windFrom: Int?, val air: Air)
 
@@ -46,6 +51,7 @@ class Place(val name: String, val detail: String, val latitude: Double, val long
 /**
  * Meteo da Open-Meteo.com: nessun account. È l'unica parte di Walkly che usa Internet e parte solo se la si attiva.
  * Manda le coordinate del luogo, oppure il nome della città cercata. Nient'altro.
+ * È una stima: per la pioggia di adesso si guarda anche la stazione più vicina, vedi [Stations].
  */
 object Weather {
     enum class Mode { OFF, CITY, NEAR }
@@ -57,6 +63,9 @@ object Weather {
     )
 
     private const val HOUR = 3_600_000L
+
+    /** Con l'app aperta. */
+    internal const val OPEN = HOUR / 3
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val busy = Mutex()
     private val mutable = MutableStateFlow(State(Mode.OFF, null, null))
@@ -90,7 +99,7 @@ object Weather {
         refresh(c, force = true)
     }
 
-    /** Scarica le previsioni se quelle salvate hanno più di un'ora, poi le manda all'orologio. */
+    /** Scarica le previsioni se quelle salvate hanno più di un'ora, o di 20 minuti con Walkly aperta, poi le manda all'orologio. */
     fun refresh(c: Context, force: Boolean = false) {
         val app = c.applicationContext
         if (mode(app) != Mode.OFF) scope.launch { update(app, force) }
@@ -102,20 +111,20 @@ object Weather {
         if (mode == Mode.NEAR) name(c)
         // La posizione si legge solo con Walkly aperta; in background vale l'ultima. Dopo uno spostamento la previsione si rifà subito.
         val moved = mode == Mode.NEAR && WatchLink.visible && (force || System.currentTimeMillis() - prefs(c).getLong("located", 0L) > HOUR / 4) && relocate(c)
-        if (!force && !moved && System.currentTimeMillis() - prefs(c).getLong("time", 0L) < HOUR) return@withLock send(c)
+        if (!force && !moved && System.currentTimeMillis() - prefs(c).getLong("read", 0L) < (if (WatchLink.visible) OPEN else HOUR)) return@withLock send(c)
         mutable.value = state.value.copy(loading = true, failed = false)
         val ok = try {
             val at = prefs(c).getString("at", null)
             if (at == null) false else {
-                val text = withAir(get(FORECAST + at), try {
+                val text = withStation(withAir(get(FORECAST + at), try {
                     get(AIR + at)
                 } catch (e: java.io.IOException) {
                     null
-                })
+                }), at, WatchLink.visible || saved(c)?.seen?.condition != null)
                 parse(text, "", 0L)
                 // Nel frattempo la scelta può essere cambiata: la risposta vecchia si butta.
                 if (mode(c) == mode && prefs(c).getString("at", null) == at) {
-                    prefs(c).edit().putString("json", text).putLong("time", System.currentTimeMillis()).apply()
+                    prefs(c).edit().putString("forecast", text).putLong("read", System.currentTimeMillis()).apply()
                 }
                 true
             }
@@ -172,7 +181,7 @@ object Weather {
     private fun saved(c: Context): WatchWeather? {
         val p = prefs(c)
         return try {
-            parse(p.getString("json", null) ?: return null, p.getString("place", null) ?: return null, p.getLong("time", 0L) / 1000) { Lang.s(c, airLevel(it)) }
+            parse(p.getString("forecast", null) ?: return null, p.getString("place", null) ?: return null, p.getLong("read", 0L) / 1000) { Lang.s(c, airLevel(it)) }
         } catch (e: Exception) {
             null
         }
@@ -196,9 +205,9 @@ object Weather {
 
     private const val SEARCH = "https://geocoding-api.open-meteo.com/v1/search?count=6&name="
     private const val FORECAST = "https://api.open-meteo.com/v1/forecast?timezone=auto&timeformat=unixtime&forecast_days=7&forecast_hours=24" +
-        "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index" +
-        "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m" +
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
+        "&current=temperature_2m,relative_humidity_2m,weather_code,precipitation,visibility,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index" +
+        "&hourly=temperature_2m,weather_code,precipitation,visibility,wind_speed_10m,wind_direction_10m" +
+        "&daily=weather_code,precipitation_sum,temperature_2m_max,temperature_2m_min,sunrise,sunset"
 
     private const val AIR = "https://air-quality-api.open-meteo.com/v1/air-quality?timezone=auto&timeformat=unixtime&forecast_days=5" +
         "&current=us_aqi&hourly=us_aqi"
@@ -211,6 +220,19 @@ object Weather {
             null
         } ?: return forecast
         return JSONObject(forecast).put("air", extra).toString()
+    }
+
+    /** Aggiunge cosa osserva la stazione vicina. Se la stima è asciutta e non è chiesto ([always]), non si scarica niente. */
+    private fun withStation(text: String, at: String, always: Boolean): String {
+        val o = JSONObject(text)
+        if (!always && !wet(estimate(o.getJSONObject("current")))) return text
+        val spot = Regex("=(-?[0-9.]+)").findAll(at).map { it.groupValues[1].toDouble() }.toList()
+        val station = try {
+            Stations.near(spot[0], spot[1])?.json() ?: JSONObject()
+        } catch (e: java.io.IOException) {
+            JSONObject().put("failed", true)
+        }
+        return o.put("station", station).toString()
     }
 
     /** Le fasce dell'indice americano della qualità dell'aria. */
@@ -255,16 +277,21 @@ object Weather {
             (0 until times.length()).mapNotNull { i -> h.list("us_aqi", i)?.let { times.getLong(i) to it.roundToInt() } }.toMap()
         }.orEmpty()
         fun air(index: Int?) = WatchWeather.Air(index, airText(index))
+        val station = o.optJSONObject("station")
+        val seen = station?.takeIf { it.has("id") }?.let { Stations.Seen.of(it) }
         val dayStarts = daily.getJSONArray("time")
         val hourStarts = hourly.getJSONArray("time")
         return WatchWeather(
             place, at, o.optInt("utc_offset_seconds"),
-            now.getDouble("temperature_2m").roundToInt(), condition(now.getInt("weather_code")), now.number("relative_humidity_2m")?.roundToInt(),
+            now.getDouble("temperature_2m").roundToInt(), decide(estimate(now), now.number("visibility"), seen), now.number("relative_humidity_2m")?.roundToInt(),
             now.number("wind_speed_10m"), now.number("wind_direction_10m")?.roundToInt(), now.number("uv_index")?.roundToInt(), now.number("pressure_msl"),
             air(quality?.optJSONObject("current")?.number("us_aqi")?.roundToInt()),
             (0 until dayStarts.length()).mapNotNull { i ->
                 WatchWeather.DayForecast(
-                    condition(daily.list("weather_code", i)?.toInt() ?: return@mapNotNull null),
+                    fallen(
+                        condition(daily.list("weather_code", i)?.toInt() ?: return@mapNotNull null),
+                        if (daily.has("precipitation_sum")) daily.list("precipitation_sum", i) else null, null,
+                    ),
                     daily.list("temperature_2m_min", i)?.roundToInt() ?: return@mapNotNull null,
                     daily.list("temperature_2m_max", i)?.roundToInt() ?: return@mapNotNull null,
                     daily.list("sunrise", i)?.toLong()?.takeIf { it > 0 }, daily.list("sunset", i)?.toLong()?.takeIf { it > 0 },
@@ -274,13 +301,58 @@ object Weather {
             },
             (0 until hourStarts.length()).mapNotNull { i ->
                 WatchWeather.HourForecast(
-                    condition(hourly.list("weather_code", i)?.toInt() ?: return@mapNotNull null),
+                    fallen(
+                        condition(hourly.list("weather_code", i)?.toInt() ?: return@mapNotNull null),
+                        // Per la pioggia anche il codice, come la quantità, vale per l'ora che finisce lì.
+                        if (hourly.has("precipitation")) hourly.list("precipitation", i) else null,
+                        if (hourly.has("visibility")) hourly.list("visibility", i) else null,
+                    ),
                     hourly.list("temperature_2m", i)?.roundToInt() ?: return@mapNotNull null,
                     hourly.list("wind_speed_10m", i), hourly.list("wind_direction_10m", i)?.roundToInt(),
                     air(airHours[hourStarts.getLong(i)]),
                 )
             },
+            seen,
+            when {
+                station == null -> WatchWeather.Check.SKIPPED
+                seen != null -> WatchWeather.Check.OK
+                station.optBoolean("failed") -> WatchWeather.Check.FAILED
+                else -> WatchWeather.Check.NONE
+            },
         )
+    }
+
+    /** Pioggia, neve, temporale o grandine, nei codici dell'orologio. */
+    internal fun wet(condition: Int): Boolean = condition in 3..16 || condition == 19
+
+    private fun snow(condition: Int) = condition in 13..16
+
+    private fun storm(condition: Int) = condition == 4 || condition == 5
+
+    /** Senza acqua resta la nebbia, se si vede a meno di un chilometro, o il cielo coperto. */
+    private fun dry(visibility: Double?) = if (visibility != null && visibility < 1_000) 18 else 2
+
+    /**
+     * Il codice da solo può dire "pioggia" con 0 mm caduti (succede con la nebbia fitta): conta quanta acqua cade, in mm all'ora.
+     * Se la quantità non è arrivata vale il codice.
+     */
+    internal fun fallen(condition: Int, mm: Double?, visibility: Double?): Int =
+        if (!wet(condition) || mm == null || mm >= (if (snow(condition)) 0.05 else 0.15)) condition else dry(visibility)
+
+    private fun estimate(now: JSONObject): Int {
+        val mm = now.optDouble("precipitation").takeUnless { it.isNaN() }?.let { it * 3600 / now.optDouble("interval", 3600.0).coerceAtLeast(60.0) }
+        return fallen(condition(now.getInt("weather_code")), mm, now.optDouble("visibility").takeUnless { it.isNaN() })
+    }
+
+    /** Per la pioggia di adesso serve la conferma della stazione, se c'è; entro 15 km basta lei. */
+    internal fun decide(estimate: Int, visibility: Double?, seen: Stations.Seen?): Int {
+        if (seen == null) return estimate
+        val falls = seen.condition ?: return if (wet(estimate)) dry(visibility) else estimate
+        return when {
+            !wet(estimate) -> if (seen.km <= 15) falls else estimate
+            snow(estimate) == snow(falls) && storm(estimate) == storm(falls) -> estimate
+            else -> falls
+        }
     }
 
     /** Dal codice internazionale WMO al disegno dell'orologio. Solo valori fra 0 e 33: altri possono bloccarlo. */

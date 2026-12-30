@@ -31,7 +31,7 @@ private const val SNOW = HIGH_CLOUD + "M8 18.4H8.01M12 18.4H12.01M16 18.4H16.01M
 private const val FOG = HIGH_CLOUD + "M5 18H19M8 21.2H16"
 
 /** Disegno e nome per ogni condizione che Walkly manda all'orologio, vedi [Weather.condition]. */
-private fun sky(condition: Int, night: Boolean): Pair<String, Int> = when (condition) {
+internal fun sky(condition: Int, night: Boolean): Pair<String, Int> = when (condition) {
     0 -> (if (night) MOON else SUN) to R.string.sky_clear
     1 -> (if (night) CLOUD else SUN_CLOUD) to R.string.sky_partly
     2 -> CLOUD to R.string.sky_cloudy

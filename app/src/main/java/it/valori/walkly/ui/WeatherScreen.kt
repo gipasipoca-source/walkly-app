@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.dp
 import it.valori.walkly.Format
 import it.valori.walkly.R
 import it.valori.walkly.watch.Place
+import it.valori.walkly.watch.WatchWeather
 import it.valori.walkly.watch.Weather
+import kotlin.math.roundToInt
 
 /** Meteo sull'orologio: spento, città scelta o posizione. */
 @Composable
@@ -89,6 +91,16 @@ fun WeatherScreen(
         Heading(state.place ?: str(R.string.weather))
         ListCard {
             ListRow(str(R.string.weather_temperature), w?.let { "${it.temperature} °C" } ?: str(R.string.nd), true)
+            if (w != null) {
+                ListRow(str(R.string.weather_sky), str(sky(w.condition, false).second))
+                ListRow(str(R.string.weather_station), w.seen?.let {
+                    str(R.string.weather_station_seen, it.id, it.km.roundToInt(), str(it.condition?.let { f -> sky(f, false).second } ?: R.string.weather_dry), Format.stamp(c, it.at * 1000))
+                } ?: str(when (w.check) {
+                    WatchWeather.Check.FAILED -> R.string.weather_station_failed
+                    WatchWeather.Check.SKIPPED -> R.string.weather_station_skipped
+                    else -> R.string.weather_station_none
+                }))
+            }
             ListRow(str(R.string.weather_range), w?.days?.firstOrNull()?.let { "${it.min} / ${it.max} °C" } ?: str(R.string.nd))
             if (state.mode == Weather.Mode.NEAR) ListRow(str(R.string.weather_located), Format.stamp(c, state.locatedAt))
             ListRow(str(R.string.weather_updated), if (state.loading) str(R.string.reading) else Format.stamp(c, (w?.at ?: 0L) * 1000))

@@ -330,7 +330,7 @@ private fun Tool(icon: String, spoken: String, action: () -> Unit) {
         Modifier.press(onClick = onClick).size(44.dp).background(colors.accent, RoundedCornerShape(22.dp))
             .clearAndSetSemantics { contentDescription = spoken; onClick { onClick(); true } },
         contentAlignment = Alignment.Center,
-    ) { LineIcon(icon, Color.White) }
+    ) { LineIcon(icon, colors.ink) }
 }
 
 /** Il contorno acceso di una scheda in modifica: una linea piena e un alone che sfuma, dentro allo spazio fra le schede. */

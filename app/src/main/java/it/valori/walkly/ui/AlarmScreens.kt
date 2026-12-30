@@ -200,7 +200,7 @@ private fun Days(days: Int, onChange: (Int) -> Unit) {
                     .semantics { contentDescription = d.getDisplayName(TextStyle.FULL, locale) }
                     .width(38.dp).height(38.dp),
                 contentAlignment = Alignment.Center,
-            ) { T(d.getDisplayName(TextStyle.NARROW, locale), type(14.0, FontWeight.Bold), if (on) Color.White else colors.muted) }
+            ) { T(d.getDisplayName(TextStyle.NARROW, locale), type(14.0, FontWeight.Bold), if (on) colors.ink else colors.muted) }
         }
     }
 }

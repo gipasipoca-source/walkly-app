@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,7 +113,7 @@ fun Modifier.press(alpha: Float = 0.6f, enabled: Boolean = true, onClick: () -> 
 
 @Composable
 fun T(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified) =
-    BasicText(text, modifier, style.copy(color = color, textAlign = align), overflow = TextOverflow.Ellipsis, maxLines = maxLines)
+    BasicText(text, modifier, style.copy(color = color, textAlign = align, fontStyle = if (colors.sport && (style.fontWeight?.weight ?: 0) >= 700) FontStyle.Italic else style.fontStyle), overflow = TextOverflow.Ellipsis, maxLines = maxLines)
 
 /** Scheda con imbottitura di 22 dp su ogni lato. */
 @Composable
@@ -164,10 +165,11 @@ fun SwitchMark(on: Boolean) {
     val slide by animateFloatAsState(if (on) 1f else 0f, tween(200, easing = CssEase), label = "interruttore")
     val off = colors.track
     val accent = colors.accent
+    val ink = colors.ink
     Canvas(Modifier.size(46.dp, 26.dp)) {
         drawRoundRect(lerp(off, accent, slide), cornerRadius = CornerRadius(size.height / 2))
         val r = size.height / 2
-        drawCircle(Color.White, r - 3.dp.toPx(), Offset(r + (size.width - size.height) * slide, r))
+        drawCircle(lerp(Color.White, ink, slide), r - 3.dp.toPx(), Offset(r + (size.width - size.height) * slide, r))
     }
 }
 
@@ -214,7 +216,7 @@ fun Btn(text: String, secondary: Boolean = false, enabled: Boolean = true, onCli
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        T(text, type(16.0, FontWeight.Bold), if (secondary) colors.text else Color.White, align = TextAlign.Center)
+        T(text, type(16.0, FontWeight.Bold), if (secondary) colors.text else colors.ink, align = TextAlign.Center)
     }
 }
 
@@ -258,6 +260,7 @@ fun Slider(value: Int, min: Int, max: Int, step: Int, label: String, spoken: Str
     var current by remember(value) { mutableIntStateOf(value) }
     val accent = colors.accent
     val track = colors.track
+    val ink = colors.ink
 
     fun move(x: Float, width: Float, r: Float) {
         val f = ((x - r) / (width - 2 * r)).coerceIn(0f, 1f)
@@ -315,7 +318,7 @@ fun Slider(value: Int, min: Int, max: Int, step: Int, label: String, spoken: Str
                     it.nativeCanvas.drawCircle(cx, r + 2.dp.toPx(), r, p)
                 }
                 drawCircle(accent, r, Offset(cx, r))
-                drawCircle(Color.White, r - 5.dp.toPx(), Offset(cx, r))
+                drawCircle(ink, r - 5.dp.toPx(), Offset(cx, r))
             },
     )
 }
@@ -338,7 +341,7 @@ fun Reminder(text: String, action: String, onHide: (() -> Unit)? = null, onClick
             Modifier.press(onClick = onClick).widthIn(min = 76.dp).height(44.dp)
                 .background(colors.accent, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
-        ) { T(action, type(14.0, FontWeight.Bold), Color.White, maxLines = 1) }
+        ) { T(action, type(14.0, FontWeight.Bold), colors.ink, maxLines = 1) }
         if (onHide != null) {
             val ink = colors.muted
             val label = str(R.string.hide_reminder)

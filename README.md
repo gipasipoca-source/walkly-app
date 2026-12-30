@@ -77,7 +77,7 @@ echo "e4eb8220df0f68c945c21cde5dbc5a0a276e7a035857b568d9423788ef192a30  extracto
 
 Your health data stays on the phone. Walkly uses the Internet only for:
 
-- **weather**, off until you turn it on: [Open-Meteo](https://open-meteo.com) receives the city you choose or your location;
+- **weather**, off until you turn it on: [Open-Meteo](https://open-meteo.com) receives the city you choose or your location. The worldwide list of airport weather stations comes from [aviationweather.gov](https://aviationweather.gov), which does not receive your location;
 - **the map of a workout**, when you open one that has a route: [OpenStreetMap](https://www.openstreetmap.org) receives the area shown, not the route;
 - **the watch face gallery**, when you open it: GitHub receives the request for the previews and files you open;
 - **updates**: about every hour GitHub is asked which version is the latest, with nothing about you or your phone; the APK is downloaded only when you ask. The automatic check can be turned off in Details;
@@ -104,7 +104,7 @@ Copyright (C) 2026 gipasipoca-source and, for the parts derived from it, the Gad
 Walkly is free software under the **GNU Affero General Public License, version 3 or later**: see [LICENSE](LICENSE). If you share a changed version, you must share its source under the same licence.
 
 - The watch protocol and file formats come from [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) (AGPL-3.0), by José Rebelo, Andreas Shimokawa, Yoran Vulker, Dany Mestas and the other contributors. The files in `app/src/main/java/it/valori/walkly/watch` are derived from it. If you want to support many devices, use Gadgetbridge.
-- Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0; air quality from CAMS ENSEMBLE, Copernicus. The free service is for non-commercial use.
+- Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0; air quality from CAMS ENSEMBLE, Copernicus. The free service is for non-commercial use. Station observations (METAR) from [aviationweather.gov](https://aviationweather.gov), US National Weather Service, not affiliated with Walkly.
 - Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Place names: [GeoNames](https://www.geonames.org), CC BY 4.0, inside the app.
 - Gallery: [watch faces by Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, downloaded from the project's own releases.
