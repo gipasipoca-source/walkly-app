@@ -1,6 +1,7 @@
 package it.valori.walkly.watch
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -56,11 +57,12 @@ class WatchService : Service() {
 
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val on = intent.action == Intent.ACTION_SCREEN_ON
-            WatchLink.screen(on)
-            scope.launch(Dispatchers.IO) { PhoneUse.screen(this@WatchService, on) }
+            val unlocked = intent.action == Intent.ACTION_USER_PRESENT
+            val on = unlocked || intent.action == Intent.ACTION_SCREEN_ON
+            val rested = WatchLink.screen(on, !unlocked && getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+            if (!unlocked) scope.launch(Dispatchers.IO) { PhoneUse.screen(this@WatchService, on) }
+            if (rested) WatchLink.wake(this@WatchService)
             if (on) {
-                // La prossima lettura poteva essere lontana due ore.
                 WatchTimer.set(this@WatchService)
                 scope.launch { follow() }
             }
@@ -98,11 +100,16 @@ class WatchService : Service() {
                 }
             }
         }
-        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
+        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_ON).apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        })
         // Il servizio può partire quando lo schermo è già spento.
         val lit = getSystemService(PowerManager::class.java).isInteractive
-        WatchLink.screen(lit)
-        if (lit) PhoneUse.screen(this, true)
+        if (lit) {
+            WatchLink.screen(true)
+            PhoneUse.screen(this, true)
+        } else WatchLink.startedDark()
         scope.launch {
             WatchLink.state.map { it.syncedAt }.distinctUntilChanged().collect {
                 if (it > 0 && !WatchLink.visible) saving.withLock {

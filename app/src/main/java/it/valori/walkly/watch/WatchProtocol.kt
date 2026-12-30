@@ -250,6 +250,8 @@ internal class WatchSession(
         fun sport(step: Int, type: Int?)
         /** Valori dell'allenamento in corso, contati dall'inizio. */
         fun sportStats(heartRate: Int?, calories: Int?, steps: Int?, meters: Int?)
+        /** Vero se adesso non si deve leggere niente: chi porta l'orologio forse dorme. */
+        fun quiet(): Boolean = false
         /** L'orologio chiede il meteo. */
         fun weatherWanted()
         fun failed(reason: Failure)
@@ -979,7 +981,7 @@ internal class WatchSession(
                 command(8, 8)
                 command(17, 0)
                 if (liveWanted) startLive()
-                sync()
+                if (events.quiet()) events.note("storico: rimandato, telefono a riposo") else sync()
             }
             type == 2 && subtype == 1 -> m.message(4)?.message(2)?.message(1)?.let {
                 val charged = it.message(3)?.int(2)?.toLong()?.takeIf { at -> at > 0 }

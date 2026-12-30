@@ -10,6 +10,7 @@ object WhatsNew {
     class Entry(val code: Int, val version: String, val items: Int)
 
     val ENTRIES = listOf(
+        Entry(57, "1.7.1", R.array.news_1_7_1),
         Entry(56, "1.7.0", R.array.news_1_7_0),
         Entry(55, "1.6.3", R.array.news_1_6_3),
         Entry(54, "1.6.2", R.array.news_1_6_2),

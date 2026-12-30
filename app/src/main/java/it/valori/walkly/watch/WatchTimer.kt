@@ -42,6 +42,8 @@ class WatchTimer : BroadcastReceiver() {
 
     private suspend fun read(c: Context) {
         WatchLink.state.first { it.status == WatchStatus.READY }
+        // A riposo basta che il collegamento ci sia: per le notifiche.
+        if (WatchLink.resting()) return
         val before = WatchLink.state.value.syncedAt
         // Letto da poco, per esempio perché Walkly era aperta.
         if (System.currentTimeMillis() - before < period(c) / 2) return
@@ -56,17 +58,14 @@ class WatchTimer : BroadcastReceiver() {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         @Volatile private var next = 0L
 
-        private const val QUIET = 120 * 60_000L
+        /** A riposo la sveglia controlla solo che il collegamento ci sia ancora, senza chiedere niente all'orologio. */
+        private const val LINK = 15 * 60_000L
 
         /**
          * Ogni quanto si legge lo storico. Con "Sempre" i valori arrivano in tempo reale e lo storico li completa.
-         * Con lo schermo spento da un po' si legge di rado: forse chi porta l'orologio dorme, e chiedergli di continuo i file
-         * potrebbe spezzare il sonno che sta registrando. Quando lo schermo si riaccende si torna alla scelta fatta.
+         * A riposo non si legge: vedi [WatchLink.resting].
          */
-        fun period(c: Context): Long {
-            val chosen = (Settings.refresh(c).takeIf { it != Settings.REFRESH_ALWAYS } ?: 5) * 60_000L
-            return if (WatchLink.dark()) maxOf(chosen, QUIET) else chosen
-        }
+        fun period(c: Context): Long = (Settings.refresh(c).takeIf { it != Settings.REFRESH_ALWAYS } ?: 5) * 60_000L
 
         private fun intent(c: Context) = PendingIntent.getBroadcast(
             c, 0, Intent(c, WatchTimer::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -75,7 +74,7 @@ class WatchTimer : BroadcastReceiver() {
         /** Mette la prossima sveglia; ne esiste sempre una sola. */
         fun set(c: Context) {
             val alarms = c.getSystemService(AlarmManager::class.java)
-            val at = SystemClock.elapsedRealtime() + period(c)
+            val at = SystemClock.elapsedRealtime() + if (WatchLink.resting()) LINK else period(c)
             next = at
             // L'ora esatta è concessa solo a chi non ha restrizioni di batteria.
             val exact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()

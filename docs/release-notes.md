@@ -1,5 +1,10 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.7.1
+
+- **No readings while you sleep.** After 10 minutes with the phone screen off, Walkly asks the watch for nothing, whatever interval you chose: no history, no continuous heart rate. The watch keeps recording, and Walkly catches up when you unlock the phone. Lighting the screen for the time or a notification does not end the pause.
+- **What keeps working.** Notifications and calls. If the connection drops, Walkly checks it about every 15 minutes instead of every 2 hours. The weather updates only if the watch asks for it, and the step goal notice waits for the unlock.
+
 ## What's new in 1.7.0
 
 - **Dynamic theme.** In Details > Appearance choose Dynamic: Walkly takes its colors from your wallpaper (Material You) and follows the light or dark mode of the phone. Steps, heart, sleep and calories keep their own colors. It needs Android 12 or later. The widget stays light or dark like Android.
@@ -22,6 +27,11 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.7.1
+
+- **Nessuna lettura mentre dormi.** Con lo schermo del telefono spento da 10 minuti Walkly non chiede più niente all'orologio, qualunque intervallo tu abbia scelto: né storico né battito continuo. L'orologio continua a registrare, e Walkly recupera tutto quando sblocchi il telefono. Accendere lo schermo per l'ora o per una notifica non interrompe la pausa.
+- **Cosa continua.** Notifiche e chiamate. Se il collegamento cade, Walkly lo ricontrolla circa ogni 15 minuti invece che ogni 2 ore. Il meteo si aggiorna solo se lo chiede l'orologio, e l'avviso dell'obiettivo di passi aspetta lo sblocco.
 
 ## Novità della 1.7.0
 

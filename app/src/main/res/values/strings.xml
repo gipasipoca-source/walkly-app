@@ -700,8 +700,8 @@
     <string name="refresh_label">Leggi l\'orologio con Walkly chiusa</string>
     <string name="refresh_always">Sempre</string>
     <string name="refresh_min">%1$d min</string>
-    <string name="refresh_note">A ogni lettura si aggiornano app e widget. Più spesso legge, più batteria consumano orologio e telefono. Con lo schermo spento da 10 minuti Walkly legge ogni 2 ore, per non disturbare il sonno. Anche l\'avviso dell\'obiettivo può arrivare più tardi.\n\nIl battito in tempo reale è attivo solo con Walkly aperta.</string>
-    <string name="refresh_always_note">L\'orologio misura il battito e manda i valori di continuo: consuma parecchia batteria in più, sua e del telefono. Il widget si aggiorna ogni 15 secondi circa a schermo acceso, e appena lo riaccendi. Con lo schermo spento da 10 minuti il battito continuo si ferma e Walkly legge ogni 2 ore, per non disturbare il sonno. Anche l\'avviso dell\'obiettivo può arrivare più tardi.</string>
+    <string name="refresh_note">A ogni lettura si aggiornano app e widget. Più spesso legge, più batteria consumano orologio e telefono. Con lo schermo spento da 10 minuti Walkly non chiede più niente all\'orologio, per non disturbare il sonno, e recupera tutto quando lo sblocchi. Notifiche e chiamate arrivano sempre; il meteo si aggiorna solo se lo chiede l\'orologio e l\'avviso dell\'obiettivo aspetta lo sblocco.\n\nIl battito in tempo reale è attivo solo con Walkly aperta.</string>
+    <string name="refresh_always_note">L\'orologio misura il battito e manda i valori di continuo: consuma parecchia batteria in più, sua e del telefono. Il widget si aggiorna ogni 15 secondi circa a schermo acceso, e appena lo riaccendi. Con lo schermo spento da 10 minuti Walkly non chiede più niente all\'orologio, per non disturbare il sonno, e recupera tutto quando lo sblocchi. Notifiche e chiamate arrivano sempre; il meteo si aggiorna solo se lo chiede l\'orologio e l\'avviso dell\'obiettivo aspetta lo sblocco.</string>
     <string name="refresh_limited">Android sta limitando Walkly in background. Per letture più puntuali, permettile di usare la batteria senza restrizioni.</string>
     <string name="refresh_free">Togli le restrizioni</string>
     <string-array name="news_1_4_0">
@@ -734,5 +734,8 @@
     </string-array>
     <string-array name="news_1_7_0">
         <item>Tema Dinamico: in Dettagli, Aspetto, scegli Dinamico e Walkly prende i colori dallo sfondo del telefono. Richiede Android 12 o successivo.</item>
+    </string-array>
+    <string-array name="news_1_7_1">
+        <item>Mentre dormi Walkly non legge più l\'orologio: con lo schermo del telefono spento da 10 minuti si ferma del tutto, e recupera i dati quando lo sblocchi. Notifiche e chiamate continuano ad arrivare.</item>
     </string-array>
 </resources>

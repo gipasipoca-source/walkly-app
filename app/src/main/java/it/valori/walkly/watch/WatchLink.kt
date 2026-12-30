@@ -151,16 +151,37 @@ object WatchLink {
     /** Da quando lo schermo del telefono è spento, in millisecondi dall'accensione del telefono; 0 = è acceso. */
     @Volatile private var darkSince = 0L
 
-    fun screen(on: Boolean) {
-        darkSince = if (on) 0L else SystemClock.elapsedRealtime()
+    /**
+     * [locked] = lo schermo è acceso ma il telefono è ancora bloccato: dopo un lungo riposo può essere una notifica o uno
+     * sguardo all'ora, e il riposo continua fino allo sblocco. Vero se il riposo finisce adesso.
+     */
+    fun screen(on: Boolean, locked: Boolean = false): Boolean {
+        val was = dark()
+        if (was && (!on || locked)) return false
+        if (on) darkSince = 0L else if (darkSince == 0L) darkSince = SystemClock.elapsedRealtime()
         current?.follow()
+        return was
     }
 
-    /**
-     * Con lo schermo spento da un po' nessuno guarda il battito in tempo reale: si ferma, così di notte l'orologio misura il
-     * sonno a modo suo. Anche lo storico si legge più di rado: vedi [WatchTimer.period].
-     */
+    /** Il servizio parte a schermo già spento: non si sa da quanto, quindi si riposa subito. */
+    internal fun startedDark() {
+        darkSince = maxOf(1L, SystemClock.elapsedRealtime() - DARK)
+    }
+
+    /** Il telefono non si usa da un po': forse chi porta l'orologio dorme. */
     internal fun dark(): Boolean = darkSince != 0L && SystemClock.elapsedRealtime() - darkSince >= DARK
+
+    /**
+     * Durante il riposo Walkly non chiede niente all'orologio, così registra il sonno a modo suo: né storico, né battito
+     * continuo, né meteo. Restano notifiche, chiamate e il collegamento. L'orologio conserva i dati, che si leggono allo sblocco.
+     */
+    internal fun resting(): Boolean = dark() && !visible && state.value.sport?.here != true
+
+    /** Il riposo è finito: si legge subito tutto quello che manca. */
+    internal fun wake(c: Context) {
+        if (state.value.status == WatchStatus.READY) sync() else resume(c)
+        Weather.refresh(c)
+    }
 
     /** È cambiata la scelta di quanto spesso leggere. */
     fun follow() {
@@ -473,7 +494,7 @@ object WatchLink {
                 }
                 later(20) { if (!session.ready) end(WatchStatus.NO_ANSWER) }
                 every(10) { session.tick() }
-                every(600) { if (session.ready) session.askBattery() }
+                every(600) { if (session.ready && !resting()) session.askBattery() }
                 every(20) {
                     session.live(liveNeeded())
                     session.checkLive()
@@ -481,7 +502,7 @@ object WatchLink {
                 every(5) { session.checkSync() }
                 every(5) { session.checkInstall() }
                 // A schermo spento questo timer si ferma: ci pensa WatchTimer.
-                every(60) { if (sinceSync() >= (if (visible) 5 * 60_000L else WatchTimer.period(c))) sync() }
+                every(60) { if (!resting() && sinceSync() >= (if (visible) 5 * 60_000L else WatchTimer.period(c))) sync() }
                 read()
             }, "orologio").start()
         }
@@ -568,9 +589,10 @@ object WatchLink {
         override fun authenticated() {
             change { it.copy(status = WatchStatus.READY) }
             if (state.value.sport != null) carry()
-            Weather.refresh(c)
+            if (!resting()) Weather.refresh(c)
         }
 
+        override fun quiet() = resting()
         override fun weatherWanted() = Weather.refresh(c)
         override fun battery(level: Int, charging: Boolean, charged: Long?) {
             if (level !in 0..100) return

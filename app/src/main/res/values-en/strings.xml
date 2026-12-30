@@ -700,8 +700,8 @@
     <string name="refresh_label">Read the watch with Walkly closed</string>
     <string name="refresh_always">Always</string>
     <string name="refresh_min">%1$d min</string>
-    <string name="refresh_note">Each reading updates the app and the widget. The more often it reads, the more battery the watch and the phone use. After 10 minutes with the screen off Walkly reads every 2 hours, so as not to disturb your sleep. The goal notice can come later too.\n\nLive heart rate runs only while Walkly is open.</string>
-    <string name="refresh_always_note">The watch measures heart rate and sends its values all the time: this uses a lot more battery, on the watch and on the phone. The widget updates about every 15 seconds while the screen is on, and as soon as you turn it on. After 10 minutes with the screen off the continuous heart rate stops and Walkly reads every 2 hours, so as not to disturb your sleep. The goal notice can come later too.</string>
+    <string name="refresh_note">Each reading updates the app and the widget. The more often it reads, the more battery the watch and the phone use. After 10 minutes with the screen off Walkly asks the watch for nothing, so as not to disturb your sleep, and catches up when you unlock the phone. Notifications and calls always arrive; the weather updates only if the watch asks for it, and the goal notice waits for the unlock.\n\nLive heart rate runs only while Walkly is open.</string>
+    <string name="refresh_always_note">The watch measures heart rate and sends its values all the time: this uses a lot more battery, on the watch and on the phone. The widget updates about every 15 seconds while the screen is on, and as soon as you turn it on. After 10 minutes with the screen off Walkly asks the watch for nothing, so as not to disturb your sleep, and catches up when you unlock the phone. Notifications and calls always arrive; the weather updates only if the watch asks for it, and the goal notice waits for the unlock.</string>
     <string name="refresh_limited">Android is limiting Walkly in the background. For more punctual readings, let it use the battery without restrictions.</string>
     <string name="refresh_free">Remove restrictions</string>
     <string-array name="news_1_4_0">
@@ -734,5 +734,8 @@
     </string-array>
     <string-array name="news_1_7_0">
         <item>Dynamic theme: in Details, Appearance, choose Dynamic and Walkly takes its colors from the phone wallpaper. It needs Android 12 or later.</item>
+    </string-array>
+    <string-array name="news_1_7_1">
+        <item>Walkly no longer reads the watch while you sleep: after 10 minutes with the phone screen off it stops completely, and catches up when you unlock the phone. Notifications and calls keep arriving.</item>
     </string-array>
 </resources>
