@@ -1,5 +1,13 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.8.5
+
+- **Six more Walkly watch faces.** Light LCD, dark LCD, the 24 hours in a circle with daylight, neon sign, light analog, and 8-bit game. Now there are eighteen, all in the app. Their text is in Italian.
+- **Original color.** The colors of a watch face now start with Original, which brings back the ones it was made with. In the list on the watch, tap Color to do the same for a recolored face already installed.
+- **Going back keeps your place.** Every page reopens where you left it.
+- **Icons keep their colors.** Changing the color of a Walkly watch face no longer changes its icons. In a face chosen from a file Walkly cannot tell which parts are icons.
+- **No more gallery.** The watch faces downloaded from GitHub are no longer offered. The ones already on your watch stay, and you can still choose a `.face` file.
+
 ## What's new in 1.8.4
 
 - **Twelve Walkly watch faces, already in the app.** All data, rings, sport, analog hands, sky, time in words, terminal, departure board, retro LCD, moon phase, a sea that rises with your steps, and Roman numerals. Find them in Watch > Watch faces: nothing to download. Their text is in Italian.
@@ -60,6 +68,14 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.5
+
+- **Altre sei watchface di Walkly.** Quarzo, Resina, Giornata, Neon, Classica e Pixel. Ora sono diciotto, tutte dentro l'app.
+- **Colore originale.** Fra i colori di una watchface il primo è Originale, che rimette quelli di partenza. Per una già installata e colorata tocca Colore nell'elenco.
+- **Indietro, nello stesso punto.** Ogni pagina si riapre dove l'avevi lasciata.
+- **Le icone tengono i loro colori.** Cambiando colore a una watchface di Walkly, le icone restano com'erano. In una scelta da un file Walkly non sa quali parti sono icone.
+- **Via la galleria.** Le watchface scaricate da GitHub non ci sono più. Quelle che hai già sull'orologio restano, e puoi sempre scegliere un file `.face`.
 
 ## Novità della 1.8.4
 

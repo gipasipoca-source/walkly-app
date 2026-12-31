@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -34,20 +36,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import it.valori.walkly.Lang
 import it.valori.walkly.R
 import it.valori.walkly.watch.FaceChange
 import it.valori.walkly.watch.FaceEdit
 import it.valori.walkly.watch.FaceFile
-import it.valori.walkly.watch.FaceGallery
 import it.valori.walkly.watch.FaceInstall
 import it.valori.walkly.watch.FaceKit
+import it.valori.walkly.watch.OwnFaces
 import it.valori.walkly.watch.WatchFace
 import it.valori.walkly.watch.WatchState
 import it.valori.walkly.watch.WatchStatus
@@ -59,20 +64,17 @@ import kotlin.math.roundToInt
 
 /** Le watchface installate sull'orologio: si tocca quella da usare. Attiva è solo quella che l'orologio dà per attiva. */
 @Composable
-fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPick: (String) -> Unit, onRemove: (String) -> Unit, onGallery: () -> Unit, onFile: () -> Unit, onLink: (String) -> Unit,
+fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPick: (String) -> Unit, onRemove: (String) -> Unit, onFile: () -> Unit,
     /** Le watchface di cui si può cambiare il colore. */
     colorable: Set<String> = emptySet(), onColor: (WatchFace) -> Unit = {},
     /** Quelle disegnate per Walkly, già nell'app. */
-    own: List<FaceGallery.Entry> = emptyList(), preview: suspend (FaceGallery.Entry) -> Bitmap? = { null }, onOwn: (FaceGallery.Entry) -> Unit = {},
+    own: List<OwnFaces.Entry> = emptyList(), preview: suspend (OwnFaces.Entry) -> Bitmap? = { null }, onOwn: (OwnFaces.Entry) -> Unit = {},
 ) {
     val ready = state.status == WatchStatus.READY
     LaunchedEffect(ready) { if (ready) onAsk() }
     if (!ready) {
         Reminder(str(if (state.busy) R.string.watch_connecting else R.string.watch_away), str(R.string.connect), onClick = onWatch)
-        PadCard {
-            Note(str(R.string.faces_away))
-            Btn(str(R.string.gallery_open), secondary = true, onClick = onGallery)
-        }
+        PadCard { Note(str(R.string.faces_away)) }
         return
     }
 
@@ -146,15 +148,8 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
 
     Heading(str(R.string.faces_more))
     PadCard {
-        Note(str(R.string.gallery_intro))
-        Btn(str(R.string.gallery_open), onClick = onGallery)
-    }
-    PadCard {
         Note(str(R.string.faces_more_note))
         Btn(str(R.string.faces_file), secondary = true, onClick = onFile)
-    }
-    ListCard {
-        ListRow(str(R.string.faces_site2), "GitHub ›", true) { onLink("https://github.com/christiancabrero/redmi-watch-6-watchfaces-pack/tree/main/build") }
     }
 }
 
@@ -166,10 +161,8 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
 fun FaceFileScreen(
     state: WatchState, file: FaceFile?, problem: Int?, onFile: () -> Unit, onInstall: (FaceFile, FaceEdit) -> Unit, onList: () -> Unit,
     kit: FaceKit? = null,
-    /** Quanto è arrivato di quella che si sta scaricando, in percento. */
-    percent: Int? = null,
-    /** Riprova a scaricarla; null = è un file del telefono. */
-    onAgain: (() -> Unit)? = null,
+    /** È un file del telefono, non una di quelle di Walkly. */
+    fromFile: Boolean = true,
     /** La foto scelta come sfondo, già ritagliata. */
     photo: IntArray? = null, onPhoto: () -> Unit = {}, onNoPhoto: () -> Unit = {},
     /** Come si parte, se se ne cambia una già sull'orologio; null = è una nuova. */
@@ -179,13 +172,11 @@ fun FaceFileScreen(
     if (file == null) {
         PadCard {
             if (problem == null) {
-                Note(if (percent != null) str(R.string.gallery_loading, percent) else str(R.string.faces_file_reading))
-                if (percent != null) Bar(percent)
+                Note(str(R.string.faces_file_reading))
                 return@PadCard
             }
             T(str(problem), type(15.0, FontWeight.SemiBold, line = 1.5), colors.low)
-            if (onAgain != null) Btn(str(R.string.gallery_again), secondary = true, onClick = onAgain)
-            else Btn(str(R.string.faces_file_other), secondary = true, onClick = onFile)
+            Btn(str(R.string.faces_file_other), secondary = true, onClick = onFile)
         }
         return
     }
@@ -246,7 +237,9 @@ fun FaceFileScreen(
                 else -> R.string.face_original
             }
             Labeled(str(R.string.face_hue), str(chosen))
-            Tints(paint.takeIf { !own }, own, onOwn = { hue = 0; own = true; paint = FaceKit.wheel(wheel) }) { hue = 0; own = false; paint = it }
+            // L'originale mostra la watchface in piccolo, con i suoi colori.
+            val first = remember(file) { file.preview?.let { Bitmap.createBitmap(it, file.width, file.height, Bitmap.Config.ARGB_8888).asImageBitmap() } }
+            Tints(first, chosen, onOriginal = { hue = 0; own = false; paint = null; color = 100 }, onOwn = { hue = 0; own = true; paint = FaceKit.wheel(wheel) }) { hue = 0; own = false; paint = it }
             if (own) Slider(wheel, 0, 360 - FaceKit.WHEEL_STEP, FaceKit.WHEEL_STEP, str(R.string.tint_own), "$wheel°", RAINBOW) { wheel = it; paint = FaceKit.wheel(it) }
             Labeled(str(R.string.face_color), "$color%", Modifier.padding(top = 18.dp))
             Slider(color, 0, 200, 10, str(R.string.face_color), "$color%") { color = it }
@@ -258,8 +251,7 @@ fun FaceFileScreen(
                 Btn(str(if (photo == null) R.string.face_photo else R.string.face_photo_other), secondary = true, onClick = onPhoto)
                 if (photo != null) Btn(str(R.string.face_photo_none), secondary = true, onClick = onNoPhoto)
             }
-            if (!edit.none) Btn(str(R.string.face_reset), secondary = true) { hue = 0; paint = null; own = false; color = 100; light = 60; onNoPhoto() }
-            Note(str(if (kit.takesPhoto) R.string.face_edit_note else R.string.face_edit_no_photo), Modifier.padding(top = 12.dp))
+            Note(str(if (kit.takesPhoto) R.string.face_edit_note else R.string.face_edit_no_photo) + if (kit.knowsIcons) "" else "\n\n" + str(R.string.face_icons_note), Modifier.padding(top = 12.dp))
         }
     } else if (kit == null) PadCard { Note(str(R.string.face_fixed)) }
 
@@ -295,7 +287,7 @@ fun FaceFileScreen(
         Note(str(stop ?: R.string.faces_risk), if (install != null) Modifier.padding(top = 10.dp) else Modifier)
         if (broken) T(str(R.string.face_broken), type(14.0, FontWeight.SemiBold, line = 1.4), colors.low, Modifier.padding(top = 10.dp))
         Btn(str(if (making) R.string.face_making else R.string.faces_install), enabled = stop == null && !making) { asking = true }
-        if (onAgain == null) Btn(str(R.string.faces_file_other), secondary = true, enabled = !making, onClick = onFile)
+        if (fromFile) Btn(str(R.string.faces_file_other), secondary = true, enabled = !making, onClick = onFile)
     }
 }
 
@@ -304,24 +296,51 @@ private fun Bar(percent: Int) = Box(Modifier.padding(top = 14.dp).fillMaxWidth()
     Box(Modifier.fillMaxWidth(percent / 100f).height(8.dp).background(colors.fill, CircleShape))
 }
 
-/** Personalizzabile, poi i colori pronti. */
+/** Originale, personalizzabile, poi i colori pronti. [chosen] è il nome di quello scelto. */
 @Composable
-private fun Tints(selected: Int?, own: Boolean, onOwn: () -> Unit, onSelect: (Int) -> Unit) {
-    for (row in (listOf<Int?>(null) + FaceKit.PAINTS).chunked(4)) Row(Modifier.padding(top = 10.dp).fillMaxWidth()) {
-        for (one in row) {
-            val on = if (one == null) own else one == selected
-            val name = str(if (one == null) R.string.tint_own else TINTS[FaceKit.PAINTS.indexOf(one)])
+private fun Tints(original: ImageBitmap?, chosen: Int, onOriginal: () -> Unit, onOwn: () -> Unit, onSelect: (Int) -> Unit) {
+    for (row in (listOf(R.string.face_original, R.string.tint_own) + TINTS).chunked(5)) Row(Modifier.padding(top = 10.dp).fillMaxWidth()) {
+        for (name in row) {
+            val label = str(name)
             Box(
                 Modifier.weight(1f).height(48.dp)
-                    .selectable(on, remember { MutableInteractionSource() }, null, true, Role.RadioButton) { if (one == null) onOwn() else onSelect(one) }
-                    .semantics { contentDescription = name },
+                    .selectable(name == chosen, remember { MutableInteractionSource() }, null, true, Role.RadioButton) {
+                        when (name) {
+                            R.string.face_original -> onOriginal()
+                            R.string.tint_own -> onOwn()
+                            else -> onSelect(FaceKit.PAINTS[TINTS.indexOf(name)])
+                        }
+                    }
+                    .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
-                if (on) Box(Modifier.size(46.dp).border(3.dp, colors.text, CircleShape))
-                val round = Modifier.size(34.dp)
-                Box((if (one == null) round.background(WHEEL, CircleShape) else round.background(Color(OPAQUE or one), CircleShape)).border(1.dp, colors.text.copy(alpha = 0.15f), CircleShape))
+                if (name == chosen) Box(Modifier.size(46.dp).border(3.dp, colors.text, CircleShape))
+                val round = Modifier.size(34.dp).border(1.dp, colors.text.copy(alpha = 0.15f), CircleShape).clip(CircleShape)
+                when (name) {
+                    R.string.face_original -> if (original != null) Image(original, null, round, contentScale = ContentScale.Crop) else Box(round.background(colors.track))
+                    R.string.tint_own -> Box(round.background(WHEEL))
+                    else -> Box(round.background(Color(OPAQUE or FaceKit.PAINTS[TINTS.indexOf(name)])))
+                }
             }
         }
+        repeat(5 - row.size) { Box(Modifier.weight(1f)) }
+    }
+}
+
+/** Le anteprime, tre per riga. */
+@Composable
+private fun FaceCards(list: List<OwnFaces.Entry>, preview: suspend (OwnFaces.Entry) -> Bitmap?, onOpen: (OwnFaces.Entry) -> Unit) {
+    for (row in list.chunked(3)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (e in row) key(e.key) {
+            val image by produceState<Bitmap?>(null, e.key) { value = preview(e) }
+            Column(Modifier.weight(1f).press { onOpen(e) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.fillMaxWidth().aspectRatio(0.7f).clip(RoundedCornerShape(22.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
+                    image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
+                }
+                T(e.label, type(13.0, FontWeight.SemiBold), colors.text, Modifier.padding(top = 6.dp), maxLines = 1, align = TextAlign.Center)
+            }
+        }
+        repeat(3 - row.size) { Box(Modifier.weight(1f)) }
     }
 }
 

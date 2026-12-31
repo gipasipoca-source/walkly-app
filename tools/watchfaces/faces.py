@@ -1,4 +1,4 @@
-"""Le dodici watchface. python3 faces.py <cartella> [chiave ...]"""
+"""Le diciotto watchface. python3 faces.py <cartella> [chiave ...]"""
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFilter
 from kit import *
@@ -15,7 +15,7 @@ def tutto():
     f = Face("tutto", "Walkly Tutto 3", "167990301")
     # stato
     f.box(158, 22, 38, 19, 6, 0x59626B); f.box(160, 24, 34, 15, 4.5, 0); f.box(197.5, 28, 3, 7, 1.5, 0x59626B)
-    f.bar("bat", 162, 26, 30, 11, STEPS)
+    f.bar("bat", 162, 26, 30, 11, STEPS); f.spots.append([158, 22, 43, 19]); f.keep = ["bat"]
     f.style("bat", S, 24, WHITE); battery(f, 208, 32, "bat", 21, GREY, "l")
     f.flag("bt", 128, 21, icon("bt", 22, BLUE)); f.flag("charging", 280, 21, icon("bolt", 22, STRESS)); f.flag("dnd", 306, 22, icon("dnd", 20, SLEEP))
     # ora
@@ -166,7 +166,7 @@ def cielo():
         a = tint(m.filter(ImageFilter.GaussianBlur(22)), glow); b = Image.new("L", (size * 2,) * 2, 0); d = ImageDraw.Draw(b); d.ellipse([size - 2 * r, size - 2 * r, size + 2 * r, size + 2 * r], fill=255)
         if bite: d.ellipse([size - 2 * r + 20, size - 2 * r - 14, size + 2 * r + 20, size + 2 * r - 14], fill=0); a = Image.new("RGBA", a.size)
         a.alpha_composite(tint(b, core)); return a.convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
-    s, mo = f.add(ball(0xFFF1B8, 0xFFC04A), "sun.png"), f.add(ball(0xE6ECFF, 0x8FA8FF, bite=True), "moon.png")
+    s, mo = f.add(mark(ball(0xFFF1B8, 0xFFC04A)), "sun.png"), f.add(mark(ball(0xE6ECFF, 0x8FA8FF, bite=True)), "moon.png")
     f.files["lua/bg.png"] = f.files["lua/sky_night.png"]
     f.early = 'local sky = img("sky_night.png", 0, 0)\nlocal orb = img("sun.png", 0, 0)\nlocal land = img("land_night.png", 0, 254)'
     # l'arco va da un bordo all'altro: di giorno il sole, di notte la luna
@@ -452,7 +452,225 @@ def romana():
     f.custom = f'img("{f.add(m.convert("RGBa").resize((22, 22), Image.LANCZOS).convert("RGBA"))}", {cx - 11}, {cy - 11})\n'
     return f
 
-ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana)
+def seven(f, name, w, h, t, ink, chars="0123456789-h:."):
+    """cifre a sette segmenti; restituisce lo stile pronto"""
+    st = {}
+    for c in chars:
+        if c in SEG:
+            m = segments(SEG[c], w * SS, h * SS, t * SS); st[c] = (f.add(tint(m.resize((round(m.width / SS), h), Image.LANCZOS), ink)), round(w + t * .75), 0, h); continue
+        m = Image.new("L", (round((t + h * .08) * SS), h * SS), 0); d = ImageDraw.Draw(m)
+        for q in {":": (.3, .7), ".": (.95,)}[c]: a = h * SS * q; x = (h * SS - a) * .08; d.rectangle([x, a - t * SS / 2, x + t * SS, min(h * SS - 1, a + t * SS / 2)], fill=255)
+        st[c] = (f.add(tint(m.resize((round(t + h * .08), h), Image.LANCZOS), ink)), round(t * 1.75), 0, h)
+    f.styles[name] = st
+def ghosts(f, x, y, n, w, h, t, color):
+    """i segmenti spenti, appena visibili sul fondo"""
+    m = segments("abcdefg", w * SS, h * SS, t * SS)
+    for k in range(n): f.big.paste(rgb(color) + (255,), (round((x + k * round(w + t * .75)) * SS), round((y - h / 2) * SS)), m)
+def dotword(f, s, u, color):
+    """parola a punti, come sui display a cristalli liquidi"""
+    m = Image.new("RGBA", (len(s) * 6 * u, 13 * u)); d = ImageDraw.Draw(m)
+    def put(code, x0, y0):
+        for y in range(len(code) // 2):
+            for x in range(5):
+                if int(code[y * 2:y * 2 + 2], 16) >> (4 - x) & 1: d.rectangle([x0 + x * u, y0 + y * u, x0 + x * u + u - 2, y0 + y * u + u - 2], fill=rgb(color) + (255,))
+    for i, ch in enumerate(s):
+        put(BITS["I" if ch == "Ì" else ch], i * 6 * u, 3 * u)
+        if ch == "Ì": put("0804", i * 6 * u, 0)
+    return (f.add(m), m.width - u, 0, 13 * u)
+def fill20(f, field, x, y, w, h, ink, ghost):
+    """barra di venti tacche"""
+    q = w / 20; fs = []
+    for k in range(20): f.box(x + k * q, y, q - 3, h, .1, ghost)
+    for n in range(1, 21):
+        m = Image.new("L", (w * SS, h * SS), 0); d = ImageDraw.Draw(m)
+        for k in range(n): d.rectangle([k * q * SS, 0, (k * q + q - 3) * SS - 1, h * SS], fill=255)
+        fs.append(f.add(tint(m.resize((w, h), Image.LANCZOS), ink)))
+    f.layout.append(dict(k="p", f=field, x=x, y=y, first=fs[0], files=fs))
+
+def quarzo():
+    f = Face("quarzo", "Walkly Quarzo", "167990213"); BODY, LINE, LCD, INK, GHOST = 0x1A1C20, 0x3D9BFF, 0xC5CDC0, 0x15181A, 0xB8C1B3
+    f.box(7, 7, 418, 500, 75, LINE); f.box(10, 10, 412, 494, 72, BODY); f.text("WALKLY", 216, 36, "InterDisplay-ExtraBold", 27, WHITE, "c")
+    def glass(x, y, w, h, r, edge=0x000000): f.box(x - 4, y - 4, w + 8, h + 8, r + 4, edge); f.box(x, y, w, h, r, LCD)
+    f.box(20, 56, 392, 216, 24, LINE); glass(27, 63, 378, 202, 17)
+    seven(f, "t", 58, 112, 13, INK, "0123456789:"); seven(f, "s", 25, 48, 6, INK, "0123456789"); seven(f, "v", 18, 34, 4, INK)
+    f.run(42, 90, "l", dict(f="wk", words={i: dotword(f, w, 4, INK) for i, w in enumerate(WEEK)})); f.run(392, 96, "r", f.num("v", "dd", 2), dict(file=f.styles["v"]["-"]), f.num("v", "mon", 2))
+    for x, fld in ((40, "hh"), (194, "mm")): ghosts(f, x, 179, 2, 58, 112, 13, GHOST); f.run(x, 179, "l", f.num("t", fld, 2))
+    f.run(171, 179, "l", dict(file=f.styles["t"][":"])); f.styles["t"].pop(":"); ghosts(f, 335, 211, 2, 25, 48, 6, GHOST); f.run(335, 211, "l", f.num("s", "ss", 2))
+    fill20(f, "steppct", 42, 244, 350, 11, INK, GHOST)
+    cells = (("PASSI", "steps", 6, True), ("CUORE", "hr", 3, False), ("KCAL", "kcal", 5, True), ("OSSIGENO", "spo2", 3, False), ("STRESS", "stress", 3, False), ("SONNO", "sleep", 5, False), ("ATTIVITÀ", "active", 4, False), ("METEO", "temp", 3, False), ("BATTERIA", "bat", 3, False))
+    for i, (lab, fld, n, sep) in enumerate(cells):
+        c, r = i % 3, i // 3; x, y = 25 + c * 130, 304 + r * 68; glass(x, y, 122, 42, 8 if r < 2 or c == 1 else 14); f.text(lab, x + 61, y - 15, B, 19, WHITE, "c")
+        if fld == "temp": f.weather(x + 6, y + 6, 30, INK); f.run(x + 39, y + 21, "l", f.num("v", "temp"), f.unit("°", B, 30, INK, 1))
+        else: f.run(x + 61, y + 21, "c", f.num("v", fld, n, 0, sep))
+    return f
+
+def resina():
+    f = Face("resina", "Walkly Resina", "167990214"); BODY, LINE, LCD, INK, GHOST = 0x3A3F46, 0xFF7A1A, 0x081013, 0xDDF6FF, 0x142126
+    def octagon(i, cut, color): f.d.polygon([(x * SS, y * SS) for x, y in ((i + cut, i), (W - i - cut, i), (W - i, i + cut), (W - i, H - i - cut), (W - i - cut, H - i), (i + cut, H - i), (i, H - i - cut), (i, i + cut))], fill=rgb(color) + (255,))
+    octagon(5, 60, BODY); octagon(12, 57, LINE); octagon(15, 56, LCD)
+    # quadranti a tacche: secondi a sinistra, obiettivo dei passi a destra
+    def ticks(n, tot, color, r=60, long=11, wide=4):
+        m = Image.new("L", (2 * r * SS,) * 2, 0); d = ImageDraw.Draw(m)
+        for k in range(n):
+            a = math.radians(360 * k / tot); q = [(r + math.sin(a) * z, r - math.cos(a) * z) for z in (r - long, r - 1)]; d.line([(x * SS, y * SS) for x, y in q], fill=255, width=round(wide * SS))
+        return tint(few(m.resize((2 * r, 2 * r), Image.LANCZOS)), color), m
+    for cx, tot, wide in ((103, 60, 3), (329, 24, 9)): f.big.paste(rgb(GHOST) + (255,), ((cx - 60) * SS, 42 * SS), ticks(tot, tot, INK, wide=wide)[1])
+    f.pics("secs", 43, 42, {n: f.add(ticks(n + 1, 60, INK, wide=3)[0]) for n in range(60)})
+    fs = [f.add(ticks(n, 24, LINE, wide=9)[0]) for n in range(1, 25)]; f.layout.append(dict(k="p", f="steppct", x=269, y=42, first=fs[0], files=fs))
+    seven(f, "t", 73, 116, 15, INK, "0123456789:"); seven(f, "s", 27, 50, 6, INK, "0123456789"); seven(f, "v", 17, 34, 4, INK)
+    ghosts(f, 72, 102, 2, 27, 50, 6, GHOST); f.run(72, 102, "l", f.num("s", "ss", 2))
+    f.icon("walk", 316, 78, 26, LINE); f.run(329, 114, "c", f.num("v", "steppct", 3))
+    f.weather(192, 44, 48); f.run(216, 124, "c", f.num("v", "temp"), f.unit("°", B, 30, INK, 1))
+    f.box(30, 165, 372, 2, .1, 0x2A3A41); f.box(30, 340, 372, 2, .1, 0x2A3A41)
+    f.run(34, 194, "l", dict(f="wk", words={i: dotword(f, w, 4, LINE) for i, w in enumerate(WEEK)})); f.run(399, 200, "r", f.num("v", "dd", 2), dict(file=f.styles["v"]["-"]), f.num("v", "mon", 2))
+    for x, fld in ((33, "hh"), (231, "mm")): ghosts(f, x, 278, 2, 73, 116, 15, GHOST); f.run(x, 278, "l", f.num("t", fld, 2))
+    f.run(205, 278, "l", dict(file=f.styles["t"][":"])); f.styles["t"].pop(":")
+    def cell(x, y, a, ic, fld, n=3, sep=False): f.run(x, y, a, dict(file=f.sprite(icon(ic, 25, LINE))), f.num("v", fld, n, 5, sep))
+    cell(32, 369, "l", "walk", "steps", 6, True); cell(222, 369, "c", "heart", "hr"); cell(400, 369, "r", "flame", "kcal", 5, True)
+    cell(32, 416, "l", "o2", "spo2"); cell(208, 416, "c", "stress", "stress"); cell(400, 416, "r", "bed", "sleep", 5)
+    cell(140, 463, "c", "clock", "active", 4); cell(288, 463, "c", "bolt", "bat")
+    return f
+
+def giornata():
+    f = Face("giornata", "Walkly Giornata", "167990215"); SUN, NIGHT, SOFT = 0xFFC83D, 0x34415C, 0xB4BCCB; cx, cy, r = 216, 208, 184
+    # 48 punti, uno ogni mezz'ora: mezzanotte in basso, mezzogiorno in alto
+    pts = [[round(cx - math.sin(math.radians((i + .5) * 7.5)) * r) - 6, round(cy + math.cos(math.radians((i + .5) * 7.5)) * r) - 6] for i in range(48)]
+    now = lambda core, halo: f.add(mark(orb(core, halo)))
+    a, b = now(0xFFE9A8, SUN), now(0xE6ECFF, 0x5B78C8)
+    f.custom = "local PTS = " + lua(pts) + f"""
+local dot = {{}}
+for i, p in ipairs(PTS) do dot[i] = inert(root:Object {{ x = p[1], y = p[2], w = 12, h = 12, radius = 6, bg_color = 0x{NIGHT:06X}, bg_opa = lvgl.OPA(100), border_width = 0, pad_all = 0 }}) end
+local now = img("{a}", 0, 0)
+local ring = {{ go = function()
+    local day, n, a, b = daytime()
+    for i, o in ipairs(dot) do
+        local m = i * 30 - 15
+        prop(o, "bg_color", m >= a and m < b and 0x{SUN:06X} or 0x{NIGHT:06X})
+    end
+    local t = n * math.pi / 720
+    put(now, day and "{a}" or "{b}", {cx} - math.sin(t) * {r} - 26, {cy} + math.cos(t) * {r} - 26)
+end }}
+for _, k in ipairs(join(TIME, SUN)) do deps[k] = deps[k] or {{}}; deps[k][ring] = true end
+pcall(ring.go)"""
+    for h, x, y in (("0", cx, cy + r - 27), ("6", cx - r + 24, cy), ("12", cx, cy - r + 27), ("18", cx + r - 27, cy)): f.text(h, x, y, S, 21, 0x7E8798, "c")
+    f.style("t", B, 100, WHITE, "0123456789"); f.style("d", S, 26, WHITE); f.run(cx, 98, "c", f.weekday(B, 28, SUN)); f.run(cx, 130, "c", f.num("d", "dd", 2), f.month(S, 26, WHITE, 7))
+    f.run(cx, 197, "c", f.num("t", "hh", 2), dict(file=f.word(":", B, 86, SUN)), f.num("t", "mm", 2))
+    f.style("w", B, 38, WHITE); f.weather(142, 246, 48); f.run(198, 271, "l", f.num("w", "temp"), f.unit("°", B, 38, WHITE, 0))
+    f.style("x", S, 24, SUN); f.run(cx, 316, "c", f.num("x", "tosun", 5), dict(f="nextsun", gap=7, words={0: f.word("all'alba", S, 22, SOFT), 1: f.word("al tramonto", S, 22, SOFT)}))
+    f.style("v", B, 29, WHITE)
+    def cell(x, y, ic, fld, u=None, n=5, sep=False): f.run(x, y, "c", dict(file=f.sprite(icon(ic, 23, SUN))), f.num("v", fld, n, 5, sep), *([f.unit(u, S, 20, SOFT, 1)] if u else []))
+    cell(78, 429, "walk", "steps", None, 6, True); cell(212, 429, "heart", "hr"); cell(352, 429, "flame", "kcal", None, 5, True)
+    cell(82, 463, "o2", "spo2", "%"); cell(207, 463, "stress", "stress"); cell(336, 463, "bed", "sleep")
+    f.style("g", S, 23, SOFT); f.run(204, 495, "r", dict(file=f.sprite(icon("clock", 20, SUN))), f.num("g", "active", 4, 5), f.unit("min", S, 20, SOFT, 2)); f.run(236, 495, "l", dict(file=f.sprite(icon("bolt", 20, SUN))), f.num("g", "bat", 3, 4), f.unit("%", S, 20, SOFT, 1))
+    return f
+
+def orb(core, halo):
+    m = Image.new("L", (208, 208), 0); ImageDraw.Draw(m).ellipse([56, 56, 151, 151], fill=230); im = tint(m.filter(ImageFilter.GaussianBlur(18)), halo)
+    b = Image.new("L", (208, 208), 0); ImageDraw.Draw(b).ellipse([64, 64, 143, 143], fill=255); im.alpha_composite(tint(b, core)); return im.convert("RGBa").resize((52, 52), Image.LANCZOS).convert("RGBA")
+
+def neon():
+    f = Face("neon", "Walkly Neon", "167990216"); f.calm = 10; PINK, CYAN = 0xFF2E93, 0x22D3FF; T = "InterDisplay-Medium"
+    # muro scuro e cornice accesa
+    m = Image.new("L", (W * 2, H * 2), 0); d = ImageDraw.Draw(m); d.rounded_rectangle([26, 26, W * 2 - 27, H * 2 - 27], 136, outline=255, width=9); m = m.resize((W, H), Image.LANCZOS); fr = glow(m, PINK, 95)
+    f.big.paste((7, 4, 14, 255), (0, 0, W * SS, H * SS)); f.big.alpha_composite(fr.resize((W * SS, H * SS), Image.BICUBIC))
+    line = Image.new("L", (W, H), 0); ImageDraw.Draw(line).rounded_rectangle([70, 268, 361, 270], 1, fill=255); f.big.alpha_composite(glow(line, CYAN, 60).resize((W * SS, H * SS), Image.BICUBIC))
+    def ic(name, size, c):
+        p = 9; q = Image.new("L", (size + 2 * p,) * 2, 0); q.paste(icon(name, size, WHITE).getchannel("A"), (p, p)); return (f.add(mark(glow(q, c, 34))), size, p, size + 2 * p)
+    f.neons("t", T, 126, PINK, "0123456789"); f.neons("d", S, 28, WHITE, "0123456789-")
+    f.run(216, 70, "c", dict(f="wk", words={i: f.neon(w, S, 38, CYAN) for i, w in enumerate(WEEK)}))
+    f.run(216, 150, "c", f.num("t", "hh", 2), dict(file=f.neon(":", T, 108, PINK)), f.num("t", "mm", 2))
+    f.run(216, 236, "c", f.num("d", "dd", 2), dict(f="mon", gap=8, words={i + 1: f.neon(w, S, 28, 0xFFFFFF) for i, w in enumerate(MONTHS)}))
+    f.neons("v", S, 31, 0xE9E4FF)
+    def cell(x, y, name, fld, c, n=5, sep=False): f.run(x, y, "c", dict(file=ic(name, 25, c)), f.num("v", fld, n, 6, sep))
+    cell(94, 306, "walk", "steps", CYAN, 6, True); cell(218, 306, "heart", "hr", PINK); cell(334, 306, "flame", "kcal", PINK, 5, True)
+    cell(88, 354, "o2", "spo2", CYAN); cell(210, 354, "stress", "stress", PINK); cell(332, 354, "bed", "sleep", CYAN)
+    cell(88, 402, "clock", "active", CYAN); cell(216, 402, "rise", "rise", PINK)
+    f.run(340, 402, "c", dict(file=ic("bolt", 25, CYAN)), f.num("v", "bat", 3, 4), dict(file=f.neon("%", S, 22, 0xE9E4FF), gap=2))
+    f.neons("w", S, 38, WHITE, "0123456789-"); f.weather(146, 432, 46); f.run(200, 455, "l", f.num("w", "temp"), dict(file=f.neon("°", S, 38, WHITE)))
+    return f
+
+def classica():
+    f = Face("classica", "Walkly Classica", "167990217"); PAPER, INK, SOFT, RED = 0xF3F1EC, 0x17181A, 0x6B6D72, 0xE8452C; cx, cy, r = 216, 257, 196
+    f.big.paste(rgb(PAPER) + (255,), (0, 0, W * SS, H * SS)); f.box(cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4, r + 2, 0xD9D6CE); f.box(cx - r, cy - r, 2 * r, 2 * r, r, 0xFFFFFF)
+    for i in range(60):
+        a = math.radians(i * 6); big = i % 5 == 0; k = (r - 6, r - (20 if big else 14))
+        f.d.line([((cx + math.sin(a) * q) * SS, (cy - math.cos(a) * q) * SS) for q in k], fill=rgb(INK if big else 0x9B9CA0) + (255,), width=round((5 if big else 2) * SS))
+    for i in range(12): a = math.radians(i * 30); f.text(str(i or 12), cx + math.sin(a) * 153, cy - math.cos(a) * 153, B, 46, INK, "c")
+    f.style("v", B, 25, INK); f.style("d", S, 25, INK); f.run(cx, 158, "c", f.weekday(B, 25, RED)); f.run(cx, 188, "c", f.num("d", "dd", 2), f.month(S, 25, INK, 6, short=True))
+    f.weather(172, 297, 34, INK); f.run(210, 315, "l", f.num("v", "temp"), f.unit("°", B, 25, INK, 0))
+    f.run(163, 346, "c", dict(file=f.sprite(icon("stress", 19, RED))), f.num("v", "stress", 3, 4)); f.run(254, 346, "c", dict(file=f.sprite(icon("bed", 19, RED))), f.num("v", "sleep", 5, 4))
+    def corner(x, y, ic, fld, u=None, n=5, sep=False, up=True):
+        f.icon(ic, x - 13, y - 15 if up else y + 15, 26, RED); f.run(x, y + 15 if up else y - 15, "c", f.num("v", fld, n, 0, sep), *([f.unit(u, S, 19, SOFT, 1)] if u else []))
+    corner(64, 60, "walk", "steps", None, 6, True); corner(370, 60, "heart", "hr"); corner(64, 454, "flame", "kcal", None, 5, True, False); corner(370, 454, "bolt", "bat", "%", 3, False, False)
+    f.run(cx, 30, "c", dict(file=f.sprite(icon("clock", 20, RED))), f.num("v", "active", 4, 5), f.unit("min", S, 20, SOFT, 2)); f.run(cx, 485, "c", dict(file=f.sprite(icon("o2", 20, RED))), f.num("v", "spo2", 3, 5), f.unit("%", S, 20, SOFT, 1))
+    def stick(top, w, color, tail):
+        return lambda m, c, s: ImageDraw.Draw(m).rounded_rectangle([c - w * s / 2, c - top * s, c + w * s / 2, c + tail * s], w * s / 2, fill=rgb(color) + (255,))
+    f.hand("hours", cx, cy, stick(106, 14, INK, 24), INK); f.hand("mins", cx, cy, stick(166, 10, INK, 28), INK); f.hand("secs", cx, cy, stick(176, 4, RED, 38), RED)
+    m = Image.new("RGBA", (24 * SS, 24 * SS)); d = ImageDraw.Draw(m); d.ellipse([0, 0, 24 * SS - 1, 24 * SS - 1], fill=rgb(RED) + (255,)); d.ellipse([8 * SS, 8 * SS, 16 * SS, 16 * SS], fill=(255, 255, 255, 255))
+    f.custom = f'img("{f.add(m.convert("RGBa").resize((24, 24), Image.LANCZOS).convert("RGBA"))}", {cx - 12}, {cy - 12})\n'
+    return f
+
+# caratteri e icone a quadretti disegnati a mano: una riga per numero, 5 o 8 quadretti
+BITS = {"A": "0E11111F111111", "B": "1E11111E11111E", "C": "0E11101010110E", "D": "1E11111111111E", "E": "1F10101E10101F", "F": "1F10101E101010", "G": "0E11101711110F", "H": "1111111F111111", "I": "0E04040404040E", "L": "1010101010101F", "M": "111B1515111111", "N": "11191513111111", "O": "0E11111111110E", "P": "1E11111E101010", "R": "1E11111E141211", "S": "0F10100E01011E", "T": "1F040404040404", "U": "1111111111110E", "V": "11111111110A04", "Z": "1F01020408101F",
+    "0": "0E11111111110E", "1": "040C040404040E", "2": "0E11010204081F", "3": "1F02040201110E", "4": "02060A121F0202", "5": "1F101E0101110E", "6": "0608101E11110E", "7": "1F010204080808", "8": "0E11110E11110E", "9": "0E11110F01020C", "-": "0000000F000000", "h": "10101619111111", "%": "18190204081303", ".": "00000000000202", "°": "0609090600", " ": ""}
+TILES = {"heart": "66FFFFFF7E3C1800", "walk": "7070707C7E7F7F00", "flame": "1018383C7E7E7E3C", "o2": "1010387C7C7C3800", "bolt": "0C18307E0C183020", "bed": "1E3870707038 1E00".replace(" ", ""), "stress": "0033CC0033CC0000", "clock": "3C4291919D81423C"}
+def bitmap(code, wide, u, color, shadow=None):
+    rows = [int(code[i:i + 2], 16) for i in range(0, len(code), 2)]; m = Image.new("RGBA", (wide * u + (u if shadow else 0), (len(rows) + (1 if shadow else 0)) * u)); d = ImageDraw.Draw(m)
+    for off, c in ((u // 2, shadow), (0, color)):
+        if c is None: continue
+        for y, row in enumerate(rows):
+            for x in range(wide):
+                if row >> (wide - 1 - x) & 1: d.rectangle([x * u + off, y * u + off, x * u + u - 1 + off, y * u + u - 1 + off], fill=rgb(c) + (255,))
+    return m
+
+def pixel():
+    import random
+    f = Face("pixel", "Walkly Pixel", "167990218"); GOLD, PALE = 0xFFD23F, 0xE9DDFF; rnd = random.Random(4); d = f.d; Q = 6 * SS
+    bands = (0x150E33, 0x1A1140, 0x21164E, 0x2A1B5E, 0x35216F, 0x43287F)
+    for y in range(86): f.d.rectangle([0, y * Q, W * SS, y * Q + Q], fill=rgb(bands[min(5, y // 12)]) + (255,))
+    for _ in range(46): x, y = rnd.randrange(72), rnd.randrange(62); d.rectangle([x * Q + Q // 4, y * Q + Q // 4, x * Q + Q * 3 // 4, y * Q + Q * 3 // 4], fill=rgb(rnd.choice((0x8D7BD0, 0x5B4A9A, 0xCFC4FF))) + (255,))
+    for x in range(72):
+        h1 = 73 + round(2.4 * math.sin(x / 7) + 1.3 * math.sin(x / 3.1)); d.rectangle([x * Q, h1 * Q, x * Q + Q, 86 * Q], fill=rgb(0x2C1A57) + (255,))
+        d.rectangle([x * Q, 79 * Q, x * Q + Q, 86 * Q], fill=rgb(0x5B3A2E if (x // 3) % 2 else 0x664234) + (255,)); d.rectangle([x * Q, 78 * Q, x * Q + Q, (79 + (x * 7 % 5 == 0) + (x % 3 == 0)) * Q], fill=rgb(0x55B84A) + (255,))
+    def style(name, u, color, shadow=None, chars="0123456789-.h%°:"):
+        st = {}
+        for c in chars:
+            if c == ":": im, w = bitmap("00020000000200", 3, u, color, shadow), 3 * u
+            elif c == ".": im, w = bitmap("00000000000202", 3, u, color, shadow), 3 * u
+            else: im, w = bitmap(BITS[c].ljust(14, "0"), 5, u, color, shadow), 6 * u
+            full = Image.new("RGBA", (im.width, 7 * u + 2 * u)); full.paste(im, (0, u)); st[c] = (f.add(full), w, 0, full.height)
+        f.styles[name] = st
+    def words(s, u, color, shadow=None):
+        m = Image.new("RGBA", (len(s) * 6 * u, 13 * u))
+        for i, ch in enumerate(s):
+            m.alpha_composite(bitmap(BITS["I" if ch == "Ì" else ch], 5, u, color, shadow), (i * 6 * u, 3 * u))
+            if ch == "Ì": m.alpha_composite(bitmap("0804", 5, u, color), (i * 6 * u, 0))
+        return (f.add(m), m.width - u, 0, 13 * u)
+    ics = {k: (lambda c, k=k: (f.add(mark(bitmap(TILES[k], 8, 3, c, 0x0D0822))), 24, 0, 24)) for k in TILES}
+    # la batteria sono dieci cuori, l'obiettivo dei passi è la barra dell'esperienza
+    full, none = bitmap(TILES["heart"], 8, 3, 0xFF4D6D, 0x0D0822), bitmap(TILES["heart"], 8, 3, 0x3A2A66, 0x0D0822); fs = []
+    for n in range(1, 11):
+        m = Image.new("RGBA", (10 * 28, 27))
+        for i in range(10): m.alpha_composite(full if i < n else none, (i * 28, 0))
+        fs.append(f.add(mark(m)))
+    empty = Image.new("RGBA", (280, 27)); [empty.alpha_composite(none, (i * 28, 0)) for i in range(10)]
+    e = f.add(mark(empty)); f.layout.append(dict(k="p", f="bat", x=77, y=27, first=fs[0], files=fs)); f.early = f'img("bg.png", 0, 0)\nimg("{e}", 77, 27)'
+    style("t", 13, WHITE, 0x0D0822, "0123456789"); style("c", 13, GOLD, 0x0D0822, ":"); style("d", 4, WHITE, 0x0D0822, "0123456789-"); style("v", 4, WHITE, 0x0D0822)
+    f.run(218, 83, "c", dict(f="wk", words={i: words(w, 4, GOLD, 0x0D0822) for i, w in enumerate(WEEK)}), f.num("d", "dd", 2, 16), dict(f="mon", gap=12, words={i + 1: words(w[:3], 4, WHITE, 0x0D0822) for i, w in enumerate(MONTHS)}))
+    f.run(222, 156, "c", f.num("t", "hh", 2), dict(file=f.styles["c"][":"]), f.num("t", "mm", 2)); f.styles.pop("c")
+    f.box(39, 222, 354, 24, .1, 0x0D0822); f.box(42, 225, 348, 18, .1, 0x3A2A66); fs = []
+    for n in range(1, 30):
+        m = Image.new("RGBA", (348, 18)); q = ImageDraw.Draw(m); q.rectangle([0, 0, n * 12 - 1, 17], fill=rgb(GOLD) + (255,)); q.rectangle([0, 0, n * 12 - 1, 5], fill=rgb(0xFFE88A) + (255,)); fs.append(f.add(m))
+    f.layout.append(dict(k="p", f="steppct", x=42, y=225, first=fs[0], files=fs))
+    pct, deg = f.styles["v"]["%"], f.styles["v"]["°"]
+    def cell(x, y, k, c, fld, u=None, n=5, sep=False): f.run(x, y, "l", dict(file=ics[k](c)), f.num("v", fld, n, 8, sep), *([dict(file=u, gap=2)] if u else []))
+    cell(34, 278, "walk", GOLD, "steps", None, 6, True); cell(250, 278, "heart", 0xFF4D6D, "hr")
+    cell(34, 322, "flame", 0xFF8A3D, "kcal", None, 5, True); cell(250, 322, "o2", 0x5AD1FF, "spo2", pct)
+    cell(34, 366, "bed", 0xB79BFF, "sleep"); cell(250, 366, "stress", 0xFFD23F, "stress")
+    cell(34, 410, "clock", 0x7BE07B, "active"); f.weather(246, 393, 32); f.run(282, 410, "l", f.num("v", "temp"), dict(file=deg))
+    return f
+
+ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana, quarzo, resina, giornata, neon, classica, pixel)
 if __name__ == "__main__":
     out, want = sys.argv[1], sys.argv[2:]
     for make in ALL:

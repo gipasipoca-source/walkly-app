@@ -102,7 +102,7 @@ private fun Finder(find: KeyFinder.State, onFind: () -> Unit, onStop: () -> Unit
                 ),
                 colors.low,
             )
-            Btn(str(R.string.gallery_again), onClick = onFind)
+            Btn(str(R.string.try_again), onClick = onFind)
         }
     }
 }

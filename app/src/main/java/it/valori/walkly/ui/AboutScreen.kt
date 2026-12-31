@@ -26,7 +26,6 @@ fun AboutScreen(log: List<String>, onLink: (String) -> Unit) {
         ListRow("Open-Meteo", "CC BY 4.0 ›") { onLink("https://open-meteo.com/en/licence") }
         ListRow("METAR", "aviationweather.gov ›") { onLink("https://aviationweather.gov") }
         ListRow("GeoNames", "CC BY 4.0 ›") { onLink("https://www.geonames.org") }
-        ListRow(str(R.string.about_faces), "MIT ›") { onLink("https://github.com/hassan-xsf/watchfaces") }
         ListRow("Tokens Extractor", "MIT ›") { onLink("https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor") }
         ListRow("OpenStreetMap", "ODbL ›") { onLink("https://www.openstreetmap.org/copyright") }
     }

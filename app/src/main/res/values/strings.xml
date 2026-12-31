@@ -102,7 +102,7 @@
     <string name="w_state">su %1$s</string>
     <string name="w_time">dati delle %1$s</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_text">Walkly legge da Health Connect passi, distanza, calorie attive, allenamenti, sonno, frequenza cardiaca e ossigeno nel sangue scritti da Mi Fitness e, se la usi, da Better Mi Fitness Sync, solo per mostrarli nell\'app e nel widget. Legge anche i passi contati dal telefono, se li lasci accesi.\n\nSe colleghi l\'orologio direttamente, Walkly riceve dal Bluetooth battito, batteria, passi, distanza, calorie, sonno, stress, ossigeno nel sangue e allenamenti con il loro percorso. Ne tiene una copia nella sua memoria privata: le misure ora per ora per 35 giorni, i totali di ogni giorno e gli allenamenti finché non disinstalli l\'app. All\'orologio manda l\'ora, la lingua, il modello del telefono e, se le attivi, il meteo, le sveglie che imposti e le notifiche che scegli, senza salvare i loro testi. La chiave dell\'orologio resta cifrata sul telefono. Quando il collegamento è attivo Walkly ricorda anche per 35 giorni gli orari in cui lo schermo del telefono era acceso, solo per stimare il sonno. Peso e altezza, se li scrivi, servono solo a stimare distanza e calorie e restano sul telefono.\n\nI dati restano sul telefono: Walkly non li invia a nessuno e non ha account, pubblicità o statistiche d\'uso.\n\nInternet serve per controllare e scaricare gli aggiornamenti, per il meteo, se lo attivi, per la mappa degli allenamenti, per la galleria di watchface e per trovare la chiave dell\'orologio, se scegli il modo automatico. Open-Meteo.com riceve la città che scegli o la tua posizione precisa. Aviationweather.gov riceve solo la richiesta dell\'elenco delle stazioni meteo di tutto il mondo, senza la tua posizione. OpenStreetMap riceve la zona della mappa che apri, non il percorso. GitHub riceve la richiesta delle watchface che apri nella galleria e quella degli aggiornamenti, circa ogni ora, senza dati tuoi o del telefono: il controllo automatico si spegne in Dettagli. Xiaomi riceve l\'accesso che fai nel browser: Walkly non vede la password e dimentica il permesso appena trovata la chiave. Nessuno di loro riceve gli altri dati dell\'orologio.\n\nPuoi togliere i permessi in qualsiasi momento da Health Connect.</string>
+    <string name="privacy_text">Walkly legge da Health Connect passi, distanza, calorie attive, allenamenti, sonno, frequenza cardiaca e ossigeno nel sangue scritti da Mi Fitness e, se la usi, da Better Mi Fitness Sync, solo per mostrarli nell\'app e nel widget. Legge anche i passi contati dal telefono, se li lasci accesi.\n\nSe colleghi l\'orologio direttamente, Walkly riceve dal Bluetooth battito, batteria, passi, distanza, calorie, sonno, stress, ossigeno nel sangue e allenamenti con il loro percorso. Ne tiene una copia nella sua memoria privata: le misure ora per ora per 35 giorni, i totali di ogni giorno e gli allenamenti finché non disinstalli l\'app. All\'orologio manda l\'ora, la lingua, il modello del telefono e, se le attivi, il meteo, le sveglie che imposti e le notifiche che scegli, senza salvare i loro testi. La chiave dell\'orologio resta cifrata sul telefono. Quando il collegamento è attivo Walkly ricorda anche per 35 giorni gli orari in cui lo schermo del telefono era acceso, solo per stimare il sonno. Peso e altezza, se li scrivi, servono solo a stimare distanza e calorie e restano sul telefono.\n\nI dati restano sul telefono: Walkly non li invia a nessuno e non ha account, pubblicità o statistiche d\'uso.\n\nInternet serve per controllare e scaricare gli aggiornamenti, per il meteo, se lo attivi, per la mappa degli allenamenti e per trovare la chiave dell\'orologio, se scegli il modo automatico. Open-Meteo.com riceve la città che scegli o la tua posizione precisa. Aviationweather.gov riceve solo la richiesta dell\'elenco delle stazioni meteo di tutto il mondo, senza la tua posizione. OpenStreetMap riceve la zona della mappa che apri, non il percorso. GitHub riceve la richiesta degli aggiornamenti, circa ogni ora, senza dati tuoi o del telefono: il controllo automatico si spegne in Dettagli. Xiaomi riceve l\'accesso che fai nel browser: Walkly non vede la password e dimentica il permesso appena trovata la chiave. Nessuno di loro riceve gli altri dati dell\'orologio.\n\nPuoi togliere i permessi in qualsiasi momento da Health Connect.</string>
     <string name="none_today">Passi di oggi non ancora arrivati\n%1$s: %2$s</string>
     <string name="not_yet">Non ancora arrivato</string>
     <string name="no_data_week">Questo dato non è arrivato negli ultimi 7 giorni</string>
@@ -470,11 +470,10 @@
     <string name="faces_own">Watchface di Walkly</string>
     <string name="faces_own_note">Sono già dentro l\'app. Toccane una per scegliere il colore e installarla.</string>
     <string name="faces_more">Altre watchface</string>
-    <string name="faces_more_note">Scarica un file .face per il Redmi Watch 6 da una delle raccolte qui sotto, poi sceglilo da qui. Le hanno fatte degli appassionati, non Xiaomi e non Walkly.</string>
+    <string name="faces_more_note">Scegli un file .face per il Redmi Watch 6 che hai già sul telefono.</string>
     <string name="faces_file">Scegli il file</string>
     <string name="faces_file_other">Scegli un altro file</string>
     <string name="faces_file_reading">Controllo il file…</string>
-    <string name="faces_site2">12 per Redmi Watch 6</string>
     <string name="faces_new">Nuova watchface</string>
     <string name="faces_preview">Anteprima di %1$s</string>
     <string name="faces_size">%1$s MB</string>
@@ -594,21 +593,6 @@
     <string name="diary_no_detail">Di questo giorno non ci sono le misure ora per ora.</string>
     <string name="diary_before">‹ Giorno prima</string>
     <string name="diary_after">Giorno dopo ›</string>
-    <string name="gallery">Galleria</string>
-    <string name="gallery_open">Apri la galleria</string>
-    <string name="gallery_intro">97 watchface gratuite per il Redmi Watch 6, con l\'anteprima. Puoi cambiarne i colori prima di installarle.</string>
-    <string name="gallery_scenic">Natura</string>
-    <string name="gallery_retro">Retrò</string>
-    <string name="gallery_modern">Moderne</string>
-    <string name="gallery_gaming">Giochi</string>
-    <string name="gallery_fitness">Sport</string>
-    <string name="gallery_more">Mostra altre</string>
-    <string name="gallery_note">Le ha disegnate Hassan Shakil, che le offre con licenza MIT: non sono di Xiaomi. Anteprime e file arrivano da GitHub solo quando li apri.</string>
-    <string name="gallery_author">Vedi il progetto su GitHub</string>
-    <string name="gallery_no_preview">Anteprima non disponibile</string>
-    <string name="gallery_loading">Scarico la watchface: %1$d%%</string>
-    <string name="gallery_failed">Non riesco a scaricare la watchface. Controlla la connessione e riprova.</string>
-    <string name="gallery_again">Riprova</string>
     <string name="faces_remove">Disinstalla</string>
     <string name="faces_remove_title">Disinstallare la watchface?</string>
     <string name="faces_remove_text">%1$s viene tolta dall\'orologio. Per riaverla dovrai installarla di nuovo.</string>
@@ -617,7 +601,7 @@
     <string name="face_edit">Personalizza</string>
     <string name="face_hue">Colore</string>
     <string name="face_original">originale</string>
-    <string name="faces_color_note">Con Colore dai un altro colore a una watchface già installata. Dove non compare, come in quelle di sistema, Walkly non ha il file originale: se l\'avevi installata tu da un file, sceglilo di nuovo qui sotto.</string>
+    <string name="faces_color_note">Con Colore dai un altro colore a una watchface già installata. Dove non compare, Walkly non ha il file originale.</string>
     <string name="face_again_note">Scegli il nuovo colore e installala. Sull\'orologio si aggiunge come watchface nuova: quella di prima resta finché non la disinstalli dall\'elenco.</string>
     <string name="tint_own">personalizzabile</string>
     <string name="tint_white">bianco</string>
@@ -633,7 +617,8 @@
     <string name="face_photo_other">Cambia foto</string>
     <string name="face_photo_none">Togli la foto</string>
     <string name="face_photo_bad">Non riesco ad aprire questa foto</string>
-    <string name="face_reset">Torna all\'originale</string>
+    <string name="try_again">Riprova</string>
+    <string name="face_icons_note">Di questa watchface Walkly non sa quali parti sono icone: cambiano colore anche loro.</string>
     <string name="face_edit_note">La foto resta sul telefono e sull\'orologio.</string>
     <string name="face_edit_no_photo">Qui lo sfondo non si può sostituire.</string>
     <string name="face_fixed">Questa watchface si può installare solo così com\'è.</string>
@@ -669,7 +654,6 @@
     <string name="key_auto">Automatico</string>
     <string name="key_auto_text">Entri nel tuo account Xiaomi dal browser e Walkly trova la chiave da sola. La password la vede solo Xiaomi.</string>
     <string name="key_manual">A mano</string>
-    <string name="about_faces">Watchface di Hassan Shakil</string>
     <string name="data">Dati</string>
     <string name="app_updates">Aggiornamenti</string>
     <string name="update_current">Versione attuale %1$s</string>
@@ -776,6 +760,13 @@
     <string-array name="news_1_8_2">
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
+    <string-array name="news_1_8_5">
+        <item>Altre sei watchface di Walkly: Quarzo, Resina, Giornata, Neon, Classica e Pixel. Ora sono diciotto.</item>
+        <item>Fra i colori delle watchface c\'è anche Originale: rimette i colori di partenza, pure a quelle già installate.</item>
+        <item>Tornando indietro ritrovi la pagina nel punto in cui l\'avevi lasciata.</item>
+        <item>Cambiando colore, le icone delle watchface di Walkly tengono i loro colori.</item>
+        <item>Tolta la galleria di watchface scaricate da GitHub. Quelle che hai già sull\'orologio restano.</item>
     </string-array>
     <string-array name="news_1_8_4">
         <item>Dodici watchface disegnate per Walkly, già dentro l\'app.</item>

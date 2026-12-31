@@ -28,7 +28,7 @@ Walkly is an Android app that talks **directly to a Redmi Watch 6** over Bluetoo
 - **Workouts:** the list from the watch, with heart rate zones and the route on a map. You can try starting one from the phone.
 - **Alarms:** see, add, change and delete the ones on the watch, smart ones too.
 - **Monitoring:** choose how often the watch measures heart rate, stress, sleep and blood oxygen.
-- **Watch faces:** switch between those on the watch, uninstall the ones you added, or install new ones: 97 in the built-in gallery, or a `.face` file. Before installing you can change colors and, on many, use your own photo as background. Files not made for the screen of the Redmi Watch 6 are refused, but a faulty face could still lock up the watch: that risk is yours.
+- **Watch faces:** switch between those on the watch, uninstall the ones you added, or install new ones: the Walkly ones, already in the app, or a `.face` file. Before installing you can change colors and, on many, use your own photo as background. Files not made for the screen of the Redmi Watch 6 are refused, but a faulty face could still lock up the watch: that risk is yours.
 - **On the watch:** notifications from the apps you choose, calls, weather.
 - **Updates inside the app:** a new version is announced, downloaded, checked and passed to Android to install.
 - **In the background:** you choose how often the watch is read and the widget updated: always, or every 5, 15 or 30 minutes.
@@ -79,7 +79,6 @@ Your health data stays on the phone. Walkly uses the Internet only for:
 
 - **weather**, off until you turn it on: [Open-Meteo](https://open-meteo.com) receives the city you choose or your location. The worldwide list of airport weather stations comes from [aviationweather.gov](https://aviationweather.gov), which does not receive your location;
 - **the map of a workout**, when you open one that has a route: [OpenStreetMap](https://www.openstreetmap.org) receives the area shown, not the route;
-- **the watch face gallery**, when you open it: GitHub receives the request for the previews and files you open;
 - **updates**: about every hour GitHub is asked which version is the latest, with nothing about you or your phone; the APK is downloaded only when you ask. The automatic check can be turned off in Details;
 - **finding the watch key**, only if you choose the automatic way: you sign in on Xiaomi's site, in the browser.
 
@@ -107,6 +106,5 @@ Walkly is free software under the **GNU Affero General Public License, version 3
 - Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0; air quality from CAMS ENSEMBLE, Copernicus. The free service is for non-commercial use. Station observations (METAR) from [aviationweather.gov](https://aviationweather.gov), US National Weather Service, not affiliated with Walkly.
 - Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Place names: [GeoNames](https://www.geonames.org), CC BY 4.0, inside the app.
-- Gallery: [watch faces by Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, downloaded from the project's own releases.
-- Walkly watch faces: sources in [`tools/watchfaces`](tools/watchfaces). Text drawn with [Inter](https://github.com/rsms/inter), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and [Liberation Serif](https://github.com/liberationfonts/liberation-fonts) (SIL Open Font License 1.1), some icons from [Material Icons](https://github.com/google/material-design-icons) (Apache 2.0); the way they read data follows the watch faces by Hassan Shakil (MIT).
+- Walkly watch faces: sources in [`tools/watchfaces`](tools/watchfaces). Text drawn with [Inter](https://github.com/rsms/inter), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and [Liberation Serif](https://github.com/liberationfonts/liberation-fonts) (SIL Open Font License 1.1), some icons from [Material Icons](https://github.com/google/material-design-icons) (Apache 2.0); the way they read data follows the [watch faces by Hassan Shakil](https://github.com/hassan-xsf/watchfaces) (MIT).
 - Finding the key: derived from [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) by Piotr Machowski, MIT.

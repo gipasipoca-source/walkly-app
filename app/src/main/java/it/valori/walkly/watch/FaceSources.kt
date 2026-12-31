@@ -11,12 +11,12 @@ import java.util.Locale
 
 /**
  * Da dove viene ogni watchface installata, per poterne cambiare il colore: l'orologio non sa modificarla, quindi si riparte
- * dal file originale e se ne installa un'altra. Quelle della galleria si riscaricano; di un file scelto dal telefono Walkly
+ * dal file originale e se ne installa un'altra. Quelle di Walkly sono dentro l'app; di un file scelto dal telefono Walkly
  * tiene una copia nella sua memoria privata finché la watchface è sull'orologio.
  */
 object FaceSources {
-    /** [gallery] = la voce della galleria, altrimenti [file] è la copia. [edit] = com'era stata modificata. */
-    class Source(val gallery: FaceGallery.Entry?, val file: File?, val edit: FaceEdit, internal val photo: File? = null) {
+    /** [own] = una di quelle di Walkly, altrimenti [file] è la copia. [edit] = com'era stata modificata. */
+    class Source(val own: OwnFaces.Entry?, val file: File?, val edit: FaceEdit, internal val photo: File? = null) {
         /** La foto di sfondo; null se non c'era. Da leggere fuori dal thread principale. */
         fun photo(kit: FaceKit): IntArray? {
             val b = BitmapFactory.decodeFile((photo ?: return null).path)?.takeIf { it.width == kit.width && it.height == kit.height } ?: return null
@@ -44,11 +44,11 @@ object FaceSources {
 
     /** Ricorda com'è fatta la watchface [id] che si sta installando: [original] con le modifiche [edit]. */
     @Synchronized
-    fun keep(c: Context, id: String, original: FaceFile, gallery: FaceGallery.Entry?, kit: FaceKit, edit: FaceEdit) {
+    fun keep(c: Context, id: String, original: FaceFile, own: OwnFaces.Entry?, kit: FaceKit, edit: FaceEdit) {
         try {
             val o = JSONObject().put("hue", edit.hue).put("color", edit.color).put("light", edit.light).put("at", System.currentTimeMillis())
             if (edit.paint != null) o.put("paint", edit.paint)
-            if (gallery != null) o.put("gallery", gallery.key) else {
+            if (own != null) o.put("own", own.key) else {
                 val name = original.id + ".face"
                 val copy = File(dir(c), name)
                 if (!copy.isFile || copy.length() != original.data.size.toLong()) {
@@ -72,7 +72,7 @@ object FaceSources {
 
     /** Le watchface di [installed] di cui c'è l'originale. Dimentica quelle che non sono più sull'orologio. */
     @Synchronized
-    fun find(c: Context, installed: List<WatchFace>, gallery: List<FaceGallery.Entry> = FaceGallery.OWN + FaceGallery.list(c)): Map<String, Source> {
+    fun find(c: Context, installed: List<WatchFace>, entries: List<OwnFaces.Entry> = OwnFaces.ALL): Map<String, Source> {
         val all = read(c)
         val here = installed.map { it.id }.toSet()
         val now = System.currentTimeMillis()
@@ -83,39 +83,37 @@ object FaceSources {
             val used = all.keys().asSequence().flatMap { k -> all.getJSONObject(k).let { listOf(it.optString("file"), it.optString("photo")) } }.toSet()
             dir(c).listFiles { f -> f.name.endsWith(".face") || f.name.endsWith(".png") }.orEmpty().filter { it.name !in used }.forEach { it.delete() }
         }
-        return installed.mapNotNull { f -> (saved(c, all.optJSONObject(f.id), gallery) ?: known(c, f, gallery))?.let { f.id to it } }.toMap()
+        return installed.mapNotNull { f -> (saved(c, all.optJSONObject(f.id), entries) ?: known(c, f, entries))?.let { f.id to it } }.toMap()
     }
 
-    private fun saved(c: Context, o: JSONObject?, gallery: List<FaceGallery.Entry>): Source? {
+    private fun saved(c: Context, o: JSONObject?, entries: List<OwnFaces.Entry>): Source? {
         if (o == null) return null
         val edit = FaceEdit(o.optInt("hue"), o.optInt("color", 100), o.optInt("light", 60), paint = if (o.has("paint")) o.getInt("paint") else null)
         val photo = o.optString("photo").takeIf { it.isNotEmpty() }?.let { File(dir(c), it) }
-        val entry = gallery.firstOrNull { it.key == o.optString("gallery") }
+        val entry = entries.firstOrNull { it.key == o.optString("own", o.optString("gallery")) }
         if (entry != null) return Source(entry, null, edit, photo)
         val file = File(dir(c), o.optString("file").ifEmpty { return null }).takeIf { it.isFile } ?: return null
         return Source(null, file, edit, photo)
     }
 
     /** Installata prima che Walkly tenesse nota: si riconosce dal codice o, se modificata, dal nome che le aveva dato Walkly. */
-    private fun known(c: Context, f: WatchFace, gallery: List<FaceGallery.Entry>): Source? {
-        gallery.firstOrNull { it.id == f.id || f.id in it.old }?.let { return Source(it, null, FaceEdit()) }
-        val own = listOf("it", "en").map { lang ->
+    private fun known(c: Context, f: WatchFace, entries: List<OwnFaces.Entry>): Source? {
+        entries.firstOrNull { it.id == f.id || f.id in it.old }?.let { return Source(it, null, FaceEdit()) }
+        val names = listOf("it", "en").map { lang ->
             c.createConfigurationContext(android.content.res.Configuration(c.resources.configuration).apply { setLocale(Locale.forLanguageTag(lang)) })
         }
-        val entry = gallery.firstOrNull { e -> e.id.take(3) == f.id.take(3) && own.any { it.getString(R.string.faces_own_name, e.name) == f.name } } ?: return null
+        val entry = entries.firstOrNull { e -> e.id.take(3) == f.id.take(3) && names.any { it.getString(R.string.faces_own_name, e.name) == f.name } } ?: return null
         return Source(entry, null, guess(entry.id, f.id))
     }
 
     /** Quale modifica dà quel codice: colore e intensità si trovano provandoli, la foto no. */
     private fun guess(original: String, id: String): FaceEdit {
-        for (hue in 0 until 360 step 15) for (color in 0..200 step 10) {
-            val e = FaceEdit(hue, color)
-            if (!e.none && FaceKit.id(original, e) == id) return e
-        }
-        for (paint in FaceKit.PAINTS + (0 until 360 step FaceKit.WHEEL_STEP).map(FaceKit::wheel)) for (color in 0..200 step 10) {
-            val e = FaceEdit(color = color, paint = paint)
-            if (FaceKit.id(original, e) == id) return e
+        for (icons in listOf(true, false)) for (color in 0..200 step 10) {
+            for (hue in 0 until 360 step 15) FaceEdit(hue, color).let { if (!it.none && FaceKit.id(original, it, icons) == id) return it }
+            for (paint in PAINTS) FaceEdit(color = color, paint = paint).let { if (FaceKit.id(original, it, icons) == id) return it }
         }
         return FaceEdit()
     }
+
+    private val PAINTS = FaceKit.PAINTS + (0 until 360 step FaceKit.WHEEL_STEP).map(FaceKit::wheel)
 }

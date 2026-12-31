@@ -28,7 +28,7 @@ Walkly è un'app Android che parla **direttamente con un Redmi Watch 6** via Blu
 - **Allenamenti:** l'elenco dall'orologio, con zone del battito e percorso sulla mappa. Puoi provare ad avviarne uno dal telefono.
 - **Sveglie:** vedi, aggiungi, cambi ed elimini quelle dell'orologio, anche intelligenti.
 - **Monitoraggio:** scegli ogni quanto l'orologio misura battito, stress, sonno e ossigeno.
-- **Watchface:** passi da una all'altra tra quelle dell'orologio, disinstalli quelle aggiunte da te, o ne installi di nuove: 97 dalla galleria interna, oppure un file `.face`. Prima di installarla puoi cambiarne i colori e, in molte, usare una tua foto come sfondo. I file non adatti allo schermo del Redmi Watch 6 sono rifiutati, ma una watchface difettosa potrebbe comunque bloccare l'orologio: il rischio è tuo.
+- **Watchface:** passi da una all'altra tra quelle dell'orologio, disinstalli quelle aggiunte da te, o ne installi di nuove: quelle di Walkly, già dentro l'app, oppure un file `.face`. Prima di installarla puoi cambiarne i colori e, in molte, usare una tua foto come sfondo. I file non adatti allo schermo del Redmi Watch 6 sono rifiutati, ma una watchface difettosa potrebbe comunque bloccare l'orologio: il rischio è tuo.
 - **Sull'orologio:** notifiche delle app che scegli, chiamate, meteo.
 - **Aggiornamenti in app:** una nuova versione viene annunciata, scaricata, controllata e passata ad Android per l'installazione.
 - **In background:** scegli ogni quanto leggere l'orologio e aggiornare il widget: sempre, oppure ogni 5, 15 o 30 minuti.
@@ -79,7 +79,6 @@ I tuoi dati restano sul telefono. Walkly usa Internet solo per:
 
 - **il meteo**, spento finché non lo attivi: [Open-Meteo](https://open-meteo.com) riceve la città che scegli o la tua posizione. L'elenco delle stazioni meteo degli aeroporti di tutto il mondo arriva da [aviationweather.gov](https://aviationweather.gov), che non riceve la tua posizione;
 - **la mappa di un allenamento**, quando ne apri uno con un percorso: [OpenStreetMap](https://www.openstreetmap.org) riceve la zona mostrata, non il percorso;
-- **la galleria di watchface**, quando la apri: GitHub riceve la richiesta delle anteprime e dei file che apri;
 - **gli aggiornamenti**: circa ogni ora chiede a GitHub qual è l'ultima versione, senza dati tuoi o del telefono; l'APK si scarica solo quando lo chiedi. Il controllo automatico si spegne in Dettagli;
 - **trovare la chiave dell'orologio**, solo se scegli il modo automatico: l'accesso avviene nel browser, sul sito di Xiaomi.
 
@@ -107,6 +106,5 @@ Walkly è software libero con licenza **GNU Affero General Public License, versi
 - Dati meteo di [Open-Meteo](https://open-meteo.com), CC BY 4.0; qualità dell'aria da CAMS ENSEMBLE, Copernicus. Il servizio gratuito è per usi non commerciali. Osservazioni delle stazioni (METAR) da [aviationweather.gov](https://aviationweather.gov), National Weather Service degli Stati Uniti, che non ha rapporti con Walkly.
 - Mappa © [autori di OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Nomi delle località: [GeoNames](https://www.geonames.org), CC BY 4.0, dentro l'app.
-- Galleria: [watchface di Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, scaricate dalle release del suo progetto.
-- Watchface di Walkly: sorgenti in [`tools/watchfaces`](tools/watchfaces). Testi disegnati con [Inter](https://github.com/rsms/inter), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) e [Liberation Serif](https://github.com/liberationfonts/liberation-fonts) (SIL Open Font License 1.1), alcune icone di [Material Icons](https://github.com/google/material-design-icons) (Apache 2.0); la lettura dei dati segue le watchface di Hassan Shakil (MIT).
+- Watchface di Walkly: sorgenti in [`tools/watchfaces`](tools/watchfaces). Testi disegnati con [Inter](https://github.com/rsms/inter), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) e [Liberation Serif](https://github.com/liberationfonts/liberation-fonts) (SIL Open Font License 1.1), alcune icone di [Material Icons](https://github.com/google/material-design-icons) (Apache 2.0); la lettura dei dati segue le [watchface di Hassan Shakil](https://github.com/hassan-xsf/watchfaces) (MIT).
 - Ricerca della chiave: ricavata da [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) di Piotr Machowski, MIT.

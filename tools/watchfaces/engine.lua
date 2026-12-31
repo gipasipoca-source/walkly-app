@@ -72,7 +72,9 @@ local function lunar()
 end
 local function join(...) local o = {}; for _, t in ipairs { ... } do for _, k in ipairs(t) do o[#o + 1] = k end end; return o end
 
-local FIELDS = {
+local function dots(s) return (s:reverse():gsub("(%d%d%d)", "%1."):reverse():gsub("^(-?)%.", "%1")) end
+local FIELDS
+FIELDS = {
     time = { TIME, function() return string.format("%02d:%02d", V.timeHour or 0, V.timeMinute or 0) end },
     hh = { TIME, function() return string.format("%02d", V.timeHour or 0) end },
     mm = { TIME, function() return string.format("%02d", V.timeMinute or 0) end },
@@ -109,6 +111,15 @@ local FIELDS = {
     hrz = { { "healthHeartRate" }, function() local h = pos("healthHeartRate"); return h and clamp((h - 40) * 100 // 140, 1, 100) end },
     moon = { DATE, function() local d = lunar(); return d and floor(d * 30 / 29.530588 + 0.5) % 30 end },
     phase = { DATE, function() local d = lunar(); return d and floor(d * 8 / 29.530588 + 0.5) % 8 end },
+    -- quanto manca alla prossima alba o al prossimo tramonto
+    tosun = { join(TIME, SUN), function()
+        local a, b = sun()
+        if not a then return nil end
+        local n = hour() * 60 + (V.timeMinute or 0)
+        local m = n < a and a - n or n < b and b - n or a + 1440 - n
+        return string.format("%dh%02d", m // 60, m % 60)
+    end },
+    nextsun = { join(TIME, SUN), function() return daytime() and 1 or 0 end },
     active = { { "healthExerciseDuration" }, function() return V.healthExerciseDuration end },
     stand = { { "healthStandCount" }, function() return V.healthStandCount end },
     standpct = { { "healthStandProgress" }, function() return V.healthStandProgress end },
@@ -158,7 +169,6 @@ end
 local function put(o, file, x, y)
     prop(o, "src", DIR .. file); prop(o, "x", floor(x)); prop(o, "y", floor(y)); show(o, true)
 end
-local function dots(s) return (s:reverse():gsub("(%d%d%d)", "%1."):reverse():gsub("^(-?)%.", "%1")) end
 
 local draw = {}
 -- riga di cifre, parole e unità; ogni pezzo è { file, larghezza, margine, altezza }

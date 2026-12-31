@@ -20,6 +20,9 @@ class FaceEdit(val hue: Int = 0, val color: Int = 100, val light: Int = 60, val 
     val none get() = hue == 0 && color == 100 && photo == null && paint == null
 }
 
+/** Le parti che sono icone e tengono i loro colori: le immagini [files], e quanto lo è ogni punto dello sfondo e dell'anteprima. */
+class FaceIcons(val files: Set<String>, val ground: IntArray?, val shown: IntArray?)
+
 /**
  * Una watchface aperta nei suoi pezzi (formato di EasyFace: immagini PNG e un programma Lua) per cambiarne i colori e lo
  * sfondo. Il programma resta uguale, cambiano solo i colori che ha scritti dentro.
@@ -32,7 +35,11 @@ class FaceKit private constructor(
     private val base: IntArray?,
     private val left: Int, private val top: Int,
     val width: Int, val height: Int,
+    private val icons: FaceIcons?,
 ) {
+    /** Se no, cambiando colore cambiano anche le icone. */
+    val knowsIcons get() = icons != null
+
     private class Entry(val row: Int, val name: String, val data: ByteArray)
 
     val takesPhoto get() = base != null
@@ -52,7 +59,7 @@ class FaceKit private constructor(
     /** Come verrà, in colori ARGB. */
     fun render(e: FaceEdit): IntArray {
         val tone = Tone(e, plain)
-        val out = IntArray(shown.size) { tone.of(shown[it]) }
+        val out = IntArray(shown.size) { kept(shown[it], tone, icons?.shown, it) }
         val photo = e.photo ?: return out
         val under = base ?: return out
         for (i in out.indices) {
@@ -60,7 +67,7 @@ class FaceKit private constructor(
             val over = ((distance(shown[i], under[i]) - 6) / 40f).coerceIn(0f, 1f)
             val x = i % face.width - left
             val y = i / face.width - top
-            val ground = if (x in 0 until width && y in 0 until height) lighter(photo[y * width + x], tone.of(under[i]), e.light) else tone.of(under[i])
+            val ground = if (x in 0 until width && y in 0 until height) lighter(photo[y * width + x], kept(under[i], tone, icons?.ground, y * width + x), e.light) else tone.of(under[i])
             out[i] = blend(ground, out[i], over)
         }
         return out
@@ -68,7 +75,7 @@ class FaceKit private constructor(
 
     /** Un'impronta propria per ogni modifica: l'originale resta com'è, e la stessa modifica non si installa due volte. */
     fun id(e: FaceEdit): String {
-        return id(face.id, e)
+        return id(face.id, e, knowsIcons)
     }
 
     /** Il file da installare, con il suo nome. null se qualcosa non torna. */
@@ -83,7 +90,8 @@ class FaceKit private constructor(
         for (f in files) {
             val data = when {
                 e.photo != null && f.name == BACKGROUND -> ground(f.data, e, tone)
-                f.name.endsWith(".png") -> image(f.data, tone)
+                icons != null && f.name in icons.files -> f.data
+                f.name.endsWith(".png") -> image(f.data, tone, icons?.ground.takeIf { f.name == BACKGROUND })
                 f.name.endsWith(".lua") -> code(f.data, tone)
                 else -> f.data
             } ?: return null
@@ -107,18 +115,24 @@ class FaceKit private constructor(
         return FaceFile.read(bytes + out.toByteArray()).face?.takeIf { of(it) != null }
     }
 
-    private fun image(png: ByteArray, tone: Tone): ByteArray? {
+    /** Il colore nuovo di [p], o il suo dove [mask] dice che c'è un'icona. */
+    private fun kept(p: Int, tone: Tone, mask: IntArray?, i: Int): Int {
+        val much = mask?.getOrNull(i) ?: 0
+        return if (much == 0) tone.of(p) else blend(tone.of(p), p, much / 255f)
+    }
+
+    private fun image(png: ByteArray, tone: Tone, mask: IntArray?): ByteArray? {
         if (tone.same) return png
         val b = BitmapFactory.decodeByteArray(png, 0, png.size) ?: return null
         val pixels = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
-        for (i in pixels.indices) pixels[i] = tone.of(pixels[i])
+        for (i in pixels.indices) pixels[i] = kept(pixels[i], tone, mask, i)
         return png(pixels, b.width, b.height)
     }
 
     private fun ground(png: ByteArray, e: FaceEdit, tone: Tone): ByteArray? {
         val b = BitmapFactory.decodeByteArray(png, 0, png.size)?.takeIf { it.width == width && it.height == height } ?: return null
         val pixels = IntArray(width * height).also { b.getPixels(it, 0, width, 0, 0, width, height) }
-        for (i in pixels.indices) pixels[i] = lighter(e.photo!![i], tone.of(pixels[i]), e.light)
+        for (i in pixels.indices) pixels[i] = lighter(e.photo!![i], kept(pixels[i], tone, icons?.ground, i), e.light)
         return png(pixels, width, height)
     }
 
@@ -132,8 +146,12 @@ class FaceKit private constructor(
 
     /** I colori scritti nel programma: come 0xB0C6DE, o in decimale nelle barre delle watchface di Walkly. */
     private fun code(lua: ByteArray, tone: Tone): ByteArray {
-        val text = COLOR.replace(String(lua, Charsets.ISO_8859_1)) { "0x%06X".format(tone.of(it.groupValues[1].toInt(16) or OPAQUE) and 0xFFFFFF) }
-        return PLAIN_COLOR.replace(text) { it.groupValues[1] + (tone.of(it.groupValues[2].toInt() or OPAQUE) and 0xFFFFFF) }.toByteArray(Charsets.ISO_8859_1)
+        val all = String(lua, Charsets.ISO_8859_1)
+        val kept = if (icons == null) null else CHARGE.find(all)?.range
+        val text = COLOR.replace(all) { if (kept != null && it.range.first in kept) it.value else "0x%06X".format(tone.of(it.groupValues[1].toInt(16) or OPAQUE) and 0xFFFFFF) }
+        // La carica disegnata dentro la batteria fa parte dell'icona.
+        val own = if (icons == null) null else CHARGE.find(text)?.range
+        return PLAIN_COLOR.replace(text) { if (own != null && it.range.first in own) it.value else it.groupValues[1] + (tone.of(it.groupValues[2].toInt() or OPAQUE) and 0xFFFFFF) }.toByteArray(Charsets.ISO_8859_1)
     }
 
     /**
@@ -181,9 +199,10 @@ class FaceKit private constructor(
         fun wheel(degrees: Int): Int = Color.HSVToColor(floatArrayOf(degrees % 360f, 1f, 1f)) and 0xFFFFFF
         const val WHEEL_STEP = 5
 
-        internal fun id(original: String, e: FaceEdit): String {
+        /** [icons]: con le icone lasciate com'erano, quindi un'altra watchface rispetto a prima della 1.8.5. */
+        internal fun id(original: String, e: FaceEdit, icons: Boolean): String {
             if (e.none) return original
-            val print = (listOf(original, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0) + listOfNotNull(e.paint)).hashCode()
+            val print = (listOf(original, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0) + listOfNotNull(e.paint) + if (icons) listOf("icone") else emptyList()).hashCode()
             return original.take(3) + "%06d".format(abs(print % 1_000_000))
         }
 
@@ -191,18 +210,19 @@ class FaceKit private constructor(
         private const val OPAQUE = 0xFF shl 24
         private const val VIVID = 48
         private val COLOR = Regex("\\b0x([0-9A-Fa-f]{6})\\b")
+        private val CHARGE = Regex("\\[\"k\"] = \"b\", \\[\"f\"] = \"bat\".*")
         private val PLAIN_COLOR = Regex("(\\[\"color\"] = )(\\d{1,8})\\b")
         /** Dove il programma mette il suo spazio di 336x480 sullo schermo. */
         private val PLACE = Regex("local S, OX, OY, SW, SH = [0-9.]+, (\\d+), (\\d+),")
 
         /** null se il file è fatto in un altro modo: allora si installa così com'è. */
-        fun of(face: FaceFile): FaceKit? = try {
-            read(face)
+        fun of(face: FaceFile, icons: FaceIcons? = null): FaceKit? = try {
+            read(face, icons)
         } catch (e: RuntimeException) {
             null
         }
 
-        private fun read(face: FaceFile): FaceKit? {
+        private fun read(face: FaceFile, icons: FaceIcons?): FaceKit? {
             val shown = face.preview ?: return null
             val d = face.data
             val b = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN)
@@ -226,7 +246,7 @@ class FaceKit private constructor(
 
             val place = PLACE.find(String(lua.data, Charsets.ISO_8859_1))
             val ground = rows.firstOrNull { it.name == BACKGROUND }?.data?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-            if (place == null || ground == null || face.width != 432) return FaceKit(face, rows, shown, null, 0, 0, 0, 0)
+            if (place == null || ground == null || face.width != 432) return FaceKit(face, rows, shown, null, 0, 0, 0, 0, icons)
             val (left, top) = place.destructured.toList().map { it.toInt() }
             val base = IntArray(shown.size) { OPAQUE }
             val line = IntArray(ground.width)
@@ -240,7 +260,7 @@ class FaceKit private constructor(
             }
             // Su uno sfondo chiaro la foto non si vedrebbe.
             val dark = bright / 3 / (ground.width * ground.height) < 90
-            return FaceKit(face, rows, shown, base.takeIf { dark }, left, top, ground.width, ground.height)
+            return FaceKit(face, rows, shown, base.takeIf { dark }, left, top, ground.width, ground.height, icons)
         }
 
         private fun distance(a: Int, b: Int) = maxOf(abs((a shr 16 and 255) - (b shr 16 and 255)), abs((a shr 8 and 255) - (b shr 8 and 255)), abs((a and 255) - (b and 255)))

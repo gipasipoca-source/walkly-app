@@ -36,6 +36,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Una voce della barra in basso. */
 class Tab(val label: String, val icon: String)
@@ -88,6 +92,8 @@ fun Shell(
     onRefresh: (() -> Unit)? = null,
     /** Un pulsante sempre visibile sopra alla barra; null = nessuno. */
     action: Pair<String, () -> Unit>? = null,
+    /** Da dove si comincia, in pixel: tornando indietro è il punto lasciato. */
+    start: Int = 0,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val titleIn = remember { Animatable(1f) }
@@ -97,7 +103,12 @@ fun Shell(
     LaunchedEffect(page) {
         if (shown == page) return@LaunchedEffect
         shown = page
-        scroll.scrollTo(0)
+        if (start > 0) {
+            // La pagina può essere ancora corta: i suoi dati arrivano poco dopo.
+            withFrameNanos { }
+            withTimeoutOrNull(2_000L) { snapshotFlow { scroll.maxValue }.first { it >= start } }
+        }
+        scroll.scrollTo(start)
         titleIn.snapTo(0f)
         titleIn.animateTo(1f, tween(240, easing = EaseOut))
     }

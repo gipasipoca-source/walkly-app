@@ -9,9 +9,7 @@ import android.net.Uri
 import androidx.compose.runtime.remember
 import kotlin.math.ceil
 import java.io.IOException
-import kotlinx.coroutines.flow.first
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot as Reading
 import androidx.activity.result.PickVisualMediaRequest
 import android.graphics.Rect
 import android.graphics.ImageDecoder
@@ -59,8 +57,6 @@ import it.valori.walkly.ui.Icons
 import it.valori.walkly.ui.LocalText
 import it.valori.walkly.ui.FaceFileScreen
 import it.valori.walkly.ui.FacesScreen
-import it.valori.walkly.ui.GALLERY_STEP
-import it.valori.walkly.ui.GalleryScreen
 import it.valori.walkly.ui.HealthScreen
 import it.valori.walkly.ui.GuideScreen
 import it.valori.walkly.ui.NoticesScreen
@@ -78,7 +74,7 @@ import it.valori.walkly.ui.sportName
 import it.valori.walkly.ui.str
 import it.valori.walkly.watch.FaceEdit
 import it.valori.walkly.watch.FaceFile
-import it.valori.walkly.watch.FaceGallery
+import it.valori.walkly.watch.OwnFaces
 import it.valori.walkly.watch.FaceKit
 import it.valori.walkly.watch.FaceSources
 import it.valori.walkly.watch.WatchFace
@@ -209,18 +205,14 @@ class MainActivity : ComponentActivity() {
     private var faceFile by mutableStateOf<FaceFile?>(null)
     private var faceProblem by mutableStateOf<Int?>(null)
     private var facePicked by mutableIntStateOf(0)
-    // Quella aperta dalla galleria; null se è un file del telefono.
-    private var faceEntry by mutableStateOf<FaceGallery.Entry?>(null)
-    private var facePercent by mutableStateOf<Int?>(null)
+    // Una di quelle di Walkly; null se è un file del telefono.
+    private var faceEntry by mutableStateOf<OwnFaces.Entry?>(null)
     private var faceKit by mutableStateOf<FaceKit?>(null)
     private var facePhoto by mutableStateOf<IntArray?>(null)
     private var faceJob: Job? = null
     /** La watchface già sull'orologio di cui si cambia il colore, e com'era; null = se ne sceglie una nuova. */
     private var faceAgain by mutableStateOf<Pair<WatchFace, FaceEdit>?>(null)
     private var faceSources by mutableStateOf<Map<String, FaceSources.Source>>(emptyMap())
-    private var galleryGroup by mutableStateOf(FaceGallery.Group.SCENIC)
-    private var galleryCount by mutableIntStateOf(GALLERY_STEP)
-    private var galleryAt = 0
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) readPhoto(uri) }
     private val pickFace = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) readFace(uri) }
 
@@ -245,7 +237,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             WalklyTheme(theme, lang) {
-                // 0 = Passi, 1 = Dettagli, 2 = Dati da Health Connect (da Passi o Dettagli), 3 = Orologio, 4 = Notifiche, 5 = Meteo (da Orologio), 6 = Allenamenti, 7 = un allenamento, 8 = avvio (da Allenamenti), 9 = guida al collegamento (da Dettagli), 10 = Sveglie, 11 = una sveglia, 12 = informazioni (da Dettagli), 13 = watchface (da Orologio), 14 = un file di watchface (da 13), 15 = cosa misura l'orologio (da Orologio), 16 = cronologia (da Passi), 17 = un suo giorno, 18 = galleria di watchface (da Watchface)
+                // 0 = Passi, 1 = Dettagli, 2 = Dati da Health Connect (da Passi o Dettagli), 3 = Orologio, 4 = Notifiche, 5 = Meteo (da Orologio), 6 = Allenamenti, 7 = un allenamento, 8 = avvio (da Allenamenti), 9 = guida al collegamento (da Dettagli), 10 = Sveglie, 11 = una sveglia, 12 = informazioni (da Dettagli), 13 = watchface (da Orologio), 14 = un file di watchface (da 13), 15 = cosa misura l'orologio (da Orologio), 16 = cronologia (da Passi), 17 = un suo giorno
                 var page by rememberSaveable { mutableIntStateOf(0) }
                 var tab by rememberSaveable { mutableIntStateOf(0) }
                 var alarmId by rememberSaveable { mutableIntStateOf(0) }
@@ -259,6 +251,8 @@ class MainActivity : ComponentActivity() {
                 val openWorkout = { w: Workout -> workoutKey = w.key; page = 7 }
                 val openWatch = { lookForWatch(); tab = 3; page = 3 }
                 val scroll = rememberScrollState()
+                val trail = remember { Trail() }
+                val start = remember(page) { trail.open(page, Reading.withoutReadObservation { scroll.value }) }
                 val watch by WatchLink.state.collectAsState()
                 val update by Updater.state.collectAsState()
                 // Finita una lettura dello storico, schermate e widget si aggiornano.
@@ -271,7 +265,8 @@ class MainActivity : ComponentActivity() {
                 // Si modifica solo la pagina Passi: andando altrove la modifica finisce.
                 LaunchedEffect(page) { if (page != 0) editing = false }
                 BackHandler(page != 0 || editing) {
-                    if (page == 0) editing = false else if (page == 14) page = if (faceEntry != null && faceAgain == null) 18 else 13 else if (page == 18) page = 13 else if (page == 17) page = 16 else if (page !in TABS) page = tab else { page = 0; tab = 0 }
+                    trail.back = page != 0
+                    if (page == 0) editing = false else if (page == 14) page = 13 else if (page == 17) page = 16 else if (page !in TABS) page = tab else { page = 0; tab = 0 }
                 }
                 val title = when (page) {
                     0 -> str(R.string.app_name)
@@ -286,7 +281,6 @@ class MainActivity : ComponentActivity() {
                     12 -> str(R.string.about)
                     13 -> str(R.string.faces)
                     14 -> faceAgain?.first?.name?.ifEmpty { null } ?: faceEntry?.name ?: str(R.string.faces_new)
-                    18 -> str(R.string.gallery)
                     15 -> str(R.string.health)
                     16 -> str(R.string.diary)
                     17 -> Format.dayLong(LocalText.current, LocalDate.ofEpochDay(diaryDay))
@@ -303,6 +297,7 @@ class MainActivity : ComponentActivity() {
                         listOf(Tab(str(R.string.tab_steps), Icons.STEPS), Tab(str(R.string.workouts), Icons.WORKOUTS), Tab(str(R.string.alarms), Icons.ALARM), Tab(str(R.string.watch), Icons.WATCH), Tab(str(R.string.tab_details), Icons.DETAILS)),
                         TABS.indexOf(tab), scroll, { if (TABS[it] == 3) openWatch() else { tab = TABS[it]; page = tab } },
                         refreshing = reading, onRefresh = if (page in TABS && !editing) ::refreshAll else null,
+                        start = start,
                         action = if (page == 0 && editing) str(R.string.cards_done) to { editing = false } else null,
                     ) {
                         val data = Access.entries.filter { it != Access.BACKGROUND }
@@ -358,34 +353,16 @@ class MainActivity : ComponentActivity() {
                                 LaunchedEffect(watch.faces) { watch.faces?.let { all -> faceSources = withContext(Dispatchers.IO) { FaceSources.find(applicationContext, all) } } }
                                 FacesScreen(
                                 watch, onAsk = { WatchLink.askFaces() }, onWatch = openWatch, onPick = WatchLink::face, onRemove = WatchLink::removeFace,
-                                onGallery = { galleryAt = 0; page = 18 }, onFile = ::chooseFace,
-                                onLink = { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) },
+                                onFile = ::chooseFace,
                                 colorable = faceSources.keys, onColor = ::recolor,
-                                own = FaceGallery.OWN, preview = { FaceGallery.preview(applicationContext, it) }, onOwn = ::openFace,
+                                own = OwnFaces.ALL, preview = { OwnFaces.preview(applicationContext, it) }, onOwn = ::openFace,
                                 )
                             }
                             14 -> FaceFileScreen(
                                 watch, faceFile, faceProblem, ::chooseFace, ::installFace, onList = { page = 13 },
-                                faceKit, facePercent, faceAgain?.let { (face, _) -> { recolor(face) } } ?: faceEntry?.let { e -> { openFace(e) } },
-                                facePhoto, onPhoto = ::choosePhoto, onNoPhoto = { facePhoto = null }, again = faceAgain?.second,
+                                faceKit, fromFile = faceEntry == null && faceAgain == null,
+                                photo = facePhoto, onPhoto = ::choosePhoto, onNoPhoto = { facePhoto = null }, again = faceAgain?.second,
                             )
-                            18 -> {
-                                val all = remember { FaceGallery.list(applicationContext) }
-                                // Tornando da una watchface si riparte da dove si era.
-                                LaunchedEffect(Unit) {
-                                    if (galleryAt > 0) {
-                                        snapshotFlow { scroll.maxValue }.first { it >= galleryAt }
-                                        withFrameNanos { }
-                                        scroll.scrollTo(galleryAt)
-                                    }
-                                }
-                                GalleryScreen(
-                                    all, galleryGroup, { galleryGroup = it; galleryCount = GALLERY_STEP }, galleryCount, { galleryCount += GALLERY_STEP },
-                                    preview = { FaceGallery.preview(applicationContext, it) },
-                                    onOpen = { galleryAt = scroll.value; openFace(it) },
-                                    onLink = { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) },
-                                )
-                            }
                             15 -> HealthScreen(
                                 watch, onWatch = openWatch, onHeart = { WatchLink.heart(it) }, onStress = { WatchLink.stressAllDay(it) },
                                 onRelax = { WatchLink.relax(it) }, onOxygen = { WatchLink.oxygenMode(it) },
@@ -411,7 +388,7 @@ class MainActivity : ComponentActivity() {
                                 onOpen = { alarmId = it?.id ?: 0; page = 11 }, onChange = WatchLink::alarm,
                             )
                             11 -> AlarmScreen(
-                                watch, alarmId, onChange = { before, after -> WatchLink.alarm(before, after) }, onBack = { page = 10 },
+                                watch, alarmId, onChange = { before, after -> WatchLink.alarm(before, after) }, onBack = { trail.back = true; page = 10 },
                             )
                             6 -> WorkoutsScreen(
                                 if (watchKey) watch else null, workouts, openWorkout,
@@ -711,7 +688,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Apre la pagina di una nuova watchface. false durante un invio: resta in vista quella che sta partendo. */
-    private fun newFace(entry: FaceGallery.Entry?): Boolean {
+    private fun newFace(entry: OwnFaces.Entry?): Boolean {
         if (WatchLink.state.value.faceInstall?.busy == true) {
             facePicked++
             return false
@@ -725,40 +702,31 @@ class MainActivity : ComponentActivity() {
         faceKit = null
         facePhoto = null
         faceProblem = null
-        facePercent = null
         facePicked++
         return true
     }
 
-    /** Scarica una watchface della galleria. */
-    private fun openFace(e: FaceGallery.Entry) {
+    /** Apre una watchface di Walkly. */
+    private fun openFace(e: OwnFaces.Entry) {
         if (!newFace(e)) return
-        if (e.asset == null) facePercent = 0
-        faceJob = lifecycleScope.launch {
-            try {
-                val data = FaceGallery.download(applicationContext, e) { facePercent = it }
-                show(withContext(Dispatchers.Default) { FaceFile.read(data) })
-            } catch (x: IOException) {
-                faceProblem = R.string.gallery_failed
-            }
-        }
+        faceJob = lifecycleScope.launch { show(withContext(Dispatchers.IO) { FaceFile.read(OwnFaces.read(applicationContext, e)) }) }
     }
 
     /** Riparte dall'originale di una watchface già installata, con le modifiche che ha. */
     private fun recolor(face: WatchFace) {
         val source = faceSources[face.id] ?: return
-        if (!newFace(source.gallery)) return
+        if (!newFace(source.own)) return
         faceAgain = face to source.edit
-        if (source.gallery?.asset == null && source.gallery != null) facePercent = 0
         faceJob = lifecycleScope.launch {
-            try {
-                val data = source.gallery?.let { e -> FaceGallery.download(applicationContext, e) { facePercent = it } } ?: withContext(Dispatchers.IO) { source.file!!.readBytes() }
-                val read = withContext(Dispatchers.Default) { FaceFile.read(data) }
-                facePhoto = withContext(Dispatchers.IO) { read.face?.let(FaceKit::of)?.let(source::photo) }
-                show(read)
-            } catch (x: IOException) {
-                faceProblem = if (source.gallery != null) R.string.gallery_failed else R.string.faces_unreadable
+            val read = withContext(Dispatchers.IO) {
+                try {
+                    FaceFile.read(source.own?.let { OwnFaces.read(applicationContext, it) } ?: source.file!!.readBytes())
+                } catch (x: IOException) {
+                    null
+                }
             }
+            facePhoto = withContext(Dispatchers.IO) { read?.face?.let { FaceKit.of(it) }?.let(source::photo) }
+            show(read)
         }
     }
 
@@ -772,7 +740,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private suspend fun show(read: FaceFile.Result?) {
-        faceKit = withContext(Dispatchers.Default) { read?.face?.let(FaceKit::of) }
+        faceKit = withContext(Dispatchers.Default) { read?.face?.let { FaceKit.of(it, OwnFaces.icons(applicationContext, it.id)) } }
         faceFile = read?.face
         faceProblem = when (read?.problem) {
             null -> if (read == null) R.string.faces_unreadable else null
@@ -859,4 +827,20 @@ class MainActivity : ComponentActivity() {
         miles, { miles = it; Settings.setMiles(this, it); StepsWidget.updateAll(this) },
         opacity, { opacity = it; Settings.setOpacity(this, it); StepsWidget.updateAll(this) },
     )
+}
+
+/** Dove si era in ogni pagina: tornando indietro si riparte da lì, aprendone una nuova dall'inizio. */
+private class Trail {
+    private val spots = HashMap<Int, Int>()
+    private var last: Int? = null
+    var back = false
+
+    /** Si apre [page] mentre quella di prima è scorsa di [at]: dove cominciare. */
+    fun open(page: Int, at: Int): Int {
+        last?.let { spots[it] = at }
+        last = page
+        val start = if (back) spots[page] ?: 0 else 0
+        back = false
+        return start
+    }
 }

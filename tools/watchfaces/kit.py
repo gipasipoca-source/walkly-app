@@ -1,6 +1,6 @@
 """Disegna i pezzi di una watchface e li impacchetta nel file .face del Redmi Watch 6."""
 import io, os, struct, hashlib
-from PIL import Image, ImageDraw, ImageFont, ImageChops
+from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageFilter
 
 W, H, SS = 432, 514, 4
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,6 +10,8 @@ MONTHS = ["GENNAIO", "FEBBRAIO", "MARZO", "APRILE", "MAGGIO", "GIUGNO", "LUGLIO"
 
 def rgb(c): return (c >> 16 & 255, c >> 8 & 255, c & 255)
 def font(name, size): return ImageFont.truetype(f"/usr/share/fonts/truetype/jetbrains-mono/{name}.ttf" if name.startswith("JetBrains") else f"/usr/share/fonts/truetype/liberation/{name}.ttf" if name.startswith("Liberation") else f"{FONTS}{name}.otf", size)
+
+def few(m): return m.point(lambda v: (v + 8) // 17 * 17)  # sedici trasparenze bastano ai bordi e pesano meno
 
 class Hex(int):
     """un colore: nel programma resta scritto 0xRRGGBB, così Walkly lo sa cambiare"""
@@ -23,7 +25,10 @@ def tint(mask, color):
 
 ICONS = Image.open(os.path.join(HERE, "icons.png")).convert("RGBA")
 NAMES = open(os.path.join(HERE, "icons.txt")).read().split()
-def icon(name, size, color=None):
+def mark(im): im.icon = True; return im  # le icone tengono il loro colore quando Walkly ricolora: vedi icone.py
+
+def icon(name, size, color=None): return mark(paint_icon(name, size, color))
+def paint_icon(name, size, color):
     i = NAMES.index(name); c = ICONS.crop((i * 256, 0, i * 256 + 256, 256))
     if color is not None: return tint(c.getchannel("A").resize((size, size), Image.LANCZOS), color)
     # senza aloni scuri: si rimpicciolisce con la trasparenza già moltiplicata
@@ -41,7 +46,10 @@ class Face:
     def __init__(self, key, title, ident, editable=True):
         self.key, self.title, self.id, self.editable = key, title, ident, editable
         self.files, self.styles, self.layout = {}, {}, []
+        self.marks, self.spots = {}, []  # immagini che sono icone; icone disegnate nello sfondo
+        self.split = 167990213 <= int(ident) < 167990300  # dalla tredicesima in poi nessuna icona sta nello sfondo
         self.early = self.custom = ""
+        self.calm = 0  # passo dei colori nella sola anteprima, per gli sfondi sfumati che pesano troppo
         self.big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255)); self.d = ImageDraw.Draw(self.big)
 
     # -- sfondo, in misure dello schermo
@@ -63,14 +71,17 @@ class Face:
         self.d.text((x * SS, y * SS + cap / 2), s, font=f, fill=rgb(color) + (255,), anchor={"l": "ls", "c": "ms", "r": "rs"}[a])
         return f.getlength(s) / SS
     def icon(self, name, x, y, size, color=None):
-        self.big.alpha_composite(icon(name, size * SS, color), (round((x) * SS), round((y - size / 2) * SS)))
+        if self.split: return self.run(x, y, "l", dict(file=self.sprite(icon(name, size, color))))
+        self.spots.append([x, round(y - size / 2), size, size + 1]); self.big.alpha_composite(icon(name, size * SS, color), (round((x) * SS), round((y - size / 2) * SS)))
     def ground(self): return self.big.convert("RGB").resize((W, H), Image.LANCZOS)
 
     # -- pezzi
     def add(self, im, name=None):
         data = im if isinstance(im, bytes) else png(im)
         name = name or "a" + hashlib.sha1(data).hexdigest()[:8] + ".png"
-        self.files["lua/" + name] = data; return name
+        self.files["lua/" + name] = data
+        if getattr(im, "icon", False): self.marks[name] = im
+        return name
     def word(self, s, fnt, size, color, width=None):
         f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1] / SS
         half = int(cap * 0.5 + size * 0.36) + 2; pad = 3 + size // 12
@@ -82,6 +93,15 @@ class Face:
         f = font(fnt, size * SS); wide = max(f.getlength(c) for c in "0123456789") / SS * tight
         self.styles[name] = {c: self.word(c, fnt, size, color, wide if c.isdigit() else None) for c in chars}
         return name
+    def neon(self, s, fnt, size, color, width=None):
+        """scritta al neon: tubo chiaro con l'alone del suo colore"""
+        f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1] / SS; pad = 10 + size // 7; half = int(cap / 2 + size * .3) + pad
+        adv = f.getlength(s) / SS; w = round(width or adv); z = (w + 2 * pad, 2 * half); m = Image.new("L", (z[0] * SS, z[1] * SS), 0)
+        ImageDraw.Draw(m).text(((pad + (w - adv) / 2) * SS, (half + cap / 2) * SS), s, font=f, fill=255, anchor="ls"); m = m.resize(z, Image.LANCZOS)
+        return (self.add(glow(m, color, size)), w, pad, z[1])
+    def neons(self, name, fnt, size, color, chars="0123456789-.,h:"):
+        f = font(fnt, size * SS); wide = max(f.getlength(c) for c in "0123456789") / SS
+        self.styles[name] = {c: self.neon(c, fnt, size, color, wide if c.isdigit() else None) for c in chars}
     def sprite(self, im): return (self.add(im), im.width, 0, im.height)
     def run(self, x, y, a, *parts, need=None):
         out, n = [], 0; first = None
@@ -109,11 +129,12 @@ class Face:
     def track(self, cx, cy, r, t, color, a0=-90, span=360):
         m = arc(2 * r * SS, r * SS, t * SS, a0, span, 1)
         self.big.paste(rgb(color) + (255,), (round((cx - r) * SS), round((cy - r) * SS)), m)
-    def hand(self, f, cx, cy, painter):
+    def hand(self, f, cx, cy, painter, color=None):
         """60 disegni già girati; painter(d, s) disegna la lancetta verso l'alto intorno a (0, 0) con scala s"""
         N = 400; m = Image.new("RGBA", (N * SS, N * SS)); painter(m, N * SS // 2, SS); files = []
         for i in range(60):
             r = m.rotate(-6 * i, Image.BICUBIC).convert("RGBa").resize((N, N), Image.LANCZOS).convert("RGBA"); b = r.getbbox(); r = r.crop(b)
+            if color is not None: r = tint(few(r.getchannel("A")), color)  # tinta unica: file molto più piccoli
             files.append((self.add(r), cx - N // 2 + b[0], cy - N // 2 + b[1]))
         self.layout.append(dict(k="h", f=f, first=files[0][0], files=files))
 
@@ -125,8 +146,15 @@ class Face:
         data = "local STYLES = " + lua(self.styles) + "\nlocal LAYOUT = {\n" + "".join("    " + lua(e) + ",\n" for e in self.layout) + "}"
         for k, v in {"TITLE": self.title, "PLACE": place, "DATA": data, "EARLY": self.early or 'img("bg.png", 0, 0)', "CUSTOM": self.custom}.items():
             code = code.replace(f"@{k}@", v)
+        if self.calm and preview: preview = preview.convert("RGB").point(lambda v: min(255, (v + self.calm // 2) // self.calm * self.calm))
         files = dict(self.files); files["lua/main.lua"] = code.encode()
         return pack(self.title, self.id, dict(sorted(files.items())), preview or Image.new("RGB", (W, H)))
+
+def glow(m, color, size):
+    """m: disegno in scala di grigi con il margine per l'alone"""
+    a = max(3, size / 11); far = m.filter(ImageFilter.GaussianBlur(a)).point(lambda v: min(255, int(v * 1.0))); near = m.filter(ImageFilter.GaussianBlur(a / 3)).point(lambda v: min(255, int(v * .9)))
+    im = Image.new("RGBA", m.size, rgb(color) + (0,)); im.alpha_composite(tint(far, color)); im.alpha_composite(tint(near, color))
+    im.alpha_composite(tint(m, sum(round(c + (255 - c) * .72) << s for c, s in zip(rgb(color), (16, 8, 0))))); return im
 
 def arc(s, r, t, a0, span, q=SS):
     import math

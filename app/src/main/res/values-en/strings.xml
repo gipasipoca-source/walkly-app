@@ -102,7 +102,7 @@
     <string name="w_state">of %1$s</string>
     <string name="w_time">data from %1$s</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_text">Walkly reads steps, distance, active calories, workouts, sleep, heart rate and blood oxygen written by Mi Fitness and, if you use it, Better Mi Fitness Sync from Health Connect, only to show them in the app and in the widget. It also reads the steps counted by the phone, if you leave them on.\n\nIf you connect the watch directly, Walkly receives heart rate, battery, steps, distance, calories, sleep, stress, blood oxygen and workouts with their route over Bluetooth. It keeps a copy in its private storage: hourly readings for 35 days, daily totals and workouts until you uninstall the app. It sends the watch the time, the language, the phone model and, if you turn them on, the weather, the alarms you set and the notifications you choose, without storing their text. The watch key stays encrypted on the phone. While the watch link is active Walkly also remembers for 35 days the times when the phone screen was on, only to estimate sleep. Weight and height, if you enter them, are used only to estimate distance and calories and stay on the phone.\n\nThe data stays on the phone: Walkly sends it to no one and has no accounts, ads or usage tracking.\n\nThe Internet is used to check for and download updates, for weather, if you turn it on, for the workout map, for the watch face gallery and to find the watch key, if you choose the automatic way. Open-Meteo.com receives the city you choose or your precise location. Aviationweather.gov receives only the request for the worldwide list of weather stations, without your location. OpenStreetMap receives the area of the map you open, not the route. GitHub receives the request for the watch faces you open in the gallery and the one for updates, about every hour, with nothing about you or your phone: you can turn the automatic check off in Details. Xiaomi receives the sign-in you make in the browser: Walkly does not see your password and forgets the permission as soon as the key is found. None of them receives any other watch data.\n\nYou can remove the permissions at any time in Health Connect.</string>
+    <string name="privacy_text">Walkly reads steps, distance, active calories, workouts, sleep, heart rate and blood oxygen written by Mi Fitness and, if you use it, Better Mi Fitness Sync from Health Connect, only to show them in the app and in the widget. It also reads the steps counted by the phone, if you leave them on.\n\nIf you connect the watch directly, Walkly receives heart rate, battery, steps, distance, calories, sleep, stress, blood oxygen and workouts with their route over Bluetooth. It keeps a copy in its private storage: hourly readings for 35 days, daily totals and workouts until you uninstall the app. It sends the watch the time, the language, the phone model and, if you turn them on, the weather, the alarms you set and the notifications you choose, without storing their text. The watch key stays encrypted on the phone. While the watch link is active Walkly also remembers for 35 days the times when the phone screen was on, only to estimate sleep. Weight and height, if you enter them, are used only to estimate distance and calories and stay on the phone.\n\nThe data stays on the phone: Walkly sends it to no one and has no accounts, ads or usage tracking.\n\nThe Internet is used to check for and download updates, for weather, if you turn it on, for the workout map and to find the watch key, if you choose the automatic way. Open-Meteo.com receives the city you choose or your precise location. Aviationweather.gov receives only the request for the worldwide list of weather stations, without your location. OpenStreetMap receives the area of the map you open, not the route. GitHub receives the request for updates, about every hour, with nothing about you or your phone: you can turn the automatic check off in Details. Xiaomi receives the sign-in you make in the browser: Walkly does not see your password and forgets the permission as soon as the key is found. None of them receives any other watch data.\n\nYou can remove the permissions at any time in Health Connect.</string>
     <string name="none_today">Today\'s steps not received yet\n%1$s: %2$s</string>
     <string name="not_yet">Not received yet</string>
     <string name="no_data_week">This data has not arrived in the last 7 days</string>
@@ -470,11 +470,10 @@
     <string name="faces_own">Walkly watch faces</string>
     <string name="faces_own_note">They are already in the app. Tap one to choose its color and install it. Their text is in Italian.</string>
     <string name="faces_more">More watch faces</string>
-    <string name="faces_more_note">Download a .face file for the Redmi Watch 6 from one of the collections below, then choose it here. They are made by enthusiasts, not by Xiaomi or Walkly.</string>
+    <string name="faces_more_note">Choose a .face file for the Redmi Watch 6 that is already on your phone.</string>
     <string name="faces_file">Choose the file</string>
     <string name="faces_file_other">Choose another file</string>
     <string name="faces_file_reading">Checking the file…</string>
-    <string name="faces_site2">12 for Redmi Watch 6</string>
     <string name="faces_new">New watch face</string>
     <string name="faces_preview">Preview of %1$s</string>
     <string name="faces_size">%1$s MB</string>
@@ -594,21 +593,6 @@
     <string name="diary_no_detail">There are no hour by hour readings for this day.</string>
     <string name="diary_before">‹ Day before</string>
     <string name="diary_after">Day after ›</string>
-    <string name="gallery">Gallery</string>
-    <string name="gallery_open">Open the gallery</string>
-    <string name="gallery_intro">97 free watch faces for the Redmi Watch 6, with previews. You can change their colors before installing them.</string>
-    <string name="gallery_scenic">Scenic</string>
-    <string name="gallery_retro">Retro</string>
-    <string name="gallery_modern">Modern</string>
-    <string name="gallery_gaming">Gaming</string>
-    <string name="gallery_fitness">Fitness</string>
-    <string name="gallery_more">Show more</string>
-    <string name="gallery_note">Designed by Hassan Shakil and shared under the MIT license: they are not made by Xiaomi. Previews and files come from GitHub only when you open them.</string>
-    <string name="gallery_author">See the project on GitHub</string>
-    <string name="gallery_no_preview">No preview available</string>
-    <string name="gallery_loading">Downloading the watch face: %1$d%%</string>
-    <string name="gallery_failed">The watch face could not be downloaded. Check your connection and try again.</string>
-    <string name="gallery_again">Try again</string>
     <string name="faces_remove">Uninstall</string>
     <string name="faces_remove_title">Uninstall this watch face?</string>
     <string name="faces_remove_text">%1$s will be removed from the watch. To get it back you will need to install it again.</string>
@@ -617,7 +601,7 @@
     <string name="face_edit">Customize</string>
     <string name="face_hue">Color</string>
     <string name="face_original">original</string>
-    <string name="faces_color_note">Use Color to give another color to a watch face already installed. Where it does not appear, as with the system ones, Walkly does not have the original file: if you installed it from a file, choose it again below.</string>
+    <string name="faces_color_note">Use Color to give another color to a watch face already installed. Where it does not appear, Walkly does not have the original file.</string>
     <string name="face_again_note">Pick the new color and install it. It is added to the watch as a new watch face: the previous one stays until you uninstall it from the list.</string>
     <string name="tint_own">custom</string>
     <string name="tint_white">white</string>
@@ -633,7 +617,8 @@
     <string name="face_photo_other">Change photo</string>
     <string name="face_photo_none">Remove the photo</string>
     <string name="face_photo_bad">This photo cannot be opened</string>
-    <string name="face_reset">Back to the original</string>
+    <string name="try_again">Try again</string>
+    <string name="face_icons_note">Walkly does not know which parts of this watch face are icons: they change color too.</string>
     <string name="face_edit_note">The photo stays on the phone and on the watch.</string>
     <string name="face_edit_no_photo">The background of this one cannot be replaced.</string>
     <string name="face_fixed">This watch face can only be installed as it is.</string>
@@ -669,7 +654,6 @@
     <string name="key_auto">Automatic</string>
     <string name="key_auto_text">Sign in to your Xiaomi account in the browser and Walkly finds the key by itself. Only Xiaomi sees your password.</string>
     <string name="key_manual">By hand</string>
-    <string name="about_faces">Watch faces by Hassan Shakil</string>
     <string name="data">Data</string>
     <string name="app_updates">Updates</string>
     <string name="update_current">Current version %1$s</string>
@@ -776,6 +760,13 @@
     <string-array name="news_1_8_2">
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
+    </string-array>
+    <string-array name="news_1_8_5">
+        <item>Six more Walkly watch faces: Quarzo, Resina, Giornata, Neon, Classica and Pixel. Now there are eighteen.</item>
+        <item>Watch face colors now include Original: it brings back the starting colors, also for the faces already installed.</item>
+        <item>Going back returns to the point where you left the page.</item>
+        <item>When you change color, the icons of Walkly watch faces keep their own.</item>
+        <item>The gallery of watch faces downloaded from GitHub is gone. The ones already on your watch stay.</item>
     </string-array>
     <string-array name="news_1_8_4">
         <item>Twelve watch faces drawn for Walkly, already in the app. Their text is in Italian.</item>
