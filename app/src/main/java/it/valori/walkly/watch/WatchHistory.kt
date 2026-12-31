@@ -188,6 +188,9 @@ class Today(
 /** Sotto quest'ora e mezza, in secondi, una pausa non divide la notte. */
 internal const val PAUSE = 90 * 60L
 
+/** In minuti. Senza misure per meno di così l'orologio può essere al polso lo stesso. */
+private const val SILENT = 20L
+
 /** Con meno minuti di così la notte non è il sonno principale: chi dorme di giorno. */
 private const val SHORT_NIGHT = 180
 
@@ -358,6 +361,40 @@ internal class WatchData {
             stages.sortedBy { it.first }.takeIf { all -> all.all { it.first in start - 7200..end + 7200 } }.orEmpty())
     }
 
+    /** I minuti con una misura che l'orologio fa solo al polso, in ordine. */
+    private val measured: List<Long> by lazy {
+        (minutes.filterValues { it.bpm != null || it.spo2 != null || it.stress != null }.keys + (heart.keys + spo2.keys + stress.keys).map { it / 60 }).distinct().sorted()
+    }
+
+    /**
+     * Fermo su un tavolo l'orologio può segnare un sonno. Lo tradisce il silenzio: nessun battito né ossigeno molto più a lungo
+     * di quanto passa di solito fra due misure. Se i dati di quel momento non sono ancora arrivati, o l'orologio non misura
+     * il battito, non si può dire e il sonno resta.
+     */
+    private val unworn: Set<Sleep> by lazy { sleeps.filter { !worn(it) }.toSet() }
+
+    private fun worn(s: Sleep): Boolean {
+        val from = s.start / 60
+        val to = s.end / 60
+        val latest = minutes.keys.maxOrNull() ?: return true
+        if (latest < to) return true
+        val before = measured.filter { it in from - 24 * 60 until from }
+        if (before.isEmpty()) return true
+        val gaps = before.zipWithNext { a, b -> b - a }.sorted()
+        val usual = if (gaps.size < 12) 30 else gaps[gaps.size * 3 / 4]
+        // Le pause fra una misura e l'altra che toccano il sonno; l'ultima arriva fin dove ci sono dati.
+        val stops = listOf(before.last()) + measured.filter { it in from..to } + (measured.firstOrNull { it > to } ?: latest)
+        val (a, b) = stops.zipWithNext().maxBy { (a, b) -> minOf(b, to) - maxOf(a, from) }
+        val silent = minOf(b, to) - maxOf(a, from)
+        // Può averlo tolto poco dopo l'inizio, o rimesso poco prima della fine.
+        return b - a < maxOf(SILENT, usual * 3) || silent * 2 < to - from || to - from - silent >= SILENT
+    }
+
+    /** I minuti dei sonni scartati, per notte: servono a toglierli anche dalla cronologia già salvata. */
+    private fun dropped(zone: ZoneId): Map<LocalDate, Double> = unworn.groupBy { s ->
+        HealthRepository.nightOf(local(s.start, zone), local(s.end, zone)) ?: day(s.end, zone)
+    }.mapValues { (_, all) -> all.sumOf { it.minutes }.toDouble() }
+
     /**
      * Lo stesso sonno può arrivare in più file, anche presi a metà notte: ne resta uno, il più lungo. Fra quelli lunghi quasi
      * uguali vale quello con i minuti dormiti. Ogni sonno con la sua notte, dal primo; null = riposo del pomeriggio.
@@ -365,7 +402,7 @@ internal class WatchData {
      * Chi dorme di giorno può trovarsi il sonno diviso dall'orologio in tanti riposi: senza una vera notte si contano tutti.
      */
     private fun recorded(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
-        val left = sleeps.toMutableList()
+        val left = sleeps.filterNot { it in unworn }.toMutableList()
         val kept = ArrayList<Sleep>()
         while (left.isNotEmpty()) {
             val longest = left.maxBy { it.end - it.start }
@@ -519,6 +556,7 @@ internal class WatchData {
         val tension = manual(stress)
         val sports = workouts.groupBy { day(it.start, zone) }
         val nights = nights(zone)
+        val dropped = dropped(zone)
         return base.map { b ->
             val d = b.date
             val slept = nights[d]?.over(b.sleep)
@@ -553,6 +591,7 @@ internal class WatchData {
                 air.takeIf { it.isNotEmpty() }?.average() ?: b.spo2,
                 addMeters != null, addKcal != null, walk != null && !(active != null && walk == 0.0),
                 slept?.estimated == true,
+                falseSleep = dropped[d],
             )
         }
     }

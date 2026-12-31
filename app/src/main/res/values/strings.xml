@@ -760,4 +760,8 @@
     <string-array name="news_1_8_1">
         <item>Il tema Sportivo segue il chiaro o lo scuro di Android: ora ha anche la versione chiara.</item>
     </string-array>
+    <string-array name="news_1_8_2">
+        <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
+        <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
 </resources>

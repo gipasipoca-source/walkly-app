@@ -83,12 +83,13 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
     if (empty) {
         val why = when {
             loading -> str(R.string.reading)
-            past && today?.sleep?.estimated != true -> str(R.string.diary_no_detail)
+            past && (!asleep || night == null) -> str(R.string.diary_no_detail)
             !asleep -> str(R.string.no_data_today)
             slept == null -> str(R.string.no_night)
-            guessed -> Format.duration(slept) + " · " + str(R.string.estimate) +
-                if (today!!.sleep!!.parts.isEmpty()) "\n" + str(R.string.day_range, hour(night!!.first), hour(night.last)) else ""
-            else -> Format.duration(slept) + "\n" + str(R.string.no_stages)
+            else -> Format.duration(slept) + (if (guessed) " · " + str(R.string.estimate) else "") +
+                // Se i sonni sono più d'uno gli orari sono nell'elenco sotto.
+                (if (night != null && today?.sleep?.parts.isNullOrEmpty()) (if (guessed) "\n" else " · ") + str(R.string.day_range, hour(night.first), hour(night.last)) else "") +
+                if (guessed) "" else "\n" + str(R.string.no_stages)
         }
         NoData(why)
     }

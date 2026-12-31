@@ -760,4 +760,8 @@
     <string-array name="news_1_8_1">
         <item>The Sport theme follows the light or dark mode of Android: it now has a light version too.</item>
     </string-array>
+    <string-array name="news_1_8_2">
+        <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
+        <item>Sleep times show even when the watch records no stages.</item>
+    </string-array>
 </resources>

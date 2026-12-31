@@ -28,6 +28,8 @@ data class DayLog(
     val kcalEstimated: Boolean = false,
     val activityEstimated: Boolean = false,
     val sleepEstimated: Boolean = false,
+    /** Minuti di sonno che l'orologio ha segnato lontano dal polso: non si salvano, tolgono quelli salvati prima. */
+    val falseSleep: Double? = null,
 ) {
     val empty: Boolean get() = listOf(steps, meters, kcal, activity, sleep, bpm, resting, stress, spo2).all { it == null }
 
@@ -78,8 +80,8 @@ object Diary {
     fun merge(saved: List<DayLog>, read: List<DayLog>, full: Boolean): List<DayLog> {
         val days = saved.associateBy { it.date }.toMutableMap()
         for (new in read) {
-            val old = days[new.date]
-            days[new.date] = if (!full && old != null && (old.steps ?: 0.0) > (new.steps ?: 0.0)) old.over(new) else new.over(old)
+            val old = days[new.date]?.let { if (new.falseSleep != null && (it.sleep ?: 0.0) <= new.falseSleep) it.copy(sleep = null, sleepEstimated = false) else it }
+            days[new.date] = if (!full && old != null && (old.steps ?: 0.0) > (new.steps ?: 0.0)) old.over(new) else new.over(old).copy(falseSleep = null)
         }
         return days.values.filter { !it.empty }.sortedBy { it.date }
     }

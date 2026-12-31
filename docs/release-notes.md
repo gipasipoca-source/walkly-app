@@ -1,5 +1,10 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.8.2
+
+- **No sleep with the watch off.** Lying still on a table, the watch can record a sleep. Walkly now leaves it out when heart rate and blood oxygen are missing for much longer than usual, and removes it from History. If those readings have not arrived yet, the sleep stays until they do. Sitting still with the watch on can still look like sleep.
+- **Sleep times.** Start and end show even when the watch records no stages.
+
 ## What's new in 1.8.1
 
 - **Sport theme, light and dark.** Sport now follows the light or dark mode of Android. In the new light version lime fills buttons, switches and sliders, while text uses a dark olive green that is easy to read. The widget follows Android too.
@@ -43,6 +48,11 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.2
+
+- **Niente sonno con l'orologio tolto.** Fermo su un tavolo l'orologio può segnare un sonno. Ora Walkly lo scarta quando battito e ossigeno mancano molto più a lungo del solito, e lo toglie anche dalla Cronologia. Se quelle misure non sono ancora arrivate, il sonno resta finché non arrivano. Stare fermi con l'orologio al polso può ancora sembrare sonno.
+- **Orari del sonno.** Inizio e fine si vedono anche quando l'orologio non registra le fasi.
 
 ## Novità della 1.8.1
 
