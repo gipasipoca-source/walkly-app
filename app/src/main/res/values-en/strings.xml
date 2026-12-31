@@ -461,6 +461,7 @@
     <string name="faces_away">The watch must be connected to see and change them.</string>
     <string name="faces_reading">Reading the faces from the watch…</string>
     <string name="faces_none">The watch did not send its list of faces.</string>
+    <string name="faces_wait">Wait…</string>
     <string name="faces_waiting">Changing the watch face…</string>
     <string name="faces_unconfirmed">The watch did not confirm the change. Check which face it shows and try again.</string>
     <string name="faces_active">Active</string>
@@ -780,6 +781,7 @@
         <item>Twelve watch faces drawn for Walkly, already in the app. Their text is in Italian.</item>
         <item>New watch face colors: custom, white, green, orange, light blue, red, purple and blue. The watch face takes exactly the one you tap.</item>
         <item>With Custom you pick any color. It also works with black and white watch faces and with those already installed.</item>
+        <item>In Alarms and Watch faces the page no longer jumps while the watch confirms.</item>
     </string-array>
     <string-array name="news_1_8_3">
         <item>When you edit a watch face you pick the color by tapping it, instead of using the hue bar.</item>

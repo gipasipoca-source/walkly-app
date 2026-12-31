@@ -461,6 +461,7 @@
     <string name="faces_away">Per vederle e cambiarle l\'orologio deve essere collegato.</string>
     <string name="faces_reading">Leggo le watchface dall\'orologio…</string>
     <string name="faces_none">L\'orologio non ha mandato l\'elenco delle watchface.</string>
+    <string name="faces_wait">Attendi…</string>
     <string name="faces_waiting">Cambio la watchface…</string>
     <string name="faces_unconfirmed">L\'orologio non ha confermato il cambio. Guarda che watchface mostra e riprova.</string>
     <string name="faces_active">Attiva</string>
@@ -780,6 +781,7 @@
         <item>Dodici watchface disegnate per Walkly, già dentro l\'app.</item>
         <item>Nuovi colori per le watchface: personalizzabile, bianco, verde, arancione, azzurro, rosso, viola e blu. La watchface prende proprio quello che tocchi.</item>
         <item>Con Personalizzabile scegli qualsiasi colore. Funziona anche con le watchface in bianco e nero e con quelle già installate.</item>
+        <item>Nelle Sveglie e nelle Watchface la pagina non salta più mentre l\'orologio conferma.</item>
     </string-array>
     <string-array name="news_1_8_3">
         <item>Nella modifica di una watchface scegli il colore toccandolo, al posto della barra della tinta.</item>

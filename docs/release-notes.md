@@ -5,6 +5,7 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Twelve Walkly watch faces, already in the app.** All data, rings, sport, analog hands, sky, time in words, terminal, departure board, retro LCD, moon phase, a sea that rises with your steps, and Roman numerals. Find them in Watch > Watch faces: nothing to download. Their text is in Italian.
 - **New watch face colors.** Custom, white, green, orange, light blue, red, purple and blue. The colored parts take exactly the color you tap, while white and black parts stay readable. Custom opens a rainbow bar for any color.
 - **Black and white watch faces too.** They can now be colored as well. All of this also works for the ones already installed, with Color in the list.
+- **No more jumps in Alarms.** The switch moves as soon as you tap it and the page stays still while the watch confirms. If the watch does not confirm, the switch goes back. Same for choosing or uninstalling a watch face.
 
 ## What's new in 1.8.3
 
@@ -65,6 +66,7 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Dodici watchface di Walkly, già dentro l'app.** Tutto, Cerchi, Sport, Lancette, Cielo, Parole, Terminale, Tabellone, Retro, Luna, Onda e Romana. Le trovi in Orologio > Watchface, senza scaricare niente.
 - **Nuovi colori per le watchface.** Personalizzabile, bianco, verde, arancione, azzurro, rosso, viola e blu. Le parti colorate prendono proprio il colore che tocchi, quelle bianche e nere restano leggibili. Personalizzabile apre una barra arcobaleno con tutti i colori.
 - **Anche per le watchface in bianco e nero.** Ora si possono colorare. Tutto vale anche per quelle già installate, con Colore nell'elenco.
+- **Le Sveglie non saltano più.** L'interruttore si muove appena lo tocchi e la pagina resta ferma mentre l'orologio conferma. Se l'orologio non conferma, l'interruttore torna com'era. Lo stesso quando scegli o disinstalli una watchface.
 
 ## Novità della 1.8.3
 

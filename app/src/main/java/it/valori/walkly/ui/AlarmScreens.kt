@@ -96,34 +96,43 @@ fun AlarmsScreen(
         return
     }
 
+    // L'attesa si vede dentro la riga toccata, senza schede che spostano la pagina: l'interruttore va subito dove si è chiesto,
+    // e torna indietro se l'orologio non conferma.
     val waiting = state.alarmChange == AlarmChange.WAITING
+    var asked by remember { mutableStateOf<WatchAlarm?>(null) }
+    // Di solito l'orologio risponde in un attimo: la scritta serve solo se tarda.
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(waiting) {
+        if (waiting) { delay(1_000L); slow = true } else { slow = false; asked = null }
+    }
+    val pending = asked?.takeIf { waiting }
     when (state.alarmChange) {
-        AlarmChange.NONE -> null
-        AlarmChange.WAITING -> R.string.alarm_waiting
+        AlarmChange.NONE, AlarmChange.WAITING -> null
         AlarmChange.UNCONFIRMED -> R.string.alarm_unconfirmed
         AlarmChange.OUTDATED -> R.string.alarm_outdated
-    }?.let { PadCard { T(str(it), type(14.0, FontWeight.SemiBold, line = 1.4), if (waiting) colors.text else colors.low) } }
+    }?.let { PadCard { T(str(it), type(14.0, FontWeight.SemiBold, line = 1.4), colors.low) } }
 
     if (list.items.isEmpty()) PadCard { Note(str(R.string.alarm_none)) } else ListCard {
         list.items.sortedBy { it.hour * 60 + it.minute }.forEachIndexed { i, a ->
+            val on = if (pending?.id == a.id) pending.on else a.on
             if (i > 0) Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).press(0.55f, enabled = !waiting) { onOpen(a) }.padding(vertical = 14.dp)) {
-                    T(time(a), type(28.0, FontWeight.Bold), if (a.on) colors.text else colors.muted)
-                    T(repeats(c, a) + if (a.smart == true) " · " + str(R.string.alarm_smart_short) else "", type(13.0), colors.muted, Modifier.padding(top = 3.dp))
+                    T(time(a), type(28.0, FontWeight.Bold), if (on) colors.text else colors.muted)
+                    T(if (slow && pending?.id == a.id) str(R.string.alarm_waiting) else repeats(c, a) + if (a.smart == true) " · " + str(R.string.alarm_smart_short) else "", type(13.0), colors.muted, Modifier.padding(top = 3.dp))
                 }
                 Box(
                     Modifier.toggleable(
-                        a.on, remember { MutableInteractionSource() }, indication = null, enabled = !waiting, role = Role.Switch,
-                    ) { onChange(a, a.copy(on = it)) }.semantics { contentDescription = time(a) }.padding(vertical = 14.dp),
-                ) { SwitchMark(a.on) }
+                        on, remember { MutableInteractionSource() }, indication = null, enabled = !waiting, role = Role.Switch,
+                    ) { val after = a.copy(on = it); asked = after; onChange(a, after) }.semantics { contentDescription = time(a) }.padding(vertical = 14.dp),
+                ) { SwitchMark(on) }
             }
         }
     }
 
     PadCard {
-        list.max?.let { Note(str(R.string.alarm_max, it, list.items.size)) }
-        Btn(str(R.string.alarm_add), enabled = !waiting && !list.full) { onOpen(null) }
+        if (slow && pending == null) Note(str(R.string.alarm_waiting)) else list.max?.let { Note(str(R.string.alarm_max, it, list.items.size)) }
+        Btn(str(R.string.alarm_add), enabled = !list.full) { onOpen(null) }
     }
 }
 

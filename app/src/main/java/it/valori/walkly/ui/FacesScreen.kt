@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -84,16 +85,19 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
     }
 
     var removing by remember { mutableStateOf<WatchFace?>(null) }
+    var asked by remember { mutableStateOf<String?>(null) }
     removing?.let { face ->
         val name = face.name.ifEmpty { str(R.string.faces_unnamed, face.id) }
         Confirm(str(R.string.faces_remove_title), str(R.string.faces_remove_text, name), str(R.string.faces_remove), onCancel = { removing = null }) {
             removing = null
+            asked = face.id
             onRemove(face.id)
         }
     }
 
     val waiting = state.faceChange.busy
-    if (state.faceChange != FaceChange.NONE) PadCard {
+    // L'attesa si vede nella riga toccata: una scheda qui sopra sposterebbe l'elenco.
+    if (state.faceChange != FaceChange.NONE && !(waiting && list.any { it.id == asked })) PadCard {
         T(
             str(
                 when (state.faceChange) {
@@ -111,12 +115,13 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
         list.forEachIndexed { i, face ->
             if (i > 0) Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
             Row(
-                Modifier.selectable(face.active, remember { MutableInteractionSource() }, null, !waiting, Role.RadioButton) { if (!face.active) onPick(face.id) }
-                    .fillMaxWidth().padding(vertical = 16.dp),
+                Modifier.selectable(face.active, remember { MutableInteractionSource() }, null, !waiting, Role.RadioButton) { if (!face.active) { asked = face.id; onPick(face.id) } }
+                    .fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 T(face.name.ifEmpty { str(R.string.faces_unnamed, face.id) }, type(15.0, if (face.active) FontWeight.SemiBold else FontWeight.Normal), if (face.active) colors.text else colors.label, Modifier.weight(1f))
+                if (waiting && face.id == asked) return@Row T(str(R.string.faces_wait), type(14.0, FontWeight.SemiBold), colors.muted)
                 if (face.id in colorable) T(
                     str(R.string.face_hue), type(14.0, FontWeight.SemiBold), colors.accent,
                     Modifier.press(enabled = !waiting) { onColor(face) }.padding(vertical = 4.dp),
