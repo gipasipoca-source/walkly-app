@@ -23,17 +23,18 @@ object OwnFaces {
     val ALL = listOf("Tutto", "Cerchi", "Sport", "Lancette", "Cielo", "Parole").mapIndexed { i, name ->
         val old = listOf(167990101, 167990201, 167990301).map { "${it + i}" }.toSet()
         when (name) {
-            "Tutto" -> entry(name, 9, 200, old + setOf("167990401", "167990501", "167990601", "167990801"))
-            "Lancette" -> entry(name, 5, 100 + i, old + "${167990701 + i}")
-            else -> entry(name, 4, i, old)
+            "Tutto" -> entry(name, 10, 300, old + setOf("167990401", "167990501", "167990601", "167990801", "167990901"))
+            "Lancette" -> entry(name, 6, 300 + i, old + setOf("167990704", "167990804"))
+            else -> entry(name, 5, 300 + i, old + "${167990701 + i}")
         }
     } + listOf("Terminale", "Tabellone", "Retro", "Luna", "Onda", "Romana", "Quarzo", "Resina", "Giornata", "Neon", "Classica", "Pixel", "Scala", "Classica nera")
         .mapIndexed { i, name ->
-            val old = setOf("${167990207 + i}")
+            val old = setOf("${167990207 + i}", "${167990707 + i}")
             when (name) {
-                "Terminale", "Tabellone", "Retro", "Quarzo", "Classica", "Scala", "Classica nera" -> entry(name, 3, 106 + i, old + "${167990707 + i}")
-                "Giornata" -> entry(name, 3, 106 + i, old)
-                else -> entry(name, 2, 6 + i, old)
+                "Terminale", "Quarzo" -> entry(name, 3, 106 + i, old)
+                "Resina" -> entry(name, 2, 6 + i, setOf("${167990207 + i}"))
+                "Tabellone", "Retro", "Giornata", "Classica", "Scala", "Classica nera" -> entry(name, 4, 306 + i, old + "${167990807 + i}")
+                else -> entry(name, 3, 306 + i, old)
             }
         }
 

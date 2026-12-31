@@ -44,14 +44,19 @@ def lua(v):
     if isinstance(v, (list, tuple)): return "{ " + ", ".join(map(lua, v)) + " }"
     return "{ " + ", ".join(f"[{lua(k)}] = {lua(x)}" for k, x in v.items()) + " }"
 
-def letters(s, fnt, size, width=None):
+def spread(d, x, y, s, f, tr):
+    """scritta con le lettere distanziate di tr"""
+    if not tr: return d.text((x, y), s, font=f, fill=255, anchor="ls")
+    for c in s: d.text((x, y), c, font=f, fill=255, anchor="ls"); x += f.getlength(c) + tr
+def letters(s, fnt, size, width=None, tr=0):
     """scritta come maschera, con la sua larghezza, il margine e l'altezza; il centro dell'altezza è il centro delle maiuscole"""
     f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1] / SS
     half = int(cap * 0.5 + size * 0.36) + 2; pad = 3 + size // 12
-    adv = f.getlength(s) / SS; w = round(width or adv)
+    adv = f.getlength(s) / SS if not tr else sum(f.getlength(c) for c in s) / SS + tr * (len(s) - 1); w = round(width or adv)
     m = Image.new("L", ((w + 2 * pad) * SS, 2 * half * SS), 0)
-    ImageDraw.Draw(m).text(((pad + (w - adv) / 2) * SS, (half + cap / 2) * SS), s, font=f, fill=255, anchor="ls")
+    spread(ImageDraw.Draw(m), (pad + (w - adv) / 2) * SS, (half + cap / 2) * SS, s, f, tr * SS)
     return m.resize((w + 2 * pad, 2 * half), Image.LANCZOS), w, pad, 2 * half
+def air(w, n, wide, cap): return max(0, min(cap, (wide - w) / max(1, n - 1)))
 def digit_width(fnt, size): f = font(fnt, size * SS); return max(f.getlength(c) for c in "0123456789") / SS
 
 class Face:
@@ -95,17 +100,17 @@ class Face:
         self.files["lua/" + name] = data
         if getattr(im, "icon", False): self.marks[name] = im
         return name
-    def word(self, s, fnt, size, color, width=None):
-        m, w, pad, h = letters(s, fnt, size, width); return (self.add(tint(m, color)), w, pad, h)
+    def word(self, s, fnt, size, color, width=None, tr=0):
+        m, w, pad, h = letters(s, fnt, size, width, tr); return (self.add(tint(m, color)), w, pad, h)
     def style(self, name, fnt, size, color, chars="0123456789-.,h", tight=1.0):
         f = font(fnt, size * SS); wide = max(f.getlength(c) for c in "0123456789") / SS * tight
         self.styles[name] = {c: self.word(c, fnt, size, color, wide if c.isdigit() else None) for c in chars}
         return name
-    def neon(self, s, fnt, size, color, width=None):
+    def neon(self, s, fnt, size, color, width=None, tr=0):
         """scritta al neon: tubo chiaro con l'alone del suo colore"""
         f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1] / SS; pad = 10 + size // 7; half = int(cap / 2 + size * .3) + pad
-        adv = f.getlength(s) / SS; w = round(width or adv); z = (w + 2 * pad, 2 * half); m = Image.new("L", (z[0] * SS, z[1] * SS), 0)
-        ImageDraw.Draw(m).text(((pad + (w - adv) / 2) * SS, (half + cap / 2) * SS), s, font=f, fill=255, anchor="ls"); m = m.resize(z, Image.LANCZOS)
+        adv = f.getlength(s) / SS if not tr else sum(f.getlength(c) for c in s) / SS + tr * (len(s) - 1); w = round(width or adv); z = (w + 2 * pad, 2 * half); m = Image.new("L", (z[0] * SS, z[1] * SS), 0)
+        spread(ImageDraw.Draw(m), (pad + (w - adv) / 2) * SS, (half + cap / 2) * SS, s, f, tr * SS); m = m.resize(z, Image.LANCZOS)
         return (self.add(glow(m, color, size)), w, pad, z[1])
     def neons(self, name, fnt, size, color, chars="0123456789-.,h:"):
         f = font(fnt, size * SS); wide = max(f.getlength(c) for c in "0123456789") / SS
@@ -119,8 +124,8 @@ class Face:
         self.layout.append(dict(k="r", x=x, y=y, a=a, n=n, first=first, parts=out, **({"need": need} if need else {})))
     def num(self, s, f, n=3, gap=0, sep=False): return dict(s=s, f=f, n=n, gap=gap, sep=sep)
     def unit(self, s, fnt, size, color, gap=3): return dict(file=self.word(s, fnt, size, color), gap=gap)
-    def weekday(self, fnt, size, color, gap=0, short=False): return dict(f="wk", gap=gap, words={i: self.word(d[:3] if short else d, fnt, size, color) for i, d in enumerate(WEEK)})
-    def month(self, fnt, size, color, gap=0, short=False): return dict(f="mon", gap=gap, words={i + 1: self.word(d[:3] if short else d, fnt, size, color) for i, d in enumerate(MONTHS)})
+    def weekday(self, fnt, size, color, gap=0, short=False): return dict(f="wk", gap=gap, short=short, mk=lambda s, tr: self.word(s[:3] if short else s, fnt, size, color, tr=tr), words={i: self.word(d[:3] if short else d, fnt, size, color) for i, d in enumerate(WEEK)})
+    def month(self, fnt, size, color, gap=0, short=False): return dict(f="mon", gap=gap, short=short, mk=lambda s, tr: self.word(s[:3] if short else s, fnt, size, color, tr=tr), words={i + 1: self.word(d[:3] if short else d, fnt, size, color) for i, d in enumerate(MONTHS)})
     def bar(self, f, x, y, w, h, color, r=None): self.layout.append(dict(k="b", f=f, x=x, y=y, w=w, h=h, color=Hex(color), **({} if r is None else {"r": r})))
     def pillar(self, f, x, y, w, h, color): self.layout.append(dict(k="v", f=f, x=x, y=y, w=w, h=h, color=Hex(color)))
     def pics(self, f, x, y, files): self.layout.append(dict(k="i", f=f, x=x, y=y, first=list(files.values())[0], files=files))
@@ -184,9 +189,9 @@ class Always:
     def pick(self, src, x, y, ims, icon=False):
         """un disegno per ogni valore; tutti grandi uguali"""
         self.arrays.append(list(ims.values())); icon and self.marks.add(0x03000000 + len(self.arrays) - 1); self.items.append((struct.pack("<HBBIII", src, 0, 0x20, 0, 0x03000000 + len(self.arrays) - 1, 0x200) + struct.pack(f"<{len(ims)}I", *ims), x, y))
-    def words(self, src, x, y, a, fnt, size, color, table):
+    def words(self, src, x, y, a, fnt, size, color, table, tr={}):
         """una parola per valore, allineata a sinistra o a destra in x"""
-        gs = {k: letters(t, fnt, size) for k, t in table.items()}; _, _, pad, h = next(iter(gs.values())); w = max(g[1] for g in gs.values()); ims = {}
+        gs = {k: letters(t, fnt, size, None, tr.get(k, 0)) for k, t in table.items()}; _, _, pad, h = next(iter(gs.values())); w = max(g[1] for g in gs.values()); ims = {}
         for k, (m, v, _, _) in gs.items(): b = Image.new("L", (w + 2 * pad, h), 0); b.paste(m, (0 if a == "l" else w - v, 0)); ims[k] = tint(few(b), color)
         self.pick(src, (x if a == "l" else x - w) - pad, y - h // 2, ims)
     def stack(self, a, b, x, y, test, yes, no):
@@ -269,8 +274,10 @@ class Twin:
         w = 3 * round(digit_width(fnt, size)); m, v, pad, h = letters("-", fnt, size); cut = max(0, h // 2 - size * 2 // 5 - 3); no = Image.new("RGBA", (w, h - 2 * cut), rgb(back) + (255,))
         for k in range(2): g = tint(m, self.dim(c)).crop((pad, cut, pad + v, h - cut)); no.alpha_composite(g, (k * v, 0))
         off = Image.new("RGBA", no.size); self.a.pick(src, x, y - no.height // 2, {k: off if k else no for k in range(top + 1)})
-    def words(self, fld, src, x, y, a, fnt, size, c, table):
-        self.f.run(x, y, a, dict(f=fld, words={k: self.f.word(t, fnt, size, c) for k, t in table.items()})); self.a.words(src, x, y, a, fnt, size, self.dim(c), table)
+    def words(self, fld, src, x, y, a, fnt, size, c, table, wide=0, cap=4):
+        """wide: larghezza a cui avvicinare ogni parola, distanziando le lettere fino a cap"""
+        tr = {k: air(letters(t, fnt, size)[1], len(t), wide, cap) for k, t in table.items()}
+        self.f.run(x, y, a, dict(f=fld, words={k: self.f.word(t, fnt, size, c, tr=tr[k]) for k, t in table.items()})); self.a.words(src, x, y, a, fnt, size, self.dim(c), table, tr)
     def bar(self, fld, src, x, y, w, h, c, icon=False):
         # disegni anche nella schermata normale: i rettangoli del programma sull'orologio escono circa 2 punti più in alto e a sinistra
         ims, fs = {}, []

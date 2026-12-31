@@ -104,6 +104,7 @@ class Duo(Face):
             self.aod.pick(src, X, Y + b[0], {v: off if v else q for v in range(top + 1)})
     def run(self, x, y, a, *parts, need=None):
         ps = [dict(p) for p in parts]
+        make, short = [p.pop("mk", None) for p in ps], [p.pop("short", False) for p in ps]
         for p in ps: p.pop("sep", None)
         if any(p.get("f") in ("km", "goal") for p in ps): return self.raw(x, y, a, *parts, need=need)
         adv = lambda p: self.styles[p["s"]]["0"][1]; ws = lambda p: [g[1] for g in p["words"].values()]
@@ -160,10 +161,22 @@ class Duo(Face):
                     t, pad = self.text_im(st, str(v) if v or f not in MISS else "--"); n = t.width - 2 * pad; tot = n + G + u[1]; X = big // 2 - tot // 2 + 12; im = Image.new("RGBA", (big + 24, h)); im.alpha_composite(t, (X - pad, h // 2 - t.height // 2)); k = Image.new("RGBA", im.size); k.paste(self.look(u[0]), (X + n + G - u[2], h // 2 - u[3] // 2)); im.alpha_composite(k); ims[v] = im
                 self.table(SRC[f][0], x - big // 2 - 12, y - h // 2, ims)
             return self.later(go)
-        if len(ps) == 3 and ps[0].get("f") == "wk" and ps[2].get("f") == "mon" and "words" in ps[2] and a == "c":
-            # giorno della settimana contro il numero, mese dall'altra parte: il numero resta fermo
-            d = adv(ps[1]); mid = lambda q: sum(ws(q)) / len(ws(q)); X = x + round((mid(ps[0]) - mid(ps[2])) / 2)  # in media la riga sta al centro
-            words(ps[0], X - d - ps[1].get("gap", 0), "r"); num(ps[1], X, "c"); return words(ps[2], X + d + ps[2].get("gap", 0), "l")
+        def fit(i, cap):
+            # parole più corte con le lettere un po' distanziate, verso la larghezza della più lunga
+            names, off = (WEEK, 0) if ps[i]["f"] == "wk" else (MONTHS, 1); wide = max(ws(ps[i])); old = ps[i]["words"]; new = {}
+            for k, g in old.items():
+                s = names[k - off]; t = air(g[1], 3 if short[i] else len(s), wide, cap)
+                if t and make[i]: self.files.pop("lua/" + g[0], None); g = make[i](s, t)
+                new[k] = g
+            for g in new.values(): assert "lua/" + g[0] in self.files
+            ps[i]["words"] = new; return wide
+        date = len(ps) > 1 and a == "c" and ps[-1].get("f") == "mon" and "words" in ps[-1]
+        if date and len(ps) == 2 and ps[0].get("f") == "dd":
+            # numero e mese: il mese al centro del suo spazio; lo scarto dal centro resta di pochi punti
+            d, g, W2 = adv(ps[0]), ps[1].get("gap", 0), fit(1, 5); m = sum(W2 - w for w in ws(ps[1])) / 12 / 4; L0 = round(x - (2 * d + g + W2) / 2 + m - .2 * d); num(ps[0], L0 + d, "c"); return words(ps[1], L0 + 2 * d + g + W2 // 2, "c")
+        if date and len(ps) == 3 and ps[0].get("f") == "wk":
+            # la riga va sempre da un bordo all'altro: giorno contro il bordo sinistro, mese contro il destro, numero fermo. Così è centrata con ogni data
+            d, g1, g2, W1, W2 = adv(ps[1]), ps[1].get("gap", 0), ps[2].get("gap", 0), fit(0, 4), fit(2, 4); T = W1 + g1 + 2 * d + g2 + W2; L0 = x - T // 2; words(ps[0], L0, "l"); num(ps[1], L0 + W1 + g1 + d, "c"); return words(ps[2], L0 + T, "r")
         w = [width(p, i) for i, p in enumerate(ps)]; g = [p.get("gap", 0) for p in ps]; tot = sum(w) + sum(g); at = {"l": x, "c": x - tot // 2, "r": x - tot}[a]; i = 0
         while i < len(ps):
             p = ps[i]; at += g[i]; nx = ps[i + 1] if i + 1 < len(ps) else None

@@ -3,6 +3,8 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const [viewer, dir, scenario, ...keys] = process.argv.slice(2);
 const SC = {
   base: { dTime: '10:09', dDate: '2026-12-31', dBattery: 76, dSteps: 6420, dHr: 72, dCal: 312, dSpo2: 98, dSleep: 63, dTemp: 11, dWeather: 1 },
+  gen: { dTime: '10:09', dDate: '2027-01-01', dBattery: 76, dSteps: 6420, dHr: 72, dCal: 312, dSpo2: 98, dSleep: 63, dTemp: 11, dWeather: 1 },
+  lun: { dTime: '10:09', dDate: '2026-05-04', dBattery: 76, dSteps: 6420, dHr: 72, dCal: 312, dSpo2: 98, dSleep: 63, dTemp: 11, dWeather: 1 },
   max: { dTime: '23:58', dDate: '2026-09-30', dBattery: 100, dSteps: 28888, dHr: 188, dCal: 2888, dSpo2: 100, dSleep: 100, dTemp: -10, dWeather: 8 },
   empty: { dTime: '01:01', dDate: '2026-05-03', dBattery: 5, dSteps: 0, dHr: 0, dCal: 0, dSpo2: 0, dSleep: 0, dTemp: 0, dWeather: 0 },
   quarto: { dTime: '12:45', dDate: '2026-08-15', dBattery: 60, dSteps: 500, dHr: 80, dCal: 40, dSpo2: 96, dSleep: 60, dTemp: 33, dWeather: 0 },

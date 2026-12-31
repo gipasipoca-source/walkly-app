@@ -15,7 +15,7 @@ def battery(f, x, y, st, size=19, color=GREY, a="c"):
 
 def tutto():
     # la schermata normale e l'always-on nascono insieme, con gli stessi punti: passando dall'una all'altra niente si sposta
-    f = Face("tutto", "Walkly Tutto 9", "167990901"); t = Twin(f); a = t.a; BACK = t.dim(CARD)
+    f = Face("tutto", "Walkly Tutto 10", "167991001"); t = Twin(f); a = t.a; BACK = t.dim(CARD)
     # stato
     for q, im, c in ((f, f.big, 0x59626B), (a, a.top, t.dim(0x59626B))): keep, q.big = q.big, im; q.box(158, 19, 38, 19, 6, c); q.box(160, 21, 34, 15, 4.5, 0); q.box(197.5, 25, 3, 7, 1.5, c); q.big = keep
     f.spots.append([158, 19, 43, 19]); f.keep = ["bat"]; t.bar("bat", 0x4108, 162, 23, 30, 11, STEPS, True)
@@ -27,8 +27,9 @@ def tutto():
     f.run(x + 2 * w, 99, "l", dict(file=f.word(":", B, 98, 0x59626B))); a.word(x + 2 * w, 99, ":", B, 98, t.dim(0x59626B)); f.style("s", S, 36, GREY, "0123456789"); f.run(402, 129, "r", f.num("s", "ss", 2))
     z = 34; a.pins.append((trefoil(z, WHITE), 402 - f.styles["s"]["0"][1] - z // 2, 129 - z // 2))  # al posto dei secondi: bianco, senza fondo, anche quando si cambia colore
     # giorno e data
-    mid = lambda ws, f_: sum(letters(q, f_, 29)[1] for q in ws) / len(ws); x = 216 + round((mid(WEEK, B) - mid(MONTHS, S)) / 2)  # in media la riga sta al centro
-    t.words("wk", 0x1220, x - 26, 171, "r", B, 29, LIME, dict(enumerate(WEEK))); t.num("dd", 0x1218, 2, x, 171, "c", S, 29, WHITE); t.words("mon", 0x1210, x + 27, 171, "l", S, 29, WHITE, {i + 1: m for i, m in enumerate(MONTHS)})
+    # la riga va sempre da bordo a bordo, con il numero al centro esatto: così è centrata con qualunque data
+    wide = max(letters(q, *k)[1] for k, l in (((B, 29), WEEK), ((S, 29), MONTHS)) for q in l); E1 = 216 - 25 - wide
+    t.words("wk", 0x1220, E1, 171, "l", B, 29, LIME, dict(enumerate(WEEK)), wide); t.num("dd", 0x1218, 2, 216, 171, "c", S, 29, WHITE); t.words("mon", 0x1210, 432 - E1, 171, "r", S, 29, WHITE, {i + 1: m for i, m in enumerate(MONTHS)}, wide)
     # meteo: sole o luna sotto, a seconda dell'ora e del tramonto; sopra il tempo che fa. Sereno è trasparente, poco nuvoloso è una nuvola davanti
     t.box(16, 194, 400, 64, 24, CARD)
     def sky(name, back=None, veil=False, z=54):
@@ -73,7 +74,7 @@ def tutto():
     return f
 
 def cerchi():
-    f = Duo("cerchi", "Walkly Cerchi 4", "167990702")
+    f = Duo("cerchi", "Walkly Cerchi 5", "167991002")
     cx, cy = 216, 206
     for r, c, fld in ((190, KCAL, "kcalpct"), (164, STEPS, "steppct"), (138, BLUE, "standpct")):
         f.track(cx, cy, r, 22, sum((v * 22 // 100) << s for v, s in zip(rgb(c), (16, 8, 0)))); f.ring(fld, cx, cy, r, 22, c)
@@ -93,7 +94,7 @@ def cerchi():
     return f
 
 def sport():
-    f = Duo("sport", "Walkly Sport 4", "167990703"); BI, SI = "InterDisplay-BlackItalic", "InterDisplay-SemiBoldItalic"
+    f = Duo("sport", "Walkly Sport 5", "167991003"); BI, SI = "InterDisplay-BlackItalic", "InterDisplay-SemiBoldItalic"
     f.style("h", BI, 184, LIME, "0123456789", 1.1); f.style("m", BI, 184, WHITE, "0123456789", 1.1)
     f.run(148, 146, "c", f.num("h", "hh", 2)); f.run(148, 308, "c", f.num("m", "mm", 2))
     f.style("v", "InterDisplay-BoldItalic", 31, WHITE)
@@ -117,7 +118,7 @@ def sport():
     return f
 
 def lancette():
-    f = Duo("lancette", "Walkly Lancette 5", "167990804"); cx, cy = 216, 257
+    f = Duo("lancette", "Walkly Lancette 6", "167991004"); cx, cy = 216, 257
     # tacche lungo il bordo dello schermo: rettangolo con angoli tondi, percorso per angolo
     def edge(a, inset):
         hw, hh, r = 216 - inset, 257 - inset, 80 - inset * .6; dx, dy = math.sin(a), -math.cos(a); lo, hi = 0, 400
@@ -154,7 +155,7 @@ def lancette():
 
 def cielo():
     import random
-    f = Duo("cielo", "Walkly Cielo 4", "167990705", editable=False); rnd = random.Random(6)
+    f = Duo("cielo", "Walkly Cielo 5", "167991005", editable=False); rnd = random.Random(6)
     stars = [(rnd.randrange(432), rnd.randrange(300), rnd.choice((.7, .9, 1.3)), rnd.randrange(110, 255)) for _ in range(110)]
     skies = {"night": [(0, 0x050816), (.55, 0x111C42), (1, 0x2A3A6E)], "dawn": [(0, 0x1B2250), (.5, 0x7A4A86), (.8, 0xE98A6A), (1, 0xFFC98A)],
              "day": [(0, 0x1258B0), (.6, 0x3E94DE), (1, 0xA9D8F5)], "dusk": [(0, 0x1C1642), (.5, 0x7D2F6B), (.8, 0xE8593F), (1, 0xFFB04F)]}
@@ -219,7 +220,7 @@ pcall(paint)'''
     return f
 
 def parole():
-    f = Duo("parole", "Walkly Parole 4", "167990706")
+    f = Duo("parole", "Walkly Parole 5", "167991006")
     grid = ["SONORLEBORE", "ÈRLUNASDUEZ", "TREOTTONOVE", "DIECIUNDICI", "DODICISETTE", "QUATTROCSEI", "CINQUEREBUN", "QUARTOVENTI", "TRENTADIECI", "QUARANTASOL", "PCINQUANTAR", "CINQUEMEZZA"]
     x0, y0, dx, dy = 51, 40, 33, 27; fnt = font(S, 26 * SS); cap = -fnt.getbbox("H", anchor="ls")[1]
     for r, row in enumerate(grid):
@@ -300,7 +301,7 @@ def blocks(n, color):
     return tint(m.resize((132, 16), Image.LANCZOS), color)
 
 def tabellone():
-    f = Duo("tabellone", "Walkly Tabellone 3", "167990808"); X = "InterDisplay-ExtraBold"; TOP, BOT = 0x26282C, 0x1B1D20
+    f = Duo("tabellone", "Walkly Tabellone 4", "167991008"); X = "InterDisplay-ExtraBold"; TOP, BOT = 0x26282C, 0x1B1D20
     def flap(x, y, w, h, r):
         f.box(x, y, w, h, r, BOT); f.box(x, y, w, h / 2, r, TOP, (r, r, 0, 0)) if r else None
     for x in (20, 220): flap(x, 58, 192, 160, 18)
@@ -341,7 +342,7 @@ def segments(on, w, h, t):
     return m
 
 def retro():
-    f = Duo("retro", "Walkly Retro 3", "167990809"); LCD, INK, GHOST = 0xA8CC6C, 0x18210F, 0x9BBD62; J = "JetBrainsMono-ExtraBold"
+    f = Duo("retro", "Walkly Retro 4", "167991009"); LCD, INK, GHOST = 0xA8CC6C, 0x18210F, 0x9BBD62; J = "JetBrainsMono-ExtraBold"
     f.box(6, 6, 420, 502, 74, 0x2B3320); f.box(10, 10, 412, 494, 70, LCD)
     def seven(name, w, h, t):
         st = {}
@@ -379,7 +380,7 @@ def retro():
 
 def luna():
     import numpy as np
-    f = Duo("luna", "Walkly Luna 2", "167990710"); ICE, SOFT = 0x9DBBFF, 0xAEB6C6; L = "InterDisplay-Light"; cx, cy, R = 216, 134, 100; rnd = np.random.default_rng(12)
+    f = Duo("luna", "Walkly Luna 3", "167991010"); ICE, SOFT = 0x9DBBFF, 0xAEB6C6; L = "InterDisplay-Light"; cx, cy, R = 216, 134, 100; rnd = np.random.default_rng(12)
     for _ in range(120):
         x, y, r, a = rnd.integers(0, 432), rnd.integers(0, 246), rnd.choice([.6, .8, 1.2]), rnd.integers(50, 200)
         f.d.ellipse([(x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS], fill=(a, a, min(255, a + 20), 255))
@@ -421,7 +422,7 @@ def luna():
     return f
 
 def onda():
-    f = Duo("onda", "Walkly Onda 2", "167990711"); SEA = 0x1476D2; h = 560
+    f = Duo("onda", "Walkly Onda 3", "167991011"); SEA = 0x1476D2; h = 560
     def water(top, bottom, amp, ph, k):
         g = Image.new("RGB", (1, h * 2)); 
         for y in range(h * 2): t = min(1, y / (460 * 2)); g.putpixel((0, y), tuple(round(a + (b - a) * t) for a, b in zip(rgb(top), rgb(bottom))))
@@ -461,7 +462,7 @@ pcall(tide.go)"""
     return f
 
 def romana():
-    f = Duo("romana", "Walkly Romana 2", "167990712"); cx, cy = 216, 257; GOLD, PALE, IVORY = 0xE2B45C, 0xB9AE98, 0xFFFFFF; SB, SR = "LiberationSerif-Bold", "LiberationSerif-Regular"
+    f = Duo("romana", "Walkly Romana 3", "167991012"); cx, cy = 216, 257; GOLD, PALE, IVORY = 0xE2B45C, 0xB9AE98, 0xFFFFFF; SB, SR = "LiberationSerif-Bold", "LiberationSerif-Regular"
     def edge(a, inset):
         hw, hh, r = 216 - inset, 257 - inset, max(20, 80 - inset * .6); dx, dy = math.sin(a), -math.cos(a); lo, hi = 0, 400
         for _ in range(40):
@@ -578,7 +579,7 @@ def resina():
     return f
 
 def giornata():
-    f = Duo("giornata", "Walkly Giornata 3", "167990815"); SUN, NIGHT, SOFT = 0xFFC83D, 0x34415C, 0xB4BCCB; cx, cy, r = 216, 208, 184
+    f = Duo("giornata", "Walkly Giornata 4", "167991015"); SUN, NIGHT, SOFT = 0xFFC83D, 0x34415C, 0xB4BCCB; cx, cy, r = 216, 208, 184
     # 48 punti, uno ogni mezz'ora: mezzanotte in basso, mezzogiorno in alto
     pts = [[round(cx - math.sin(math.radians((i + .5) * 7.5)) * r) - 6, round(cy + math.cos(math.radians((i + .5) * 7.5)) * r) - 6] for i in range(48)]
     now = lambda core, halo: f.add(mark(orb(core, halo)))
@@ -628,7 +629,7 @@ def orb(core, halo):
     b = Image.new("L", (208, 208), 0); ImageDraw.Draw(b).ellipse([64, 64, 143, 143], fill=255); im.alpha_composite(tint(b, core)); return im.convert("RGBa").resize((52, 52), Image.LANCZOS).convert("RGBA")
 
 def neon():
-    f = Duo("neon", "Walkly Neon 2", "167990716"); f.calm = 10; PINK, CYAN = 0xFF2E93, 0x22D3FF; T = "InterDisplay-Medium"
+    f = Duo("neon", "Walkly Neon 3", "167991016"); f.calm = 10; PINK, CYAN = 0xFF2E93, 0x22D3FF; T = "InterDisplay-Medium"
     # muro scuro e cornice accesa
     m = Image.new("L", (W * 2, H * 2), 0); d = ImageDraw.Draw(m); d.rounded_rectangle([26, 26, W * 2 - 27, H * 2 - 27], 136, outline=255, width=9); m = m.resize((W, H), Image.LANCZOS); fr = glow(m, PINK, 95)
     f.big.paste((7, 4, 14, 255), (0, 0, W * SS, H * SS)); f.big.alpha_composite(fr.resize((W * SS, H * SS), Image.BICUBIC))
@@ -638,7 +639,7 @@ def neon():
     f.neons("t", T, 126, PINK, "0123456789"); f.neons("d", S, 28, WHITE, "0123456789-")
     f.run(216, 70, "c", dict(f="wk", words={i: f.neon(w, S, 38, CYAN) for i, w in enumerate(WEEK)}))
     f.run(216, 150, "c", f.num("t", "hh", 2), dict(file=f.neon(":", T, 108, PINK)), f.num("t", "mm", 2))
-    f.run(216, 236, "c", f.num("d", "dd", 2), dict(f="mon", gap=8, words={i + 1: f.neon(w, S, 28, 0xFFFFFF) for i, w in enumerate(MONTHS)}))
+    f.run(216, 236, "c", f.num("d", "dd", 2), dict(f="mon", gap=8, mk=lambda s, tr: f.neon(s, S, 28, 0xFFFFFF, tr=tr), words={i + 1: f.neon(w, S, 28, 0xFFFFFF) for i, w in enumerate(MONTHS)}))
     f.neons("v", S, 31, 0xE9E4FF)
     def cell(x, y, name, fld, c, n=5, sep=False): f.run(x, y, "c", dict(file=ic(name, 25, c)), f.num("v", fld, n, 6, sep))
     cell(94, 306, "walk", "steps", CYAN, 6, True); cell(218, 306, "heart", "hr", PINK); cell(334, 306, "flame", "kcal", PINK, 5, True)
@@ -649,7 +650,7 @@ def neon():
     return f
 
 def classica(dark=False):
-    f = Duo("classicanera", "Walkly Classica nera 3", "167990820") if dark else Duo("classica", "Walkly Classica 3", "167990817")
+    f = Duo("classicanera", "Walkly Classica nera 4", "167991020") if dark else Duo("classica", "Walkly Classica 4", "167991017")
     PAPER, INK, SOFT, RED, EDGE, DIAL, THIN = (0, WHITE, 0x9AA0A8, 0xFF5238, 0x33373D, 0, 0x70767E) if dark else (0xF3F1EC, 0x17181A, 0x6B6D72, 0xE8452C, 0xD9D6CE, 0xFFFFFF, 0x9B9CA0); cx, cy, r = 216, 257, 196
     f.big.paste(rgb(PAPER) + (255,), (0, 0, W * SS, H * SS)); f.box(cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4, r + 2, EDGE); f.box(cx - r, cy - r, 2 * r, 2 * r, r, DIAL)
     for i in range(60):
@@ -690,7 +691,7 @@ def bitmap(code, wide, u, color, shadow=None):
 
 def pixel():
     import random
-    f = Duo("pixel", "Walkly Pixel 2", "167990718"); GOLD, PALE = 0xFFD23F, 0xE9DDFF; rnd = random.Random(4); d = f.d; Q = 6 * SS
+    f = Duo("pixel", "Walkly Pixel 3", "167991018"); GOLD, PALE = 0xFFD23F, 0xE9DDFF; rnd = random.Random(4); d = f.d; Q = 6 * SS
     bands = (0x150E33, 0x1A1140, 0x21164E, 0x2A1B5E, 0x35216F, 0x43287F)
     for y in range(86): f.d.rectangle([0, y * Q, W * SS, y * Q + Q], fill=rgb(bands[min(5, y // 12)]) + (255,))
     for _ in range(46): x, y = rnd.randrange(72), rnd.randrange(62); d.rectangle([x * Q + Q // 4, y * Q + Q // 4, x * Q + Q * 3 // 4, y * Q + Q * 3 // 4], fill=rgb(rnd.choice((0x8D7BD0, 0x5B4A9A, 0xCFC4FF))) + (255,))
@@ -705,12 +706,12 @@ def pixel():
             else: im, w = bitmap(BITS[c].ljust(14, "0"), 5, u, color, shadow), 6 * u
             full = Image.new("RGBA", (im.width, 7 * u + 2 * u)); full.paste(im, (0, u)); st[c] = (f.add(full), w, 0, full.height)
         f.styles[name] = st
-    def words(s, u, color, shadow=None):
-        m = Image.new("RGBA", (len(s) * 6 * u, 13 * u))
+    def words(s, u, color, shadow=None, more=0):
+        q = 6 * u + more; m = Image.new("RGBA", (len(s) * q, 13 * u))
         for i, ch in enumerate(s):
-            m.alpha_composite(bitmap(BITS["I" if ch == "Ì" else ch], 5, u, color, shadow), (i * 6 * u, 3 * u))
-            if ch == "Ì": m.alpha_composite(bitmap("0804", 5, u, color), (i * 6 * u, 0))
-        return (f.add(m), m.width - u, 0, 13 * u)
+            m.alpha_composite(bitmap(BITS["I" if ch == "Ì" else ch], 5, u, color, shadow), (i * q, 3 * u))
+            if ch == "Ì": m.alpha_composite(bitmap("0804", 5, u, color), (i * q, 0))
+        return (f.add(m), m.width - u - more, 0, 13 * u)
     ics = {k: (lambda c, k=k: (f.add(mark(bitmap(TILES[k], 8, 3, c, 0x0D0822))), 24, 0, 24)) for k in TILES}
     # la batteria sono dieci cuori, l'obiettivo dei passi è la barra dell'esperienza
     full, none = bitmap(TILES["heart"], 8, 3, 0xFF4D6D, 0x0D0822), bitmap(TILES["heart"], 8, 3, 0x3A2A66, 0x0D0822); fs = []
@@ -721,7 +722,7 @@ def pixel():
     empty = Image.new("RGBA", (280, 27)); [empty.alpha_composite(none, (i * 28, 0)) for i in range(10)]
     e = f.add(mark(empty)); f.fill("bat", 77, 27, fs); f.pins.append((e, 77, 27)); f.early = f'img("bg.png", 0, 0)\nimg("{e}", 77, 27)'
     style("t", 13, WHITE, 0x0D0822, "0123456789"); style("c", 13, GOLD, 0x0D0822, ":"); style("d", 4, WHITE, 0x0D0822, "0123456789-"); style("v", 4, WHITE, 0x0D0822)
-    f.run(218, 83, "c", dict(f="wk", words={i: words(w, 4, GOLD, 0x0D0822) for i, w in enumerate(WEEK)}), f.num("d", "dd", 2, 16), dict(f="mon", gap=12, words={i + 1: words(w[:3], 4, WHITE, 0x0D0822) for i, w in enumerate(MONTHS)}))
+    f.run(218, 83, "c", dict(f="wk", mk=lambda s, tr: words(s, 4, GOLD, 0x0D0822, int(tr)), words={i: words(w, 4, GOLD, 0x0D0822) for i, w in enumerate(WEEK)}), f.num("d", "dd", 2, 16), dict(f="mon", gap=12, words={i + 1: words(w[:3], 4, WHITE, 0x0D0822) for i, w in enumerate(MONTHS)}))
     f.run(222, 156, "c", f.num("t", "hh", 2), dict(file=f.styles["c"][":"]), f.num("t", "mm", 2)); f.styles.pop("c")
     f.box(39, 222, 354, 24, .1, 0x0D0822); f.box(42, 225, 348, 18, .1, 0x3A2A66); fs = []
     for n in range(1, 30):
@@ -736,7 +737,7 @@ def pixel():
     return f
 
 def scala():
-    f = Duo("scala", "Walkly Scala 3", "167990819"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
+    f = Duo("scala", "Walkly Scala 4", "167991019"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
     # le scritte girano intorno allo stesso centro dell'angolo dello schermo (80, 80), centrate a 45 gradi (3 più in alto quelle fisse, lontano dalle tacche), larghe uguali; gli altri tre angoli sono specchi
     def turn(k, tot, R, up=0):
         a = math.pi / 4 + math.radians(up) + (k - tot / 2) / R; return 80 - R * math.cos(a), 80 - R * math.sin(a), 90 - math.degrees(a)

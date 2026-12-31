@@ -773,6 +773,10 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_0_2">
+        <item>The date is centered in the watch faces, with every day and month, on the always-on display too.</item>
+        <item>All of them change except Terminale, Quarzo and Resina. Install the ones you use again to get them.</item>
+    </string-array>
     <string-array name="news_2_0_1">
         <item>Hours of sleep and percentages are centered again, on the always-on display too.</item>
         <item>Scala has its words curved around the corner, Tutto has the whole last row, Tabellone keeps its icons still.</item>

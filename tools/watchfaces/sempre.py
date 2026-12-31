@@ -6,6 +6,7 @@ SC = {"base": dict(h=10, m=9, dw=4, dd=31, mo=12, bat=76, st=6420, pc=80, km=4, 
       "dusk": dict(h=16, m=35, dw=3, dd=4, mo=2, bat=40, st=9000, pc=100, km=6, hr=61, kc=200, o2=97, p=32, sh=7, sm=5, ex=42, sd=7, t=7, hi=16, lo=5, hu=55, wx=14, r=(7, 41, 16, 48), ch=0, dn=0, lu=17),
       "empty": dict(h=1, m=1, dw=0, dd=3, mo=5, bat=5, st=0, pc=0, km=0, hr=0, kc=0, o2=0, p=0, sh=0, sm=0, ex=0, sd=0, t=0, hi=0, lo=0, hu=0, wx=0, r=(0, 0, 0, 0), ch=0, dn=0)}
 import json
+SC["gen"], SC["lun"] = dict(SC["base"], dw=5, dd=1, mo=1), dict(SC["base"], dw=1, dd=4, mo=5)  # date miste e corte
 d = open(sys.argv[1], "rb").read(); v = {**SC[(sys.argv + ["base"])[3]], **json.loads((sys.argv[4:] or ["{}"])[0])}  # quarto argomento: valori da cambiare, in JSON
 VAL = {0x1108: v["h"], 0x1110: v["m"], 0x1220: v["dw"], 0x1218: v["dd"], 0x1210: v["mo"], 0x4108: v["bat"], 0x2108: v["st"], 0x2110: v["pc"], 0x2118: v["km"], 0x2208: v["hr"], 0x2308: v["kc"], 0x2508: v["o2"], 0x2608: v["p"], 0x2808: v["sh"], 0x2800: v["sm"],
        0x2908: v["ex"], 0x2408: v["sd"], 0x3120: v["t"], 0x3218: v["hi"], 0x3220: v["lo"], 0x3128: v["hu"], 0x3130: v["wx"], 0x31B0: v["r"][0], 0x31B8: v["r"][1], 0x31C0: v["r"][2], 0x31C8: v["r"][3], 0x2310: v["pc"], 0x2410: v["pc"], 0x1238: v.get("lu", 23), 0x4110: v["ch"], 0x4118: v["dn"], 0x4120: 1}

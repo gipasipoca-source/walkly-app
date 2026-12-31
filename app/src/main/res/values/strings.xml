@@ -773,6 +773,10 @@
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
     </string-array>
+    <string-array name="news_2_0_2">
+        <item>La data è centrata nelle watchface, con ogni giorno e mese, anche nell\'always-on.</item>
+        <item>Cambiano tutte tranne Terminale, Quarzo e Resina. Reinstalla quelle che usi per averle.</item>
+    </string-array>
     <string-array name="news_2_0_1">
         <item>Ore di sonno e percentuali di nuovo centrate, anche nell\'always-on.</item>
         <item>Scala ha le scritte curve intorno all\'angolo, Tutto ha l\'ultima riga intera, Tabellone ha le icone ferme.</item>

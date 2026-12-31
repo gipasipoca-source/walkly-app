@@ -2,6 +2,15 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.1
+
+- **Centered numbers in the watch faces.** Hours of sleep and percentages sit in the middle again, on the normal screen and on the always-on display.
+- **Scala.** The words CALORIE and BATTERIA follow the corner in a smooth curve.
+- **Tutto.** The boxes in the last row are no longer cut off at the corners, and the steps bar has more room.
+- **Tabellone.** Icons stay still on the left and numbers are centered.
+
+Nine faces are new: Tutto, Scala, Retro, Quarzo, Terminale, Tabellone, Lancette, Classica and Classica nera. Install them again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them.
+
 ## What's new in 2.0.0
 
 - **Always-on display in all Walkly watch faces.** Data, colors and position stay the same as on the normal screen, and the moon shows at night. Sleep is in whole hours there and kilometers are missing, because the watch does not give it the exact values.
@@ -105,6 +114,15 @@ Install Tutto again from Watch > Watch faces, then choose your color again.
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 2.0.1
+
+- **Numeri centrati nelle watchface.** Le ore di sonno e le percentuali tornano al centro, nello schermo normale e nell'always-on.
+- **Scala.** Le scritte CALORIE e BATTERIA seguono l'angolo con una curva regolare.
+- **Tutto.** I riquadri dell'ultima riga non sono più tagliati agli angoli e la barra dei passi ha più spazio.
+- **Tabellone.** Le icone restano ferme a sinistra e i numeri sono centrati.
+
+Le watchface nuove sono nove: Tutto, Scala, Retro, Quarzo, Terminale, Tabellone, Lancette, Classica e Classica nera. Installale di nuovo da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli.
 
 ## Novità della 2.0.0
 

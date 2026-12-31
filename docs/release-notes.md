@@ -1,22 +1,16 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 2.0.1
+## What's new in 2.0.2
 
-- **Centered numbers in the watch faces.** Hours of sleep and percentages sit in the middle again, on the normal screen and on the always-on display.
-- **Scala.** The words CALORIE and BATTERIA follow the corner in a smooth curve.
-- **Tutto.** The boxes in the last row are no longer cut off at the corners, and the steps bar has more room.
-- **Tabellone.** Icons stay still on the left and numbers are centered.
+- **Date centered in the watch faces.** Weekday, day and month are laid out evenly around the middle, with long and short names, on the normal screen and on the always-on display.
 
-Nine faces are new: Tutto, Scala, Retro, Quarzo, Terminale, Tabellone, Lancette, Classica and Classica nera. Install them again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them.
+It is new in seventeen faces: all except Terminale, Quarzo and Resina. Install the ones you use again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them.
 
-## Novità della 2.0.1
+## Novità della 2.0.2
 
-- **Numeri centrati nelle watchface.** Le ore di sonno e le percentuali tornano al centro, nello schermo normale e nell'always-on.
-- **Scala.** Le scritte CALORIE e BATTERIA seguono l'angolo con una curva regolare.
-- **Tutto.** I riquadri dell'ultima riga non sono più tagliati agli angoli e la barra dei passi ha più spazio.
-- **Tabellone.** Le icone restano ferme a sinistra e i numeri sono centrati.
+- **Data centrata nelle watchface.** Giorno della settimana, numero e mese sono disposti intorno al centro, con nomi lunghi e corti, nello schermo normale e nell'always-on.
 
-Le watchface nuove sono nove: Tutto, Scala, Retro, Quarzo, Terminale, Tabellone, Lancette, Classica e Classica nera. Installale di nuovo da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli.
+Cambiano diciassette watchface: tutte tranne Terminale, Quarzo e Resina. Reinstalla quelle che usi da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli.
 
 ## Install · Installazione
 
