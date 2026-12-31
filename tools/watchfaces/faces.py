@@ -11,90 +11,64 @@ def battery(f, x, y, st, size=19, color=GREY, a="c"):
     """numero e icona della batteria, con il fulmine in carica"""
     f.run(x, y, a, f.num(st, "bat"), f.unit("%", S, size, color, 1))
 
-def tutto_sempre():
-    """always-on di Tutto: gli stessi dati negli stessi posti, su nero e con poca luce. Le parti colorate sono quelle del giorno, attenuate"""
-    a = Always(); INK, SOFT, LOW = 0xAEB4BA, 0x6C737A, 0x24282C; R, J = "InterDisplay-Medium", "Inter-Medium"
-    dim = lambda c: sum(round(v * .72) << s for v, s in zip(rgb(c), (16, 8, 0)))
-    def flag(src, name, x, y, size, c, keys=(1,)): off = Image.new("RGBA", (size, size)); a.pick(src, x, y, {0: off, **{k: icon(name, size, dim(c)) for k in keys}}, icon=True)
-    def fills(src, x, y, w, h, c, icon=False):
-        ims = {}
-        for v in range(101):
-            m = Image.new("L", (w * SS, h * SS), 0); v and ImageDraw.Draw(m).rounded_rectangle([0, 0, max(h, w * v / 100) * SS - 1, h * SS - 1], h * SS / 2, fill=255); ims[v] = tint(few(m.resize((w, h), Image.LANCZOS)), c)
-        a.pick(src, x, y, ims, icon)
-    # stato
-    a.big, a.top = a.top, a.big  # la batteria è un'icona
-    a.box(158, 22, 38, 19, 6, 0x4A5159); a.box(160, 24, 34, 15, 4.5, 0); a.box(197.5, 28, 3, 7, 1.5, 0x4A5159); a.big, a.top = a.top, a.big; fills(0x4108, 162, 26, 30, 11, dim(STEPS), True)
-    a.num(0x4108, 3, 253, 32, "r", R, 24, INK); a.text("%", 255, 32, R, 20, SOFT); flag(0x4120, "bt", 128, 21, 22, BLUE); flag(0x4110, "bolt", 280, 21, 22, STRESS, (1, 2)); flag(0x4118, "dnd", 306, 22, 20, SLEEP)
-    # ora e data
-    w = a.num(0x1108, 2, 200, 104, "r", R, 118, INK, zeros=True); a.num(0x1110, 2, 232, 104, "l", R, 118, dim(LIME), zeros=True); a.text(":", 216, 104, R, 98, SOFT, "c")
-    a.words(0x1220, 190, 178, "r", R, 28, dim(LIME), dict(enumerate(WEEK))); a.num(0x1218, 2, 215, 178, "c", R, 28, INK); a.words(0x1210, 240, 178, "l", R, 28, INK, {i + 1: m for i, m in enumerate(MONTHS)})
-    # meteo
-    # sole o luna sotto, a seconda dell'ora e del tramonto; sopra il tempo che fa: sereno è trasparente, poco nuvoloso è una nuvola davanti
-    def shade(name, size=44, solid=True): im = Image.new("RGBA", (size, size), (0, 0, 0, 255)); i = icon("wx_" + name, size); im.alpha_composite(i); return Image.merge("RGBA", [c.point(lambda v: round(v * .72)) for c in im.split()[:3]] + [Image.new("L", im.size, 255) if solid else i.getchannel("A")])
-    def light(h, s):
-        # l'alba si ricava dal tramonto: d'estate le giornate si allungano dai due lati; senza meteo vale il tramonto delle 18
-        s = s if 14 <= s <= 22 else 18; return {14: 8, 15: 8, 16: 7, 17: 7, 18: 6, 19: 6, 20: 5, 21: 5, 22: 4}[s] < h <= s
-    a.stack((0x1108, range(24)), (0x31C0, range(24)), 27, 217, light, shade("sun"), shade("moon"))
-    veil = Image.new("RGBA", (44, 44)); c = shade("cloud", 34, False); m = c.getchannel("A").filter(ImageFilter.MaxFilter(5)); veil.paste((0, 0, 0, 255), (32, 20, 44, 44)); veil.paste((0, 0, 0, 255), (12, 36, 44, 44)); veil.paste((0, 0, 0, 255), (10, 12), m); veil.alpha_composite(c, (10, 12))
-    a.pick(0x3130, 27, 217, {k: Image.new("RGBA", (44, 44)) if k == 0 else veil if k == 1 else shade(WX.get(k, "cloud")) for k in range(59)}, icon=True)
-    a.num(0x3120, 3, 149, 240, "r", R, 38, INK, minus=True); a.text("°", 150, 240, R, 38, INK)
-    a.num(0x3218, 3, 214, 224, "r", R, 24, dim(KCAL), minus=True); a.text("°", 215, 224, R, 24, dim(KCAL)); a.num(0x3220, 3, 214, 256, "r", R, 24, dim(BLUE), minus=True); a.text("°", 215, 256, R, 24, dim(BLUE))
-    a.icon("drop", 229, 240, 18, dim(BLUE)); a.num(0x3128, 3, 290, 240, "r", R, 21, INK); a.text("%", 291, 240, R, 18, SOFT)
-    for y, ic, c, h, m in ((224, "rise", STRESS, 0x31B0, 0x31B8), (256, "set", KCAL, 0x31C0, 0x31C8)):
-        a.icon(ic, 316, y, 21, dim(c)); a.num(h, 2, 370, y, "r", R, 24, INK, zeros=True); a.text(":", 374, y, R, 24, SOFT, "c"); a.num(m, 2, 378, y, "l", R, 24, INK, zeros=True)
-    # schede: niente fondo acceso, l'unità sta nel nome
-    def card(x, y, ic, label, c, src, n, unit="", size=37, top=19): a.icon(ic, x, y + top, 20, dim(c)); w = a.text(label, x + 24, y + top, R, 20, SOFT); unit and a.text(unit, x + 29 + w, y + top, R, 17, 0x555B61); a.num(src, n, x, y + 50, "l", R, size, INK)
-    card(30, 280, "walk", "Passi", STEPS, 0x2108, 5); a.num(0x2118, 2, 197, 299, "r", R, 20, SOFT); a.text("km", 201, 299, R, 19, SOFT); a.num(0x2110, 3, 246, 330, "r", R, 28, dim(STEPS)); a.text("%", 248, 330, R, 20, dim(STEPS))
-    a.box(31, 350, 234, 4, 2, LOW); fills(0x2110, 31, 350, 234, 4, dim(STEPS))
-    card(302, 284, "heart", "Cuore", HEART, 0x2208, 3); card(30, 362, "flame", "Calorie", KCAL, 0x2308, 4); card(166, 362, "o2", "SpO2", BLUE, 0x2508, 3, "%"); card(302, 362, "stress", "Stress", STRESS, 0x2608, 3)
-    y = 436; a.icon("bed", 37, y + 19, 19, dim(SLEEP)); a.text("Sonno", 60, y + 19, R, 20, SOFT); a.num(0x2808, 2, 78, y + 47, "r", R, 32, INK); a.text("h", 80, y + 47, R, 28, SOFT); a.num(0x2800, 2, 98, y + 47, "l", R, 32, INK, zeros=True)
-    card(166, y, "clock", "Attività", LIME, 0x2908, 4, "min", 32, 19); card(302, y, "stand", "In piedi", BLUE, 0x2408, 2, "", 32, 19)
-    return a
-
 WX = {0: "sun", 1: "partly", 2: "cloud", 4: "storm", 5: "storm", 18: "fog", 20: "fog", 49: "fog", **{k: "rain" for k in (3, 7, 8, 9, 10, 11, 12, 19, 21, 22, 23, 24, 25)}, **{k: "snow" for k in (6, 13, 14, 15, 16, 17, 26, 27, 28)}, **{k: "fog" for k in (29, 30, 31, 32, 53, 54, 55, 56, 57, 58)}}
 
 def tutto():
-    f = Face("tutto", "Walkly Tutto 5", "167990501"); f.aod = tutto_sempre()
+    # la schermata normale e l'always-on nascono insieme, con gli stessi punti: passando dall'una all'altra niente si sposta
+    f = Face("tutto", "Walkly Tutto 6", "167990601"); t = Twin(f); a = t.a; BACK = t.dim(CARD)
     # stato
-    f.box(158, 22, 38, 19, 6, 0x59626B); f.box(160, 24, 34, 15, 4.5, 0); f.box(197.5, 28, 3, 7, 1.5, 0x59626B)
-    f.bar("bat", 162, 26, 30, 11, STEPS); f.spots.append([158, 22, 43, 19]); f.keep = ["bat"]
-    f.style("bat", S, 24, WHITE); battery(f, 208, 32, "bat", 21, GREY, "l")
-    f.flag("bt", 128, 21, icon("bt", 22, BLUE)); f.flag("charging", 280, 21, icon("bolt", 22, STRESS)); f.flag("dnd", 306, 22, icon("dnd", 20, SLEEP))
-    # ora
-    f.style("h", B, 118, WHITE, "0123456789"); f.style("m", B, 118, LIME, "0123456789"); f.style("s", S, 36, GREY, "0123456789")
-    f.run(188, 104, "c", f.num("h", "hh", 2), dict(file=f.word(":", B, 98, 0x59626B)), f.num("m", "mm", 2))
-    f.run(402, 134, "r", f.num("s", "ss", 2))
+    for q, im, c in ((f, f.big, 0x59626B), (a, a.top, t.dim(0x59626B))): keep, q.big = q.big, im; q.box(158, 22, 38, 19, 6, c); q.box(160, 24, 34, 15, 4.5, 0); q.box(197.5, 28, 3, 7, 1.5, c); q.big = keep
+    f.spots.append([158, 22, 43, 19]); f.keep = ["bat"]; t.bar("bat", 0x4108, 162, 26, 30, 11, STEPS, True)
+    t.num("bat", 0x4108, 3, 270, 32, "r", S, 24, WHITE, ("%", S, 21, GREY, 1))
+    t.flag("bt", 0x4120, "bt", 128, 21, 22, BLUE); t.flag("charging", 0x4110, "bolt", 280, 21, 22, STRESS, (1, 2)); t.flag("dnd", 0x4118, "dnd", 306, 22, 20, SLEEP)
+    # ora: i secondi solo nella schermata normale
+    w, c = round(digit_width(B, 118)), letters(":", B, 98)[1]; x = 188 - (4 * w + c) // 2
+    t.num("hh", 0x1108, 2, x, 104, "l", B, 118, WHITE, zeros=True); t.num("mm", 0x1110, 2, x + 2 * w + c, 104, "l", B, 118, LIME, zeros=True)
+    f.run(x + 2 * w, 104, "l", dict(file=f.word(":", B, 98, 0x59626B))); a.word(x + 2 * w, 104, ":", B, 98, t.dim(0x59626B)); f.style("s", S, 36, GREY, "0123456789"); f.run(402, 134, "r", f.num("s", "ss", 2))
     # giorno e data
-    f.style("d", S, 29, WHITE)
-    f.run(216, 178, "c", f.weekday(B, 29, LIME), f.num("d", "dd", 2, 9), f.month(S, 29, WHITE, 8))
-    # meteo
-    f.box(16, 204, 400, 72, 24, CARD); f.weather(25, 213, 54)
-    f.style("t", B, 42, WHITE); f.style("x", S, 24, WHITE, "0123456789-:"); f.style("hu", S, 22, WHITE); f.style("lo", S, 24, BLUE); f.style("hi", S, 24, KCAL)
-    f.run(82, 240, "l", f.num("t", "temp"), f.unit("°", B, 42, WHITE, 0))
-    f.run(181, 224, "l", f.num("hi", "hi"), f.unit("°", S, 24, KCAL, 0)); f.run(181, 256, "l", f.num("lo", "lo"), f.unit("°", S, 24, BLUE, 0))
-    f.icon("drop", 234, 240, 18, BLUE); f.run(252, 240, "l", f.num("hu", "hum"), f.unit("%", S, 18, GREY, 1))
-    f.icon("rise", 313, 224, 21, STRESS); f.icon("set", 313, 256, 21, KCAL)
-    f.run(338, 224, "l", f.num("x", "rise", 5)); f.run(338, 256, "l", f.num("x", "set", 5))
-    f.style("v", B, 37, WHITE)
-    def card(x, y, w, ic, label, color, field, corners=None, n=3, unit=None, sep=False):
-        f.box(x, y, w, 70, 22, CARD, corners); top = y + (15 if n > 5 else 19); f.icon(ic, x + 14, top, 20, color); f.text(label, x + 38, top, S, 21, GREY)
-        f.run(x + 14, y + (43 if sep and n > 5 else 50), "l", f.num("v", field, n, 0, sep), *([f.unit(unit, S, 17, GREY, 3)] if unit else []))
-    # passi, con la barra dell'obiettivo
-    card(16, 284, 264, "walk", "Passi", STEPS, "steps", n=7, sep=True)
-    f.style("g", S, 21, GREY); f.style("pc", B, 21, STEPS)
-    f.run(264, 299, "r", f.num("pc", "steppct"), f.unit("%", B, 21, STEPS, 1)); f.run(264, 326, "r", dict(file=f.word("/", S, 21, GREY)), f.num("g", "goal", 6, 3, True))
-    f.box(31, 344, 234, 6, 3, DIM); f.bar("steppct", 31, 344, 234, 6, STEPS)
-    card(288, 284, 128, "heart", "Cuore", HEART, "hr", unit="bpm")
-    card(16, 362, 128, "flame", "Calorie", KCAL, "kcal", n=5, sep=True)
-    card(152, 362, 128, "o2", "SpO2", BLUE, "spo2", unit="%")
-    card(288, 362, 128, "stress", "Stress", STRESS, "stress")
+    t.words("wk", 0x1220, 188, 178, "r", B, 29, LIME, dict(enumerate(WEEK))); t.num("dd", 0x1218, 2, 214, 178, "c", S, 29, WHITE); t.words("mon", 0x1210, 241, 178, "l", S, 29, WHITE, {i + 1: m for i, m in enumerate(MONTHS)})
+    # meteo: sole o luna sotto, a seconda dell'ora e del tramonto; sopra il tempo che fa. Sereno è trasparente, poco nuvoloso è una nuvola davanti
+    t.box(16, 204, 400, 72, 24, CARD)
+    def sky(name, back=None, veil=False, z=54):
+        im = Image.new("RGBA", (z, z), (0, 0, 0, 0) if back is None else rgb(back) + (255,)); im.alpha_composite(icon("wx_" + name, z)); return cloudy(im, CARD if back is None else back, z) if veil else im
+    def cloudy(im, back, z=54):
+        c = icon("wx_cloud", 42); m = c.getchannel("A").filter(ImageFilter.MaxFilter(5)); b = rgb(back) + (255,)
+        im.paste(b, (39, 25, z, z)); im.paste(b, (15, 44, z, z)); im.paste(b, (12, 15), m); im.alpha_composite(c, (12, 15)); return im
+    def dark(im): return Image.merge("RGBA", [q.point(lambda v: round(v * t.light)) for q in im.split()[:3]] + [im.getchannel("A")])
+    f.weather(25, 213, 54); fs = f.layout[-1]["files"]
+    for n, base in (("partly", "sun"), ("pmoon", "moon")): fs[n] = f.add(mark(sky(base, None, True)))
+    def light(h, s):
+        # l'alba si ricava dal tramonto: d'estate le giornate si allungano dai due lati; senza meteo vale il tramonto delle 18
+        s = s if 14 <= s <= 22 else 18; return {14: 8, 15: 8, 16: 7, 17: 7, 18: 6, 19: 6, 20: 5, 21: 5, 22: 4}[s] < h <= s
+    solid = lambda n: dark(sky(n, CARD)); clear = Image.new("RGBA", (54, 54)); a.stack((0x1108, range(24)), (0x31C0, range(24)), 25, 213, light, solid("sun"), solid("moon"))
+    a.pick(0x3130, 25, 213, {k: clear if k == 0 else dark(cloudy(Image.new("RGBA", (54, 54)), CARD)) if k == 1 else solid(WX.get(k, "cloud")) for k in range(59)}, icon=True)
+    t.num("temp", 0x3120, 3, 159, 240, "r", B, 40, WHITE, ("°", B, 40, WHITE, 0), minus=True)
+    t.num("hi", 0x3218, 3, 222, 224, "r", S, 24, KCAL, ("°", S, 24, KCAL, 0), minus=True); t.num("lo", 0x3220, 3, 222, 256, "r", S, 24, BLUE, ("°", S, 24, BLUE, 0), minus=True)
+    t.icon("drop", 231, 240, 18, BLUE); t.num("hum", 0x3128, 3, 306, 240, "r", S, 22, WHITE, ("%", S, 18, GREY, 1))
+    w, c = round(digit_width(S, 24)), letters(":", S, 24)[1]
+    for y, ic, col, fld, h, m in ((224, "rise", STRESS, "rise", 0x31B0, 0x31B8), (256, "set", KCAL, "set", 0x31C0, 0x31C8)):
+        t.icon(ic, 316, y, 21, col); f.run(340, y, "l", f.num(t.style(S, 24, WHITE), fld, 5)); q = t.dim(WHITE)
+        a.num(h, 2, 340, y, "l", S, 24, q, zeros=True); a.word(340 + 2 * w, y, ":", S, 24, q); a.num(m, 2, 340 + 2 * w + c, y, "l", S, 24, q, zeros=True)
+    # schede: l'unità sta accanto al nome, così il numero può crescere senza spostare niente
+    def card(x, y, w, ic, label, color, fld, src, n, unit="", none=0):
+        t.box(x, y, w, 70, 22, CARD); top = y + (15 if n > 4 else 19); t.icon(ic, x + 14, top, 20, color); q = t.text(label, x + 38, top, S, 21, GREY); unit and t.text(unit, x + 43 + q, top, S, 17, 0x737B83)
+        v = y + (43 if n > 4 else 50); t.num(fld, src, n, x + 14, v, "l", B, 37, WHITE); none and t.absent(src, none, x + 14, v, B, 37, WHITE, BACK)
+    card(16, 284, 264, "walk", "Passi", STEPS, "steps", 0x2108, 5); t.num("steppct", 0x2110, 3, 264, 299, "r", B, 21, STEPS, ("%", B, 21, STEPS, 1))
+    # chilometri e obiettivo solo nella normale: di qua il formato dà solo chilometri interi e nessun obiettivo
+    f.style("g", S, 21, GREY); f.run(264, 326, "r", dict(file=f.word("/", S, 21, GREY)), f.num("g", "goal", 6, 3, True)); f.style("km", S, 20, GREY); f.run(200, 299, "r", f.num("km", "km", 5), f.unit("km", S, 20, GREY, 3), need="km")
+    t.box(31, 344, 234, 6, 3, DIM); t.bar("steppct", 0x2110, 31, 344, 234, 6, STEPS)
+    card(288, 284, 128, "heart", "Cuore", HEART, "hr", 0x2208, 3, "", 220); card(16, 362, 128, "flame", "Calorie", KCAL, "kcal", 0x2308, 4); card(152, 362, 128, "o2", "SpO2", BLUE, "spo2", 0x2508, 3, "%", 100); card(288, 362, 128, "stress", "Stress", STRESS, "stress", 0x2608, 3, "", 100)
     # sotto gli angoli tondi dello schermo
-    f.style("w", B, 32, WHITE)
-    for x, ic, label, c, fld, n, u, corners in ((16, "bed", "Sonno", SLEEP, "sleep", 5, None, (22, 22, 22, 58)), (152, "clock", "Attività", LIME, "active", 4, "min", None), (288, "stand", "In piedi", BLUE, "stand", 2, None, (22, 22, 58, 22))):
-        dx = 21 if x == 16 else 14
-        f.box(x, 440, 128, 62, 22, CARD, corners); f.icon(ic, x + dx, 456, 19, c); f.text(label, x + dx + 23, 456, S, 20, GREY)
-        f.run(x + dx + (3 if x == 16 else 0), 483, "l", f.num("w", fld, n), *([f.unit(u, S, 17, GREY, 3)] if u else []))
-    f.style("km", S, 20, GREY); f.run(200, 299, "r", f.num("km", "km", 5), f.unit("km", S, 20, GREY, 3), need="km")
+    for x, dx, ic, label, c, unit, corners in ((16, 21, "bed", "Sonno", SLEEP, "", (22, 22, 22, 58)), (152, 9, "clock", "Attività", LIME, "min", None), (288, 14, "stand", "In piedi", BLUE, "", (22, 22, 58, 22))):
+        t.box(x, 440, 128, 62, 22, CARD, corners); t.icon(ic, x + dx, 456, 19, c); q = t.text(label, x + dx + 23, 456, S, 20, GREY); unit and t.text(unit, x + dx + 26 + q, 456, S, 15, 0x737B83)
+    t.num("active", 0x2908, 4, 166, 483, "l", B, 32, WHITE); t.num("stand", 0x2408, 2, 302, 483, "l", B, 32, WHITE)
+    # sonno: di giorno ore e minuti; nell'always-on solo le ore, perché i minuti lì arrivano sempre a zero
+    f.run(40, 483, "l", f.num(t.style(B, 32, WHITE), "sleep", 5)); w = round(digit_width(B, 32)); hs = {}
+    for k in range(25):
+        parts = [letters(ch, B, 32, digit_width(B, 32) if ch.isdigit() else None) for ch in (f"{k}h" if k else "--")]; _, _, pad, h = parts[0]; im = Image.new("RGBA", (3 * w + 2 * pad, h)); at = 0
+        for m, v, _, _ in parts: im.alpha_composite(tint(few(m), t.dim(WHITE)), (at, 0)); at += v
+        hs[k] = im
+    a.pick(0x2808, 40 - pad, 483 - h // 2, hs)
     return f
 
 def cerchi():

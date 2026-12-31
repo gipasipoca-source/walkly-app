@@ -784,6 +784,11 @@
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
     </string-array>
+    <string-array name="news_1_8_8">
+        <item>Tutto non si sposta più: schermo normale e always-on hanno ogni cosa nello stesso punto, con scritte più leggibili.</item>
+        <item>I dati non misurati mostrano dei trattini invece dello zero.</item>
+        <item>Per averla, installa di nuovo Tutto e scegli il colore.</item>
+    </string-array>
     <string-array name="news_1_8_7">
         <item>Nei cerchi la parte che manca è a righe sottili, in app e nel widget.</item>
         <item>I sonni brevi non contano se usavi il telefono o se il battito non è sceso. Con Non dormivo togli tu un sonno sbagliato, e puoi sempre rimetterlo.</item>

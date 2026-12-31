@@ -784,6 +784,11 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_1_8_8">
+        <item>Tutto no longer moves: the normal screen and the always-on display have everything in the same place, with text that is easier to read.</item>
+        <item>Data that was not measured shows dashes instead of zero.</item>
+        <item>To get it, install Tutto again and choose its color.</item>
+    </string-array>
     <string-array name="news_1_8_7">
         <item>In the rings, the part still to go is drawn with thin lines, in the app and in the widget.</item>
         <item>Short sleeps do not count if you were using the phone or your heart rate did not drop. With I was awake you remove a wrong sleep, and you can always put it back.</item>

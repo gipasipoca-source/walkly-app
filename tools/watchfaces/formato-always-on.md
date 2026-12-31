@@ -28,4 +28,10 @@ Per cambiare i file della schermata normale basta spostare di pari passo le posi
 - Poco nuvoloso è una nuvola sopra il sole o la luna; il tempo coperto li nasconde.
 
 ## Quanto è sicuro
-Xiaomi non lo documenta. Struttura letta da: 12 watchface con always-on fatte per il Redmi Watch 6 (christiancabrero/redmi-watch-6-watchfaces-pack), una per Band 9 con Lua di giorno e always-on nativo, le note di aadct/vela-band-facekit ("AOD does not run Lua"). Sul Redmi Watch 6 di Flash la Tutto 4 funziona (31 dicembre 2026): l'always-on compare e i dati, sonno e chilometri compresi, gli sembrano giusti. La luna e i colori della Tutto 5 sono ancora da provare lì.
+Xiaomi non lo documenta. Struttura letta da: 12 watchface con always-on fatte per il Redmi Watch 6 (christiancabrero/redmi-watch-6-watchfaces-pack), una per Band 9 con Lua di giorno e always-on nativo, le note di aadct/vela-band-facekit ("AOD does not run Lua"). Sul Redmi Watch 6 di Flash l'always-on funziona (Tutto 4 e 5, 31 dicembre 2026), con luna e colori. Dal suo video: i minuti del sonno (0x2800) arrivano sempre a 0 e i chilometri (0x2118) sono solo interi, troncati. Quindi non usarli: del sonno si mostrano solo le ore.
+
+## Niente salti fra le due schermate (dalla Tutto 6)
+Richiesta di Flash: passando dall'always-on alla schermata normale niente deve spostarsi. Si disegnano insieme con la classe `Twin` di kit.py, che mette ogni pezzo nello stesso punto e con la stessa misura; nell'always-on cambia solo la luce (72%).
+- I pezzi nativi non sanno spostarsi secondo la lunghezza di un altro: numeri ancorati a un bordo, unità accanto al nome, giorno, data e mese in tre punti fissi, niente punto delle migliaia.
+- `Twin.absent` mette i trattini al posto dello zero per i dati non misurati.
+- Controllo: schermata normale moltiplicata per 0,72 meno always-on (sempre.py). Devono restare solo secondi, chilometri, obiettivo e minuti del sonno.

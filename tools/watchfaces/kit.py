@@ -44,6 +44,16 @@ def lua(v):
     if isinstance(v, (list, tuple)): return "{ " + ", ".join(map(lua, v)) + " }"
     return "{ " + ", ".join(f"[{lua(k)}] = {lua(x)}" for k, x in v.items()) + " }"
 
+def letters(s, fnt, size, width=None):
+    """scritta come maschera, con la sua larghezza, il margine e l'altezza; il centro dell'altezza è il centro delle maiuscole"""
+    f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1] / SS
+    half = int(cap * 0.5 + size * 0.36) + 2; pad = 3 + size // 12
+    adv = f.getlength(s) / SS; w = round(width or adv)
+    m = Image.new("L", ((w + 2 * pad) * SS, 2 * half * SS), 0)
+    ImageDraw.Draw(m).text(((pad + (w - adv) / 2) * SS, (half + cap / 2) * SS), s, font=f, fill=255, anchor="ls")
+    return m.resize((w + 2 * pad, 2 * half), Image.LANCZOS), w, pad, 2 * half
+def digit_width(fnt, size): f = font(fnt, size * SS); return max(f.getlength(c) for c in "0123456789") / SS
+
 class Face:
     def __init__(self, key, title, ident, editable=True):
         self.key, self.title, self.id, self.editable = key, title, ident, editable
@@ -86,12 +96,7 @@ class Face:
         if getattr(im, "icon", False): self.marks[name] = im
         return name
     def word(self, s, fnt, size, color, width=None):
-        f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1] / SS
-        half = int(cap * 0.5 + size * 0.36) + 2; pad = 3 + size // 12
-        adv = f.getlength(s) / SS; w = round(width or adv)
-        m = Image.new("L", ((w + 2 * pad) * SS, 2 * half * SS), 0)
-        ImageDraw.Draw(m).text(((pad + (w - adv) / 2) * SS, (half + cap / 2) * SS), s, font=f, fill=255, anchor="ls")
-        return (self.add(tint(m.resize((w + 2 * pad, 2 * half), Image.LANCZOS), color)), w, pad, 2 * half)
+        m, w, pad, h = letters(s, fnt, size, width); return (self.add(tint(m, color)), w, pad, h)
     def style(self, name, fnt, size, color, chars="0123456789-.,h", tight=1.0):
         f = font(fnt, size * SS); wide = max(f.getlength(c) for c in "0123456789") / SS * tight
         self.styles[name] = {c: self.word(c, fnt, size, color, wide if c.isdigit() else None) for c in chars}
@@ -157,17 +162,19 @@ class Face:
 class Always:
     """Schermata always-on con i soli pezzi nativi del formato: lì l'orologio non fa girare il Lua.
     Ogni pezzo legge da sé il suo dato; i codici sono in dataman_dataSrc_list.txt."""
-    def __init__(self): self.big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255)); self.d = ImageDraw.Draw(self.big); self.arrays, self.items, self.cells = [], [], {}; self.top = Image.new("RGBA", self.big.size); self.marks = {0x02000001}  # disegno delle sole icone fisse; numeri delle immagini che tengono il loro colore
+    def __init__(self): self.big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255)); self.d = ImageDraw.Draw(self.big); self.arrays, self.items, self.cells = [], [], {}; self.top = Image.new("RGBA", self.big.size); self.late, self.pins = [], []; self.marks = {0x02000001}  # disegno delle sole icone fisse; numeri delle immagini che tengono il loro colore
     box, text = Face.box, Face.text
-    def icon(self, name, x, y, size, color): self.top.alpha_composite(icon(name, size * SS, color), (round(x * SS), round((y - size / 2) * SS)))
+    def icon(self, name, x, y, size, color): self.pins.append((icon(name, size, color), x, y - size // 2))
     def digits(self, fnt, size, color, minus=False):
         """le dieci cifre tutte larghe uguali, più il segno meno (o uno zero, come fanno le altre watchface)"""
         k = (fnt, size, color, minus)
         if k not in self.cells:
-            f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1]; w = math.ceil(max(f.getlength(c) for c in "0123456789") / SS); h = math.ceil(cap / SS) + 6; ims = []
+            wide = digit_width(fnt, size); ims = []
             for c in "0123456789" + ("-" if minus else "0"):
-                m = Image.new("L", (w * SS, h * SS), 0); ImageDraw.Draw(m).text((w * SS / 2, h * SS / 2 + cap / 2), c, font=f, fill=255, anchor="ms"); ims.append(tint(few(m.resize((w, h), Image.LANCZOS)), color))
-            self.arrays.append(ims); self.cells[k] = (len(self.arrays) - 1, w, h)
+                # stessi disegni della schermata normale, ritagliati alla casella; il meno sta attaccato alla cifra che segue
+                m, w, pad, h = letters(c, fnt, size, None if c == "-" else wide); W1 = round(wide); cut = max(0, h // 2 - size * 2 // 5 - 3); box = Image.new("L", (W1, h - 2 * cut), 0)
+                box.paste(m.crop((pad, cut, pad + w, h - cut)), (W1 - w, 0)); ims.append(tint(few(box), color))
+            self.arrays.append(ims); self.cells[k] = (len(self.arrays) - 1, *ims[0].size)
         return self.cells[k]
     def num(self, src, n, x, y, a, fnt, size, color, zeros=False, minus=False):
         """y = centro; x = bordo sinistro, centro o bordo destro secondo a; zeros: anche gli zeri davanti"""
@@ -178,10 +185,10 @@ class Always:
         """un disegno per ogni valore; tutti grandi uguali"""
         self.arrays.append(list(ims.values())); icon and self.marks.add(0x03000000 + len(self.arrays) - 1); self.items.append((struct.pack("<HBBIII", src, 0, 0x20, 0, 0x03000000 + len(self.arrays) - 1, 0x200) + struct.pack(f"<{len(ims)}I", *ims), x, y))
     def words(self, src, x, y, a, fnt, size, color, table):
-        f = font(fnt, size * SS); w = math.ceil(max(f.getlength(s) for s in table.values()) / SS) + 4; h = size + 14; cap = -f.getbbox("H", anchor="ls")[1]; ims = {}
-        for k, s in table.items():
-            m = Image.new("L", (w * SS, h * SS), 0); ImageDraw.Draw(m).text((2 * SS if a == "l" else (w - 2) * SS, h * SS / 2 + cap / 2), s, font=f, fill=255, anchor=a + "s"); ims[k] = tint(few(m.resize((w, h), Image.LANCZOS)), color)
-        self.pick(src, x if a == "l" else x - w, y - h // 2, ims)
+        """una parola per valore, allineata a sinistra o a destra in x"""
+        gs = {k: letters(t, fnt, size) for k, t in table.items()}; _, _, pad, h = next(iter(gs.values())); w = max(g[1] for g in gs.values()); ims = {}
+        for k, (m, v, _, _) in gs.items(): b = Image.new("L", (w + 2 * pad, h), 0); b.paste(m, (0 if a == "l" else w - v, 0)); ims[k] = tint(few(b), color)
+        self.pick(src, (x if a == "l" else x - w) - pad, y - h // 2, ims)
     def stack(self, a, b, x, y, test, yes, no):
         """disegno che dipende da due dati insieme: ogni pezzo nativo ne legge uno solo, quindi si sovrappongono strati.
         Lo strato più in alto decide i casi in cui basta il suo dato, quelli sotto i restanti; funziona se test(a, b) è a gradini.
@@ -192,6 +199,17 @@ class Always:
             if not A: break
             two = {j: test(min(A), j) for j in B if len({test(i, j) for i in A}) == 1}; layers.append((b, two)); B -= set(two); assert one or two, "non a gradini"
         for (src, vals), done in reversed([l for l in layers if l[1]]): self.pick(src, x, y, {v: (yes if done[v] else no) if v in done else off for v in vals}, icon=True)
+    def word(self, x, y, s, fnt, size, color):
+        """scritta fissa con il bordo sinistro in x, nello stesso punto in cui la mette Face.run"""
+        m, w, pad, h = letters(s, fnt, size); self.late.append((tint(m, color), x - pad, y - h // 2)); return w
+    def badges(self):
+        im = self.top.resize((W, H), Image.LANCZOS)
+        for g, x, y in self.pins: im.alpha_composite(g, (x, y))
+        return im
+    def ground(self):
+        im = self.big.resize((W, H), Image.LANCZOS)
+        for g, x, y in self.late: im.alpha_composite(g, (x, y))
+        return im
     def blocks(self):
         """(elementi, immagini, liste, pezzi) come righe pronte: (numero, dati)"""
         def raw(im, kind, extra): c = rle(im); return struct.pack("<BBHHHI", 0, kind, extra, *im.size, len(c)) + c
@@ -199,7 +217,7 @@ class Always:
         for ims in self.arrays:
             cs = [rle(im) for im in ims]; lists.append(struct.pack("<BBHHHI", 0, len(ims), 4, *ims[0].size, sum(map(len, cs))) + b"".join(struct.pack("<I", len(c)) for c in cs) + b"".join(cs))
         els = [(0x02000000, 0, 0), (0x02000001, 0, 0)] + [(0x07000000 + i, x, y) for i, (_, x, y) in enumerate(self.items)]
-        return ([(i, struct.pack("<IhhII", t, x, y, 0, 0)) for i, (t, x, y) in enumerate(els)], [(0x02000000 + i, raw(b.resize((W, H), Image.LANCZOS), 4, 0)) for i, b in enumerate((self.big, self.top))],
+        return ([(i, struct.pack("<IhhII", t, x, y, 0, 0)) for i, (t, x, y) in enumerate(els)], [(0x02000000 + i, raw(b, 4, 0)) for i, b in enumerate((self.ground(), self.badges()))],
                 [(0x03000000 + i, b) for i, b in enumerate(lists)], [(0x07000000 + i, b) for i, (b, _, _) in enumerate(self.items)])
 
 def glow(m, color, size):
@@ -229,6 +247,37 @@ def rle(im):
         while i + k < n and k < 127 and (i + k + 1 >= n or px[i + k] != px[i + k + 1]): k += 1
         out += bytes([0x80 | k]) + b"".join(px[i:i + k]); i += k
     return bytes(out)
+
+class Twin:
+    """Disegna insieme la schermata normale e l'always-on: stessi punti e stesse misure, nell'always-on cambia solo la luce"""
+    def __init__(self, f, light=.72): self.f, self.a, self.light, self.names = f, Always(), light, {}; f.aod = self.a
+    def dim(self, c): return sum(round(v * self.light) << s for v, s in zip(rgb(c), (16, 8, 0)))
+    def box(self, x, y, w, h, r, c, corners=None): self.f.box(x, y, w, h, r, c, corners); self.a.box(x, y, w, h, r, self.dim(c), corners)
+    def text(self, s, x, y, fnt, size, c, a="l"): self.a.text(s, x, y, fnt, size, self.dim(c), a); return self.f.text(s, x, y, fnt, size, c, a)
+    def icon(self, name, x, y, size, c): self.f.icon(name, x, y, size, c); self.a.icon(name, x, y, size, self.dim(c))
+    def style(self, fnt, size, c):
+        k = (fnt, size, c)
+        if k not in self.names: self.names[k] = f"s{len(self.names)}"; self.f.style(self.names[k], fnt, size, c, "0123456789-.,h:")
+        return self.names[k]
+    def num(self, fld, src, n, x, y, a, fnt, size, c, unit=None, zeros=False, minus=False):
+        """unit = (testo, carattere, misura, colore, distacco), solo con a = "r": x è il bordo destro di tutto"""
+        st = self.style(fnt, size, c); self.f.run(x, y, a, self.f.num(st, fld, n), *([self.f.unit(*unit)] if unit else []))
+        if unit: assert a == "r"; x -= letters(*unit[:3])[1]; self.a.word(x, y, *unit[:3], self.dim(unit[3])); x -= unit[4]
+        self.a.num(src, n, x, y, a, fnt, size, self.dim(c), zeros=zeros, minus=minus)
+    def absent(self, src, top, x, y, fnt, size, c, back):
+        """due trattini al posto dello zero quando il dato non è misurato, come nella schermata normale"""
+        w = 3 * round(digit_width(fnt, size)); m, v, pad, h = letters("-", fnt, size); cut = max(0, h // 2 - size * 2 // 5 - 3); no = Image.new("RGBA", (w, h - 2 * cut), rgb(back) + (255,))
+        for k in range(2): g = tint(m, self.dim(c)).crop((pad, cut, pad + v, h - cut)); no.alpha_composite(g, (k * v, 0))
+        off = Image.new("RGBA", no.size); self.a.pick(src, x, y - no.height // 2, {k: off if k else no for k in range(top + 1)})
+    def words(self, fld, src, x, y, a, fnt, size, c, table):
+        self.f.run(x, y, a, dict(f=fld, words={k: self.f.word(t, fnt, size, c) for k, t in table.items()})); self.a.words(src, x, y, a, fnt, size, self.dim(c), table)
+    def bar(self, fld, src, x, y, w, h, c, icon=False):
+        self.f.bar(fld, x, y, w, h, c); ims = {}
+        for v in range(101):
+            m = Image.new("L", (w * SS, h * SS), 0); v and ImageDraw.Draw(m).rounded_rectangle([0, 0, max(h, int(w * v / 100 + .5)) * SS - 1, h * SS - 1], h * SS / 2, fill=255); ims[v] = tint(few(m.resize((w, h), Image.LANCZOS)), self.dim(c))
+        self.a.pick(src, x, y, ims, icon)
+    def flag(self, fld, src, name, x, y, size, c, keys=(1,)):
+        self.f.flag(fld, x, y, icon(name, size, c)); off = Image.new("RGBA", (size, size)); self.a.pick(src, x, y, {0: off, **{k: icon(name, size, self.dim(c)) for k in keys}}, icon=True)
 
 def pack(title, ident, files, preview, aod=None):
     """preview: immagine 432x514, oppure i byte del blocco già pronti"""

@@ -21,7 +21,7 @@ object OwnFaces {
 
     val ALL = listOf("Tutto", "Cerchi", "Sport", "Lancette", "Cielo", "Parole").mapIndexed { i, name ->
         val old = setOf("${167990101 + i}", "${167990201 + i}")
-        if (i == 0) entry(name, "Walkly $name 5", 167990501, old + setOf("167990301", "167990401")) else entry(name, "Walkly $name 3", 167990301 + i, old)
+        if (i == 0) entry(name, "Walkly $name 6", 167990601, old + setOf("167990301", "167990401", "167990501")) else entry(name, "Walkly $name 3", 167990301 + i, old)
     } + listOf("Terminale", "Tabellone", "Retro", "Luna", "Onda", "Romana", "Quarzo", "Resina", "Giornata", "Neon", "Classica", "Pixel", "Scala", "Classica nera").mapIndexed { i, name -> entry(name, "Walkly $name", 167990207 + i) }
 
     private fun entry(label: String, name: String, id: Int, old: Set<String> = emptySet()) = Entry("walkly-" + label.lowercase().replace(' ', '-'), name, label, "$id", old)

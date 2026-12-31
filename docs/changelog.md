@@ -2,6 +2,15 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 1.8.7
+
+- **New look for the rings.** The part still to go is drawn with thin lines in the ring's color, in the app and in the widget.
+- **Fewer false sleeps.** A short sleep without stages no longer counts if you were using the phone, or if your heart rate never dropped. The times when the phone was on stay on the phone.
+- **"I was awake".** Under the sleep chart you can remove any sleep that is wrong: it leaves the total, the chart and the score. You find it under "Not counted" and can put it back.
+- **Screen settings.** In Watch > Screen you choose when the always-on display and raise to wake work: off, scheduled with your hours, or all day. Walkly shows what the watch answers, and tells you if a change is not confirmed. Tap to wake can be changed only on the watch.
+- **Always-on display of Tutto.** Minutes, weekday and steps keep the color you choose, and the moon shows at night. The change follows the hour, so the moon can come up to an hour after sunset, and in the morning it can be about an hour off. Install the face again to get it.
+- **Update window.** It shows only what is new in the new version.
+
 ## What's new in 1.8.6
 
 - **Two new Walkly watch faces.** Scala shows calories and battery on scales along the sides, with steps in the middle. Classica nera is the analog face on a black background. Now there are twenty.
@@ -75,6 +84,15 @@ The newest version is in [release-notes.md](release-notes.md). La versione più 
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.7
+
+- **Cerchi rinnovati.** La parte che manca è a righe sottili del colore del cerchio, in app e nel widget.
+- **Meno falsi sonni.** Un sonno breve e senza fasi non conta più se intanto usavi il telefono, o se il battito non è mai sceso. Gli orari in cui il telefono era acceso restano sul telefono.
+- **"Non dormivo".** Sotto il grafico del sonno puoi togliere un sonno sbagliato: sparisce da totale, grafico e punteggio. Lo ritrovi in "Non contati" e puoi rimetterlo.
+- **Impostazioni dello schermo.** In Orologio > Schermo scegli quando valgono l'always-on display e solleva per attivare: spento, programmato con i tuoi orari o tutto il giorno. Walkly mostra quello che risponde l'orologio e ti avvisa se una modifica non è confermata. Tocca per attivare si cambia solo sull'orologio.
+- **Always-on display di Tutto.** Minuti, giorno e passi tengono il colore che scegli, e di notte c'è la luna. Il cambio segue le ore intere, quindi può arrivare fino a un'ora dopo il tramonto e al mattino può sbagliare di circa un'ora. Per averlo, installa di nuovo la watchface.
+- **Finestra di aggiornamento.** Mostra solo le novità della versione nuova.
 
 ## Novità della 1.8.6
 

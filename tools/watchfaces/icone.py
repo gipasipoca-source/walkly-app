@@ -4,8 +4,9 @@ import io, json, os, subprocess, sys
 from PIL import Image, ImageChops
 import faces
 from kit import png, lua
-viewer, tmp, out = sys.argv[1:]; os.makedirs(tmp, exist_ok=True); res, keys = {}, []
-for make in faces.ALL:
+viewer, tmp, out, *only = sys.argv[1:]; os.makedirs(tmp, exist_ok=True); res, keys = {}, []
+for make in faces.ALL:  # con delle chiavi in fondo rifà solo quelle e tiene le altre voci
+    if only and make.__name__ not in only: continue
     f = make(); keys.append(f.key)
     res[f.id] = dict(name=f.title, images=sorted(f.marks), background=f.spots, preview=[], lua=[lua(e) for e in f.layout if e.get("f") in getattr(f, "keep", ()) and "color" in e])
     if f.aod: res[f.id]["always"] = sorted(f.aod.marks)  # numeri di riga delle icone dell'always-on, coppie 2 e 3
@@ -30,5 +31,6 @@ for r, k in zip(res.values(), keys):
                 if q in left: left.remove(q); todo.append(q)
         if len(xs) > 9: boxes.append([min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1])
     r["preview"] = sorted(boxes, key=lambda b: (b[1], b[0]))
+if os.path.exists(out): res = {**json.load(open(out)), **res}
 json.dump(res, open(out, "w"), ensure_ascii=False, indent=1)
-print({r["name"]: (len(r["images"]), len(r["background"]), len(r["preview"])) for r in res.values()})
+print({r["name"]: (len(r["images"]), len(r["background"]), len(r["preview"])) for r in res.values() if r["name"]})
