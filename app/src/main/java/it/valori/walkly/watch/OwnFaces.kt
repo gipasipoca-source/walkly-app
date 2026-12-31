@@ -19,28 +19,37 @@ object OwnFaces {
         internal val asset get() = "watchfaces/" + label.lowercase().replace(' ', '-')
     }
 
-    /** Dalla 2.0.0 hanno tutte l'always-on. */
-    val ALL = listOf("Tutto", "Cerchi", "Sport", "Lancette", "Cielo", "Parole").mapIndexed { i, name ->
-        val old = listOf(167990101, 167990201, 167990301).map { "${it + i}" }.toSet()
-        when (name) {
-            "Tutto" -> entry(name, 10, 300, old + setOf("167990401", "167990501", "167990601", "167990801", "167990901"))
-            "Lancette" -> entry(name, 6, 300 + i, old + setOf("167990704", "167990804"))
-            else -> entry(name, 5, 300 + i, old + "${167990701 + i}")
-        }
-    } + listOf("Terminale", "Tabellone", "Retro", "Luna", "Onda", "Romana", "Quarzo", "Resina", "Giornata", "Neon", "Classica", "Pixel", "Scala", "Classica nera")
-        .mapIndexed { i, name ->
-            val old = setOf("${167990207 + i}", "${167990707 + i}")
-            when (name) {
-                "Terminale", "Quarzo" -> entry(name, 3, 106 + i, old)
-                "Resina" -> entry(name, 2, 6 + i, setOf("${167990207 + i}"))
-                "Tabellone", "Retro", "Giornata", "Classica", "Classica nera" -> entry(name, 4, 306 + i, old + "${167990807 + i}")
-                "Scala" -> entry(name, 7, 606 + i, old + setOf("167990819", "167991019", "167991219"))
-                else -> entry(name, 3, 306 + i, old)
-            }
-        }
+    /**
+     * Nome, versione, codice e codici delle versioni pubblicate prima (senza [FIRST]). Ogni modifica vuole un codice nuovo: l'orologio
+     * rifiuta quelli che ha già. Dalla 2.0.0 hanno tutte l'always-on.
+     */
+    val ALL = listOf(
+        entry("Tutto", 11, 2001, 101, 201, 301, 401, 501, 601, 801, 901, 1001),
+        entry("Cerchi", 5, 1002, 102, 202, 302, 702),
+        entry("Sport", 5, 1003, 103, 203, 303, 703),
+        entry("Lancette", 7, 2004, 104, 204, 304, 704, 804, 1004),
+        entry("Cielo", 5, 1005, 105, 205, 305, 705),
+        entry("Parole", 6, 2006, 106, 206, 306, 706, 1006),
+        entry("Terminale", 3, 807, 207, 707),
+        entry("Tabellone", 5, 2008, 208, 708, 808, 1008),
+        entry("Retro", 5, 2009, 209, 709, 809, 1009),
+        entry("Luna", 3, 1010, 210, 710),
+        entry("Onda", 3, 1011, 211, 711),
+        entry("Romana", 4, 2012, 212, 712, 1012),
+        entry("Quarzo", 4, 2013, 213, 713, 813),
+        entry("Resina", 3, 2014, 214, 714),
+        entry("Giornata", 4, 1015, 215, 815),
+        entry("Neon", 4, 2016, 216, 716, 1016),
+        entry("Classica", 4, 1017, 217, 717, 817),
+        entry("Pixel", 3, 1018, 218, 718),
+        entry("Scala", 8, 2019, 219, 719, 819, 1019, 1319),
+        entry("Classica nera", 4, 1020, 220, 720, 820),
+    )
 
-    private fun entry(label: String, version: Int, i: Int, old: Set<String>) =
-        Entry("walkly-" + label.lowercase().replace(' ', '-'), "Walkly $label $version", label, "${167990701 + i}", old)
+    private const val FIRST = 167_990_000
+
+    private fun entry(label: String, version: Int, id: Int, vararg old: Int) =
+        Entry("walkly-" + label.lowercase().replace(' ', '-'), "Walkly $label $version", label, "${FIRST + id}", old.map { "${FIRST + it}" }.toSet())
 
     fun read(c: Context, e: Entry): ByteArray = open(c, e.asset + ".face")
 

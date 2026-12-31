@@ -15,7 +15,7 @@ def battery(f, x, y, st, size=19, color=GREY, a="c"):
 
 def tutto():
     # la schermata normale e l'always-on nascono insieme, con gli stessi punti: passando dall'una all'altra niente si sposta
-    f = Face("tutto", "Walkly Tutto 10", "167991001"); t = Twin(f); a = t.a; BACK = t.dim(CARD)
+    f = Face("tutto", "Walkly Tutto 11", "167992001"); t = Twin(f); a = t.a; BACK = t.dim(CARD)
     # stato
     for q, im, c in ((f, f.big, 0x59626B), (a, a.top, t.dim(0x59626B))): keep, q.big = q.big, im; q.box(158, 19, 38, 19, 6, c); q.box(160, 21, 34, 15, 4.5, 0); q.box(197.5, 25, 3, 7, 1.5, c); q.big = keep
     f.spots.append([158, 19, 43, 19]); f.keep = ["bat"]; t.bar("bat", 0x4108, 162, 23, 30, 11, STEPS, True)
@@ -62,15 +62,15 @@ def tutto():
     t.box(31, 331, 234, 6, 3, DIM); t.bar("steppct", 0x2110, 31, 331, 234, 6, STEPS)
     card(288, 264, 128, 82, "heart", "Cuore", HEART, "hr", 0x2208, 3, "", 220); card(16, 352, 128, 68, "flame", "Calorie", KCAL, "kcal", 0x2308, 4); card(152, 352, 128, 68, "o2", "SpO2", BLUE, "spo2", 0x2508, 3, "%", 100); card(288, 352, 128, 68, "stress", "Stress", STRESS, "stress", 0x2608, 3, "", 100)
     # ultima riga più stretta: i riquadri restano interi dentro gli angoli tondi dello schermo
-    for x, ic, label, c in ((32, "bed", "Sonno", SLEEP), (157, "clock", "Attività", LIME), (282, "stand", "In piedi", BLUE)): t.box(x, 426, 118, 68, 22, CARD); t.icon(ic, x + 10, 443, 19, c); t.text(label, x + 32, 443, S, 20, GREY)
-    t.num("active", 0x2908, 3, 171, 472, "l", B, 32, WHITE); t.text("min", 263, 475, S, 18, 0x737B83, "r"); t.num("stand", 0x2408, 2, 296, 472, "l", B, 32, WHITE)
+    for x, ic, label, c in ((38, "bed", "Sonno", SLEEP), (159, "clock", "Attività", LIME), (280, "stand", "In piedi", BLUE)): t.box(x, 426, 114, 66, 22, CARD, (22, 22, 30 if x == 280 else 22, 30 if x == 38 else 22)); t.icon(ic, x + 10, 443, 19, c); t.text(label, x + 32, 443, S, 20, GREY)
+    t.num("active", 0x2908, 3, 171, 470, "l", B, 32, WHITE); t.text("min", 263, 473, S, 18, 0x737B83, "r"); t.num("stand", 0x2408, 2, 294, 470, "l", B, 32, WHITE)
     # sonno: di giorno ore e minuti; nell'always-on solo le ore, perché i minuti lì arrivano sempre a zero
-    f.run(41, 472, "l", f.num(t.style(B, 32, WHITE), "sleep", 5)); w = round(digit_width(B, 32)); hs = {}
+    f.run(45, 470, "l", f.num(t.style(B, 32, WHITE), "sleep", 5)); w = round(digit_width(B, 32)); hs = {}
     for k in range(25):
         parts = [letters(ch, B, 32, digit_width(B, 32) if ch.isdigit() else None) for ch in (f"{k}h" if k else "--")]; _, _, pad, h = parts[0]; im = Image.new("RGBA", (3 * w + 2 * pad, h)); at = 0
         for m, v, _, _ in parts: im.alpha_composite(tint(few(m), t.dim(WHITE)), (at, 0)); at += v
         hs[k] = im
-    a.pick(0x2808, 41 - pad, 472 - h // 2, hs)
+    a.pick(0x2808, 45 - pad, 470 - h // 2, hs)
     return f
 
 def cerchi():
@@ -118,10 +118,10 @@ def sport():
     return f
 
 def lancette():
-    f = Duo("lancette", "Walkly Lancette 6", "167991004"); cx, cy = 216, 257
+    f = Duo("lancette", "Walkly Lancette 7", "167992004"); cx, cy = 216, 257
     # tacche lungo il bordo dello schermo: rettangolo con angoli tondi, percorso per angolo
     def edge(a, inset):
-        hw, hh, r = 216 - inset, 257 - inset, 80 - inset * .6; dx, dy = math.sin(a), -math.cos(a); lo, hi = 0, 400
+        hw, hh, r = 216 - inset, 257 - inset, EDGE - inset; dx, dy = math.sin(a), -math.cos(a); lo, hi = 0, 400
         for _ in range(40):
             t = (lo + hi) / 2; x, y = abs(dx * t), abs(dy * t); qx, qy = x - hw + r, y - hh + r
             inside = x <= hw and y <= hh and not (qx > 0 and qy > 0 and qx * qx + qy * qy > r * r); lo, hi = (t, hi) if inside else (lo, t)
@@ -220,7 +220,7 @@ pcall(paint)'''
     return f
 
 def parole():
-    f = Duo("parole", "Walkly Parole 5", "167991006")
+    f = Duo("parole", "Walkly Parole 6", "167992006")
     grid = ["SONORLEBORE", "ÈRLUNASDUEZ", "TREOTTONOVE", "DIECIUNDICI", "DODICISETTE", "QUATTROCSEI", "CINQUEREBUN", "QUARTOVENTI", "TRENTADIECI", "QUARANTASOL", "PCINQUANTAR", "CINQUEMEZZA"]
     x0, y0, dx, dy = 51, 40, 33, 27; fnt = font(S, 26 * SS); cap = -fnt.getbbox("H", anchor="ls")[1]
     for r, row in enumerate(grid):
@@ -270,7 +270,7 @@ pcall(say)'''
     def cell(x, y, ic, c, fld, u=None, n=3, sep=False): f.run(x, y, "c", dict(file=f.sprite(icon(ic, 20, c))), f.num("v", fld, n, 5, sep), *([f.unit(u, S, 18, GREY, 1)] if u else []))
     for i, a in enumerate((("walk", STEPS, "steps", None, 6, True), ("heart", HEART, "hr"), ("flame", KCAL, "kcal", None, 5, True), ("o2", BLUE, "spo2", "%"))): cell((70, 168, 259, 361)[i], 424, *a)
     f.style("tm", S, 25, WHITE); f.weather(42, 446, 30); f.run(76, 462, "l", f.num("tm", "temp"), f.unit("°", S, 25, WHITE, 0))
-    for i, a in enumerate((("stress", STRESS, "stress"), ("bed", SLEEP, "sleep", None, 5), ("bolt", LIME, "bat", "%"))): cell((167, 271, 368)[i], 462, *a)
+    for i, a in enumerate((("stress", STRESS, "stress"), ("bed", SLEEP, "sleep", None, 5), ("bolt", LIME, "bat", "%"))): cell((165, 264, 356)[i], 462, *a)
     return f
 
 AMBER, CREAM = 0xFFB020, 0xFFF1D2
@@ -301,7 +301,7 @@ def blocks(n, color):
     return tint(m.resize((132, 16), Image.LANCZOS), color)
 
 def tabellone():
-    f = Duo("tabellone", "Walkly Tabellone 4", "167991008"); X = "InterDisplay-ExtraBold"; TOP, BOT = 0x26282C, 0x1B1D20
+    f = Duo("tabellone", "Walkly Tabellone 5", "167992008"); X = "InterDisplay-ExtraBold"; TOP, BOT = 0x26282C, 0x1B1D20
     def flap(x, y, w, h, r):
         f.box(x, y, w, h, r, BOT); f.box(x, y, w, h / 2, r, TOP, (r, r, 0, 0)) if r else None
     for x in (20, 220): flap(x, 58, 192, 160, 18)
@@ -325,10 +325,10 @@ def tabellone():
     for i, (ic, fld, sep) in enumerate(cells):
         x, y = 18 + i % 3 * 134, 320 + i // 3 * 58
         c = [14] * 4
-        if i == 6: c[3] = 26
-        if i == 8: c[2] = 26
+        if i == 6: c[3] = 48
+        if i == 8: c[2] = 48
         f.box(x, y, 128, 52, 14, BOT, c); f.box(x, y, 128, 26, 14, TOP, (14, 14, 0, 0)); f.box(x, y + 25.4, 128, 1.2, .1, 0)
-        f.icon(ic, x + 10 + 4 * (i == 6), y + 26, 20, AMBER); f.run(x + 78 - 3 * (i == 8), y + 26, "c", f.num("c" if i > 6 else "v", fld, 6, 0, sep))  # icona ferma a sinistra, numero al centro del resto
+        f.icon(ic, x + 10 + 8 * (i == 6) - 2 * (i == 8), y + 26, 20, AMBER); f.run(x + 78 - 7 * (i == 8), y + 26, "c", f.num("c" if i > 6 else "v", fld, 6, 0, sep))  # icona ferma a sinistra, numero al centro del resto
     return f
 
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g", "h": "fegc"}
@@ -342,8 +342,8 @@ def segments(on, w, h, t):
     return m
 
 def retro():
-    f = Duo("retro", "Walkly Retro 4", "167991009"); LCD, INK, GHOST = 0xA8CC6C, 0x18210F, 0x9BBD62; J = "JetBrainsMono-ExtraBold"
-    f.box(6, 6, 420, 502, 74, 0x2B3320); f.box(10, 10, 412, 494, 70, LCD)
+    f = Duo("retro", "Walkly Retro 5", "167992009"); LCD, INK, GHOST = 0xA8CC6C, 0x18210F, 0x9BBD62; J = "JetBrainsMono-ExtraBold"
+    f.box(6, 6, 420, 502, EDGE - 6, 0x2B3320); f.box(10, 10, 412, 494, EDGE - 10, LCD)
     def seven(name, w, h, t):
         st = {}
         for c in "0123456789-h":
@@ -461,10 +461,13 @@ pcall(tide.go)"""
     f.style("r", S, 24, PALE, "0123456789-:"); f.run(204, 483, "r", dict(file=f.sprite(icon("rise", 22, PALE))), f.num("r", "rise", 5, 5)); f.run(228, 483, "l", dict(file=f.sprite(icon("set", 22, PALE))), f.num("r", "set", 5, 5))
     return f
 
+# raggio degli angoli dello schermo, misurato su tre foto dell'orologio vero: alto sx al massimo 105, alto dx 108, basso sx 110, basso dx 116. Si usa il peggiore dappertutto
+EDGE = 116
+
 def romana():
-    f = Duo("romana", "Walkly Romana 3", "167991012"); cx, cy = 216, 257; GOLD, PALE, IVORY = 0xE2B45C, 0xB9AE98, 0xFFFFFF; SB, SR = "LiberationSerif-Bold", "LiberationSerif-Regular"
+    f = Duo("romana", "Walkly Romana 4", "167992012"); cx, cy = 216, 257; GOLD, PALE, IVORY = 0xE2B45C, 0xB9AE98, 0xFFFFFF; SB, SR = "LiberationSerif-Bold", "LiberationSerif-Regular"
     def edge(a, inset):
-        hw, hh, r = 216 - inset, 257 - inset, max(20, 80 - inset * .6); dx, dy = math.sin(a), -math.cos(a); lo, hi = 0, 400
+        hw, hh, r = 216 - inset, 257 - inset, max(28, EDGE - inset); dx, dy = math.sin(a), -math.cos(a); lo, hi = 0, 400
         for _ in range(40):
             t = (lo + hi) / 2; x, y = abs(dx * t), abs(dy * t); qx, qy = x - hw + r, y - hh + r
             ok = x <= hw and y <= hh and not (qx > 0 and qy > 0 and qx * qx + qy * qy > r * r); lo, hi = (t, hi) if ok else (lo, t)
@@ -478,12 +481,13 @@ def romana():
         a = math.radians(i * 6); p, q = edge(a, 9), edge(a, 24); w = 5 if i % 5 == 0 else 1.6
         f.d.line([(p[0] * SS, p[1] * SS), (q[0] * SS, q[1] * SS)], fill=rgb(GOLD) + (255,), width=round(w * SS))
     for i, n in enumerate(("XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI")):
-        x, y = edge(math.radians(i * 30), 53); f.text(n, x, y, SB, 42 if i % 3 == 0 else 31, IVORY, "c")
+        x, y = edge(math.radians(i * 30), 53); f.text(n, x, y, SB, 42 if i % 3 == 0 else 28, IVORY, "c")
     f.style("d", SB, 30, IVORY); f.run(cx, 114, "c", f.weekday(SB, 30, GOLD)); f.run(cx, 148, "c", f.num("d", "dd", 2), f.month(SB, 30, IVORY, 8, short=True))
-    f.style("v", SB, 25, IVORY); f.weather(116, 166, 32); f.run(152, 183, "l", f.num("v", "temp"), f.unit("°", SB, 25, IVORY, 0)); f.run(316, 183, "r", dict(file=f.sprite(icon("bolt", 18, GOLD))), f.num("v", "bat", 3, 3), f.unit("%", SR, 22, PALE, 1))
-    def cell(x, y, ic, fld, sep=False): f.run(x, y, "c", dict(file=f.sprite(icon(ic, 19, GOLD))), f.num("v", fld, 6, 4, sep))
-    cell(138, 338, "walk", "steps", True); cell(222, 338, "heart", "hr"); cell(300, 338, "flame", "kcal", True)
-    cell(131, 372, "o2", "spo2"); cell(207, 372, "stress", "stress"); cell(293, 372, "bed", "sleep"); f.run(cx, 404, "c", dict(file=f.sprite(icon("clock", 17, GOLD))), f.num("v", "active", 4, 4), f.unit("min", SR, 21, PALE, 3))
+    f.style("v", SB, 25, IVORY); f.weather(116, 166, 32); f.run(152, 183, "l", f.num("v", "temp"), f.unit("°", SB, 25, IVORY, 0)); f.whole(316, 183, "r", icon("bolt", 18, GOLD), "v", "bat", 3, f.unit("%", SR, 22, PALE, 1))
+    # icona sopra e numero sotto, in tre colonne simmetriche: il numero cresce dai due lati e resta centrato con qualsiasi lunghezza
+    for k, (ic, fld, sep) in enumerate((("walk", "steps", True), ("heart", "hr", False), ("flame", "kcal", True), ("o2", "spo2", False), ("stress", "stress", False), ("bed", "sleep", False))):
+        x, y = (134, 216, 298)[k % 3], (300, 350)[k // 3]; f.icon(ic, x - 10, y, 20, GOLD); f.run(x, y + 22, "c", f.num("v", fld, 6, 0, sep))
+    f.whole(cx, 405, "c", icon("clock", 18, GOLD), "v", "active", 4, f.unit("min", SR, 21, PALE, 3))
     # lancette classiche a losanga, con l'anello vicino alla punta
     def leaf(top, w, ring_at=0):
         def go(m, c, s):
@@ -535,10 +539,10 @@ def fill20(f, field, x, y, w, h, ink, ghost):
     f.fill(field, x, y, fs)
 
 def quarzo():
-    f = Duo("quarzo", "Walkly Quarzo 3", "167990813"); BODY, LINE, LCD, INK, GHOST = 0x1A1C20, 0x3D9BFF, 0xC5CDC0, 0x15181A, 0xB8C1B3
-    f.box(7, 7, 418, 500, 75, LINE); f.box(10, 10, 412, 494, 72, BODY); f.text("WALKLY", 216, 36, "InterDisplay-ExtraBold", 27, WHITE, "c")
-    def glass(x, y, w, h, r, edge=0x000000): f.box(x - 4, y - 4, w + 8, h + 8, r + 4, edge); f.box(x, y, w, h, r, LCD)
-    f.box(20, 56, 392, 216, 24, LINE); glass(27, 63, 378, 202, 17)
+    f = Duo("quarzo", "Walkly Quarzo 4", "167992013"); BODY, LINE, LCD, INK, GHOST = 0x1A1C20, 0x3D9BFF, 0xC5CDC0, 0x15181A, 0xB8C1B3
+    f.box(7, 7, 418, 500, EDGE - 7, LINE); f.box(10, 10, 412, 494, EDGE - 10, BODY); f.text("WALKLY", 216, 36, "InterDisplay-ExtraBold", 27, WHITE, "c")
+    def glass(x, y, w, h, r, edge=0x000000, cs=None): f.box(x - 4, y - 4, w + 8, h + 8, r + 4, edge, cs and [c + 4 for c in cs]); f.box(x, y, w, h, r, LCD, cs)
+    f.box(20, 56, 392, 216, 24, LINE, (40, 40, 24, 24)); glass(27, 63, 378, 202, 17, cs=(33, 33, 17, 17))
     seven(f, "t", 58, 112, 13, INK, "0123456789:"); seven(f, "s", 25, 48, 6, INK, "0123456789"); seven(f, "v", 18, 34, 4, INK)
     f.run(42, 90, "l", dict(f="wk", words={i: dotword(f, w, 4, INK) for i, w in enumerate(WEEK)})); f.run(392, 96, "r", f.num("v", "dd", 2), dict(file=f.styles["v"]["-"]), f.num("v", "mon", 2))
     for x, fld in ((40, "hh"), (194, "mm")): ghosts(f, x, 179, 2, 58, 112, 13, GHOST); f.run(x, 179, "l", f.num("t", fld, 2))
@@ -546,15 +550,15 @@ def quarzo():
     fill20(f, "steppct", 42, 244, 350, 11, INK, GHOST)
     cells = (("PASSI", "steps", 6, True), ("CUORE", "hr", 3, False), ("KCAL", "kcal", 5, True), ("OSSIGENO", "spo2", 3, False), ("STRESS", "stress", 3, False), ("SONNO", "sleep", 5, False), ("ATTIVITÀ", "active", 4, False), ("METEO", "temp", 3, False), ("BATTERIA", "bat", 3, False))
     for i, (lab, fld, n, sep) in enumerate(cells):
-        c, r = i % 3, i // 3; x, y = 25 + c * 130, 304 + r * 68; glass(x, y, 122, 42, 8 if r < 2 or c == 1 else 14); f.text(lab, x + 61, y - 15, B, 19, WHITE, "c")
+        c, r = i % 3, i // 3; x, y = 25 + c * 130 + 16 * (i == 6), 304 + r * 68; w = 122 - 16 * (i in (6, 8)); glass(x, y, w, 42, 8, cs=(8, 8, 34 if i == 8 else 8, 34 if i == 6 else 8)); f.text(lab, x + w // 2, y - 15, B, 19, WHITE, "c")
         if fld == "temp": f.weather(x + 6, y + 6, 30, INK); f.run(x + 39, y + 21, "l", f.num("v", "temp"), f.unit("°", B, 30, INK, 1))
-        else: f.run(x + 61, y + 21, "c", f.num("v", fld, n, 0, sep))
+        else: f.run(x + w // 2, y + 21, "c", f.num("v", fld, n, 0, sep))
     return f
 
 def resina():
-    f = Duo("resina", "Walkly Resina 2", "167990714"); BODY, LINE, LCD, INK, GHOST = 0x3A3F46, 0xFF7A1A, 0x081013, 0xDDF6FF, 0x142126
+    f = Duo("resina", "Walkly Resina 3", "167992014"); BODY, LINE, LCD, INK, GHOST = 0x3A3F46, 0xFF7A1A, 0x081013, 0xDDF6FF, 0x142126
     def octagon(i, cut, color): f.d.polygon([(x * SS, y * SS) for x, y in ((i + cut, i), (W - i - cut, i), (W - i, i + cut), (W - i, H - i - cut), (W - i - cut, H - i), (i + cut, H - i), (i, H - i - cut), (i, i + cut))], fill=rgb(color) + (255,))
-    octagon(5, 60, BODY); octagon(12, 57, LINE); octagon(15, 56, LCD)
+    octagon(5, 90, BODY); octagon(12, 86, LINE); octagon(15, 84, LCD)
     # quadranti a tacche: secondi a sinistra, obiettivo dei passi a destra
     def ticks(n, tot, color, r=60, long=11, wide=4):
         m = Image.new("L", (2 * r * SS,) * 2, 0); d = ImageDraw.Draw(m)
@@ -629,9 +633,9 @@ def orb(core, halo):
     b = Image.new("L", (208, 208), 0); ImageDraw.Draw(b).ellipse([64, 64, 143, 143], fill=255); im.alpha_composite(tint(b, core)); return im.convert("RGBa").resize((52, 52), Image.LANCZOS).convert("RGBA")
 
 def neon():
-    f = Duo("neon", "Walkly Neon 3", "167991016"); f.calm = 10; PINK, CYAN = 0xFF2E93, 0x22D3FF; T = "InterDisplay-Medium"
+    f = Duo("neon", "Walkly Neon 4", "167992016"); f.calm = 10; PINK, CYAN = 0xFF2E93, 0x22D3FF; T = "InterDisplay-Medium"
     # muro scuro e cornice accesa
-    m = Image.new("L", (W * 2, H * 2), 0); d = ImageDraw.Draw(m); d.rounded_rectangle([26, 26, W * 2 - 27, H * 2 - 27], 136, outline=255, width=9); m = m.resize((W, H), Image.LANCZOS); fr = glow(m, PINK, 95)
+    m = Image.new("L", (W * 2, H * 2), 0); d = ImageDraw.Draw(m); d.rounded_rectangle([26, 26, W * 2 - 27, H * 2 - 27], (EDGE - 13) * 2, outline=255, width=9); m = m.resize((W, H), Image.LANCZOS); fr = glow(m, PINK, 95)
     f.big.paste((7, 4, 14, 255), (0, 0, W * SS, H * SS)); f.big.alpha_composite(fr.resize((W * SS, H * SS), Image.BICUBIC))
     line = Image.new("L", (W, H), 0); ImageDraw.Draw(line).rounded_rectangle([70, 268, 361, 270], 1, fill=255); f.big.alpha_composite(glow(line, CYAN, 60).resize((W * SS, H * SS), Image.BICUBIC))
     def ic(name, size, c):
@@ -737,9 +741,9 @@ def pixel():
     return f
 
 def scala():
-    f = Duo("scala", "Walkly Scala 7", "167991319"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
+    f = Duo("scala", "Walkly Scala 8", "167992019"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
     # le scritte girano intorno allo stesso centro dell'angolo dello schermo (80, 80), centrate a 45 gradi (3 più in alto quelle fisse, lontano dalle tacche), larghe uguali; gli altri tre angoli sono specchi
-    SOFT, FAR = 170, 56  # CALORIE, BATTERIA e percentuali: raggio della curva (dolce, richiesta di Simone; 9000 = dritte) e distanza del centro della scritta da (80, 80)
+    SOFT, FAR = 170, 52  # CALORIE, BATTERIA e percentuali: raggio della curva (dolce, richiesta di Simone; 9000 = dritte) e distanza del centro della scritta da (80, 80)
     def turn(k, tot, R, up=0, far=None):
         a = math.pi / 4 + math.radians(up); q = a + (k - tot / 2) / R; o = R - (far or R); return 80 + o * math.cos(a) - R * math.cos(q), 80 + o * math.sin(a) - R * math.sin(q), 90 - math.degrees(q)
     def bend(s, size, color, right, low, fnt=B, wide=0):

@@ -774,6 +774,11 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_0_5">
+        <item>Frames, boxes and words in the watch faces are no longer cut by the round corners of the screen.</item>
+        <item>In Romana each value is centered under its icon.</item>
+        <item>Ten faces change: Tutto, Lancette, Parole, Tabellone, Retro, Romana, Quarzo, Resina, Neon and Scala. Install them again to get them.</item>
+    </string-array>
     <string-array name="news_2_0_4">
         <item>Yellow is now one of the watch face colors.</item>
         <item>In Scala the two percentages at the bottom have the gentle curve too. Install it again to get it: the other faces do not change.</item>

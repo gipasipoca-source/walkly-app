@@ -1,18 +1,20 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 2.0.4
+## What's new in 2.0.5
 
-- **Yellow for the watch faces.** It joins the ready-made colors, for every face you can recolor.
-- **Scala.** The two percentages at the bottom have the same gentle curve as the words CALORIE and BATTERIA at the top, on the normal screen and on the always-on display.
+- **Frames no longer cut at the corners.** The corners of the Redmi Watch 6 are rounder than the drawings expected. Frames, boxes and words near the edge now fit inside them, on the normal screen and on the always-on display.
+- **Romana.** Each value sits under its icon, centered with short and long numbers.
+- **True previews.** In the app the previews have the same corners as the watch.
 
-For the new curve, install Scala again from Watch > Watch faces and choose your color: the old one stays on the watch until you remove it. The other faces do not change.
+Ten faces change: Tutto, Lancette, Parole, Tabellone, Retro, Romana, Quarzo, Resina, Neon and Scala. Install the ones you use again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them.
 
-## Novità della 2.0.4
+## Novità della 2.0.5
 
-- **Giallo per le watchface.** Si aggiunge ai colori pronti, per tutte le watchface che si possono ricolorare.
-- **Scala.** Le due percentuali in basso hanno la stessa curva dolce delle scritte CALORIE e BATTERIA in alto, nello schermo normale e nell'always-on.
+- **Cornici non più tagliate negli angoli.** Gli angoli del Redmi Watch 6 sono più tondi di quelli dei disegni. Cornici, riquadri e scritte vicino al bordo ora ci stanno dentro, nello schermo normale e nell'always-on.
+- **Romana.** Ogni valore sta sotto la sua icona, centrato con numeri corti e lunghi.
+- **Anteprime fedeli.** Nell'app le anteprime hanno gli stessi angoli dell'orologio.
 
-Per la nuova curva reinstalla Scala da Orologio > Watchface e scegli il colore: quella vecchia resta sull'orologio finché non la togli. Le altre watchface non cambiano.
+Cambiano dieci watchface: Tutto, Lancette, Parole, Tabellone, Retro, Romana, Quarzo, Resina, Neon e Scala. Reinstalla quelle che usi da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli.
 
 ## Install · Installazione
 

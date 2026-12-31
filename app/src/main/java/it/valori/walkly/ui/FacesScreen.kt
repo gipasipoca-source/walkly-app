@@ -217,7 +217,7 @@ fun FaceFileScreen(
             Image(
                 image, str(R.string.faces_preview, name),
                 Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).width(180.dp).aspectRatio(file.width / file.height.toFloat())
-                    .clip(RoundedCornerShape(42.dp)).background(Color.Black),
+                    .clip(SCREEN).background(Color.Black),
             )
         }
         T(if (edit.none) name else ownName, type(18.0, FontWeight.Bold, line = 1.3), colors.text)
@@ -334,7 +334,7 @@ private fun FaceCards(list: List<OwnFaces.Entry>, preview: suspend (OwnFaces.Ent
         for (e in row) key(e.key) {
             val image by produceState<Bitmap?>(null, e.key) { value = preview(e) }
             Column(Modifier.weight(1f).press { onOpen(e) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().aspectRatio(0.7f).clip(RoundedCornerShape(22.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().aspectRatio(432 / 514f).clip(SCREEN).background(Color.Black), contentAlignment = Alignment.Center) {
                     image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
                 }
                 T(e.label, type(13.0, FontWeight.SemiBold), colors.text, Modifier.padding(top = 6.dp), maxLines = 1, align = TextAlign.Center)
@@ -346,6 +346,8 @@ private fun FaceCards(list: List<OwnFaces.Entry>, preview: suspend (OwnFaces.Ent
 
 /** I nomi di [FaceKit.PAINTS], nello stesso ordine. */
 private val TINTS = listOf(R.string.tint_white, R.string.tint_green, R.string.tint_orange, R.string.tint_yellow, R.string.tint_cyan, R.string.tint_red, R.string.tint_purple, R.string.tint_blue)
+/** Gli angoli dello schermo del Redmi Watch 6, misurati sull'orologio: 116 punti su 432. */
+private val SCREEN = RoundedCornerShape(27)
 private const val OPAQUE = 0xFF shl 24
 private val ALL = (0..360 step 60).map { Color(OPAQUE or FaceKit.wheel(it)) }
 private val WHEEL = Brush.sweepGradient(ALL)

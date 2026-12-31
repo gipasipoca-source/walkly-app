@@ -2,6 +2,13 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.4
+
+- **Yellow for the watch faces.** It joins the ready-made colors, for every face you can recolor.
+- **Scala.** The two percentages at the bottom have the same gentle curve as the words CALORIE and BATTERIA at the top, on the normal screen and on the always-on display.
+
+For the new curve, install Scala again from Watch > Watch faces and choose your color: the old one stays on the watch until you remove it. The other faces do not change.
+
 ## What's new in 2.0.3
 
 - **Scala.** The words CALORIE and BATTERIA at the top curve much more gently. The two percentages at the bottom sit slightly further from the edge, on the normal screen and on the always-on display.
@@ -126,6 +133,13 @@ Install Tutto again from Watch > Watch faces, then choose your color again.
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 2.0.4
+
+- **Giallo per le watchface.** Si aggiunge ai colori pronti, per tutte le watchface che si possono ricolorare.
+- **Scala.** Le due percentuali in basso hanno la stessa curva dolce delle scritte CALORIE e BATTERIA in alto, nello schermo normale e nell'always-on.
+
+Per la nuova curva reinstalla Scala da Orologio > Watchface e scegli il colore: quella vecchia resta sull'orologio finché non la togli. Le altre watchface non cambiano.
 
 ## Novità della 2.0.3
 

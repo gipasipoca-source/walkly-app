@@ -197,6 +197,17 @@ class Duo(Face):
                     self.later(go); at += w[i] + g[i + 1] + w[i + 1]; i += 2; continue
                 else: num(p, at, "l")
             at += w[i]; i += 1
+    def whole(self, x, y, a, ic, st, fld, gap, unit=None):
+        """icona, numero e unità come un pezzo solo, allineato intero (anche al centro) con qualunque numero di cifre: un disegno per valore"""
+        i = self.sprite(ic); self.raw(x, y, a, dict(file=i), self.num(st, fld, 4, gap), *([unit] if unit else [])); src, _, big, top = SRC[fld]; u, G = (unit["file"], unit.get("gap", 0)) if unit else (None, 0)
+        def go(a_):
+            full = i[1] + gap + big * self.styles[st]["0"][1] + G + (u[1] if u else 0); ims = {}; h = max(self.styles[st]["0"][3], i[3], u[3] if u else 0)
+            for v in range(top + 1):
+                t, pad = self.text_im(st, str(v) if v or fld not in MISS else "--"); n = t.width - 2 * pad; tot = i[1] + gap + n + G + (u[1] if u else 0); X = 12 + {"l": 0, "c": full // 2 - tot // 2, "r": full - tot}[a]; im = Image.new("RGBA", (full + 24, h))
+                for q, at in ((self.look(i[0]), X), (t, X + i[1] + gap - pad)) + (((self.look(u[0]), X + i[1] + gap + n + G - u[2]),) if u else ()): k = Image.new("RGBA", im.size); k.paste(q, (at, h // 2 - q.height // 2)); im.alpha_composite(k)
+                ims[v] = im
+            self.table(src, x - {"l": 0, "c": full // 2, "r": full}[a] - 12, y - h // 2, ims, True)
+        self.later(go)
     # -- disegni che cambiano
     def ring(self, f, cx, cy, r, t, color, n=40, a0=-90, span=360):
         """nell'always-on servono 101 archi: si tengono a bordi netti, molto più leggeri, e sopra sta fermo un contorno del fondo che li rifila"""
