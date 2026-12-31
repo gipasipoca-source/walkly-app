@@ -496,6 +496,29 @@
     <string name="faces_other_screen">This face is not for the screen of the Redmi Watch 6. Walkly will not install it, because it could lock up the watch.</string>
     <string name="faces_too_big">The file is too big.</string>
     <string name="faces_no_picker">No app to choose files</string>
+    <string name="sleep_awake">I was awake</string>
+    <string name="sleep_restore">Put back</string>
+    <string name="sleep_dropped">Not counted</string>
+    <string name="sleep_dropped_note">These are the sleeps you removed and the ones Walkly leaves out by itself: short, while you used the phone, with a heart rate that did not drop, or with the watch off your wrist.</string>
+    <string name="screen">Screen</string>
+    <string name="screen_away">To see and change these settings, the watch must be connected.</string>
+    <string name="screen_none">The watch did not send this setting.</string>
+    <string name="screen_always">Always-on display</string>
+    <string name="screen_always_note">Uses more battery. The watch turns it off by itself when you sleep or take it off.</string>
+    <string name="screen_raise">Raise to wake</string>
+    <string name="screen_raise_note">The screen turns on when you raise your wrist.</string>
+    <string name="screen_tap">Tap to wake</string>
+    <string name="screen_tap_note">You can change it only in the settings of the watch: we know of no command to do it from Walkly.</string>
+    <string name="screen_timed">Scheduled</string>
+    <string name="screen_hours">Hours</string>
+    <string name="screen_span">%1$s – %2$s</string>
+    <string name="screen_from">From</string>
+    <string name="screen_to">To</string>
+    <string name="screen_same">Start and end must be different.</string>
+    <string name="screen_sense">Sensitivity</string>
+    <string name="screen_sense_normal">Standard</string>
+    <string name="screen_sense_high">High</string>
+    <string name="screen_refused">The watch did not confirm the change: here you see how it is set now.</string>
     <string name="health">Monitoring</string>
     <string name="health_away">The watch must be connected to see and change what it measures.</string>
     <string name="health_reading">Reading the settings from the watch…</string>
@@ -760,6 +783,13 @@
     <string-array name="news_1_8_2">
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
+    </string-array>
+    <string-array name="news_1_8_7">
+        <item>In the rings, the part still to go is drawn with thin lines, in the app and in the widget.</item>
+        <item>Short sleeps do not count if you were using the phone or your heart rate did not drop. With I was awake you remove a wrong sleep, and you can always put it back.</item>
+        <item>Watch, then Screen: always-on display and raise to wake, with hours too.</item>
+        <item>The always-on screen of Tutto keeps the color you choose and shows the moon at night. Install it again to get it.</item>
+        <item>The update window shows only what is new in the new version.</item>
     </string-array>
     <string-array name="news_1_8_6">
         <item>Two new watch faces: Scala, with calories and battery on the side scales, and Classica nera, with a black background. Now there are twenty.</item>

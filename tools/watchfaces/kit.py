@@ -157,9 +157,9 @@ class Face:
 class Always:
     """Schermata always-on con i soli pezzi nativi del formato: lì l'orologio non fa girare il Lua.
     Ogni pezzo legge da sé il suo dato; i codici sono in dataman_dataSrc_list.txt."""
-    def __init__(self): self.big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255)); self.d = ImageDraw.Draw(self.big); self.arrays, self.items, self.cells = [], [], {}
+    def __init__(self): self.big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255)); self.d = ImageDraw.Draw(self.big); self.arrays, self.items, self.cells = [], [], {}; self.top = Image.new("RGBA", self.big.size); self.marks = {0x02000001}  # disegno delle sole icone fisse; numeri delle immagini che tengono il loro colore
     box, text = Face.box, Face.text
-    def icon(self, name, x, y, size, color): self.big.alpha_composite(icon(name, size * SS, color), (round(x * SS), round((y - size / 2) * SS)))
+    def icon(self, name, x, y, size, color): self.top.alpha_composite(icon(name, size * SS, color), (round(x * SS), round((y - size / 2) * SS)))
     def digits(self, fnt, size, color, minus=False):
         """le dieci cifre tutte larghe uguali, più il segno meno (o uno zero, come fanno le altre watchface)"""
         k = (fnt, size, color, minus)
@@ -174,22 +174,32 @@ class Always:
         i, w, h = self.digits(fnt, size, color, minus)
         self.items.append((struct.pack("<HBBIII4x", src, n, 0x10 | {"l": 1, "c": 2, "r": 0}[a] | (4 if zeros else 0), 0, 0x03000000 + i, 0), x, y - h // 2))
         return w
-    def pick(self, src, x, y, ims):
+    def pick(self, src, x, y, ims, icon=False):
         """un disegno per ogni valore; tutti grandi uguali"""
-        self.arrays.append(list(ims.values())); self.items.append((struct.pack("<HBBIII", src, 0, 0x20, 0, 0x03000000 + len(self.arrays) - 1, 0x200) + struct.pack(f"<{len(ims)}I", *ims), x, y))
+        self.arrays.append(list(ims.values())); icon and self.marks.add(0x03000000 + len(self.arrays) - 1); self.items.append((struct.pack("<HBBIII", src, 0, 0x20, 0, 0x03000000 + len(self.arrays) - 1, 0x200) + struct.pack(f"<{len(ims)}I", *ims), x, y))
     def words(self, src, x, y, a, fnt, size, color, table):
         f = font(fnt, size * SS); w = math.ceil(max(f.getlength(s) for s in table.values()) / SS) + 4; h = size + 14; cap = -f.getbbox("H", anchor="ls")[1]; ims = {}
         for k, s in table.items():
             m = Image.new("L", (w * SS, h * SS), 0); ImageDraw.Draw(m).text((2 * SS if a == "l" else (w - 2) * SS, h * SS / 2 + cap / 2), s, font=f, fill=255, anchor=a + "s"); ims[k] = tint(few(m.resize((w, h), Image.LANCZOS)), color)
         self.pick(src, x if a == "l" else x - w, y - h // 2, ims)
+    def stack(self, a, b, x, y, test, yes, no):
+        """disegno che dipende da due dati insieme: ogni pezzo nativo ne legge uno solo, quindi si sovrappongono strati.
+        Lo strato più in alto decide i casi in cui basta il suo dato, quelli sotto i restanti; funziona se test(a, b) è a gradini.
+        a e b: (codice, valori)"""
+        A, B = set(a[1]), set(b[1]); layers = []; off = Image.new("RGBA", yes.size)
+        while A and B:
+            one = {i: test(i, min(B)) for i in A if len({test(i, j) for j in B}) == 1}; layers.append((a, one)); A -= set(one)
+            if not A: break
+            two = {j: test(min(A), j) for j in B if len({test(i, j) for i in A}) == 1}; layers.append((b, two)); B -= set(two); assert one or two, "non a gradini"
+        for (src, vals), done in reversed([l for l in layers if l[1]]): self.pick(src, x, y, {v: (yes if done[v] else no) if v in done else off for v in vals}, icon=True)
     def blocks(self):
         """(elementi, immagini, liste, pezzi) come righe pronte: (numero, dati)"""
         def raw(im, kind, extra): c = rle(im); return struct.pack("<BBHHHI", 0, kind, extra, *im.size, len(c)) + c
         lists = []
         for ims in self.arrays:
             cs = [rle(im) for im in ims]; lists.append(struct.pack("<BBHHHI", 0, len(ims), 4, *ims[0].size, sum(map(len, cs))) + b"".join(struct.pack("<I", len(c)) for c in cs) + b"".join(cs))
-        els = [(0x02000000, 0, 0)] + [(0x07000000 + i, x, y) for i, (_, x, y) in enumerate(self.items)]
-        return ([(i, struct.pack("<IhhII", t, x, y, 0, 0)) for i, (t, x, y) in enumerate(els)], [(0x02000000, raw(self.big.resize((W, H), Image.LANCZOS), 4, 0))],
+        els = [(0x02000000, 0, 0), (0x02000001, 0, 0)] + [(0x07000000 + i, x, y) for i, (_, x, y) in enumerate(self.items)]
+        return ([(i, struct.pack("<IhhII", t, x, y, 0, 0)) for i, (t, x, y) in enumerate(els)], [(0x02000000 + i, raw(b.resize((W, H), Image.LANCZOS), 4, 0)) for i, b in enumerate((self.big, self.top))],
                 [(0x03000000 + i, b) for i, b in enumerate(lists)], [(0x07000000 + i, b) for i, (b, _, _) in enumerate(self.items)])
 
 def glow(m, color, size):

@@ -1,4 +1,4 @@
-# L'always-on nei file .face (Walkly-Tutto-4.face, id 167990401)
+# L'always-on nei file .face (Walkly-Tutto-4 e -5.face)
 
 Scritto da `pack_two` in kit.py, riletto da sempre.py (che lo disegna con dati di prova).
 
@@ -20,8 +20,12 @@ Scritto da `pack_two` in kit.py, riletto da sempre.py (che lo disegna con dati d
 - Coppia 3: liste, `00 n 04 00`, u16 largo, u16 alto, u32 somma, n u32 lunghezze, n blocchi RLE.
 - Coppia 7: numeri (20 byte: u16 dato, u8 cifre, u8 0x10 + allineamento + 4 se con gli zeri davanti, u32 0, u32 lista, 8 byte zero) e disegni per valore (u16 dato, u8 0, u8 0x20, u32 0, u32 lista, u32 0x200, poi i valori u32).
 
-Per cambiare i file della schermata normale basta spostare di pari passo le posizioni assolute: righe delle tabelle 0, 2, 3, 5 e 7, `0x20` e `0xAC`. I dati dell'always-on non contengono posizioni. Lì i testi sono grigi e solo le icone sono colorate: non c'è niente da ricolorare.
+Per cambiare i file della schermata normale basta spostare di pari passo le posizioni assolute: righe delle tabelle 0, 2, 3, 5 e 7, `0x20` e `0xAC`. I dati dell'always-on non contengono posizioni.
+
+## Colori, icone, luna (dalla Tutto 5)
+- Le parti colorate di giorno lo sono anche qui, attenuate, e si ricolorano. Le icone stanno in immagini proprie: `0x02000001` e le liste segnate con icon=True. L'elenco è in icone.json, voce "always".
+- Un pezzo nativo legge un solo dato. Per sole o luna servono ora e tramonto insieme: `Always.stack` sovrappone strati, e ognuno decide i casi in cui basta il suo dato. Il passaggio avviene a ore intere (tramonto 16:48: luna dalle 17); l'alba è ricavata dal tramonto.
+- Poco nuvoloso è una nuvola sopra il sole o la luna; il tempo coperto li nasconde.
 
 ## Quanto è sicuro
-Xiaomi non lo documenta. Struttura letta da: 12 watchface con always-on fatte per il Redmi Watch 6 (christiancabrero/redmi-watch-6-watchfaces-pack), una per Band 9 con Lua di giorno e always-on nativo, le note di aadct/vela-band-facekit ("AOD does not run Lua"). Sul Redmi Watch 6 di Flash non è ancora provato.
-Da verificare lì: sonno (ore 0x2808, minuti 0x2800), chilometri interi, segno meno, cosa appare senza misure (forse 0).
+Xiaomi non lo documenta. Struttura letta da: 12 watchface con always-on fatte per il Redmi Watch 6 (christiancabrero/redmi-watch-6-watchfaces-pack), una per Band 9 con Lua di giorno e always-on nativo, le note di aadct/vela-band-facekit ("AOD does not run Lua"). Sul Redmi Watch 6 di Flash la Tutto 4 funziona (31 dicembre 2026): l'always-on compare e i dati, sonno e chilometri compresi, gli sembrano giusti. La luna e i colori della Tutto 5 sono ancora da provare lì.

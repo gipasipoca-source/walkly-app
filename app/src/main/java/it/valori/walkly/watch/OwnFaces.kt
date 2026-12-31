@@ -21,7 +21,7 @@ object OwnFaces {
 
     val ALL = listOf("Tutto", "Cerchi", "Sport", "Lancette", "Cielo", "Parole").mapIndexed { i, name ->
         val old = setOf("${167990101 + i}", "${167990201 + i}")
-        if (i == 0) entry(name, "Walkly $name 4", 167990401, old + "167990301") else entry(name, "Walkly $name 3", 167990301 + i, old)
+        if (i == 0) entry(name, "Walkly $name 5", 167990501, old + setOf("167990301", "167990401")) else entry(name, "Walkly $name 3", 167990301 + i, old)
     } + listOf("Terminale", "Tabellone", "Retro", "Luna", "Onda", "Romana", "Quarzo", "Resina", "Giornata", "Neon", "Classica", "Pixel", "Scala", "Classica nera").mapIndexed { i, name -> entry(name, "Walkly $name", 167990207 + i) }
 
     private fun entry(label: String, name: String, id: Int, old: Set<String> = emptySet()) = Entry("walkly-" + label.lowercase().replace(' ', '-'), name, label, "$id", old)
@@ -40,8 +40,9 @@ object OwnFaces {
     /** Le icone della watchface [id]; null se non è una di queste. Le ricava tools/watchfaces/icons_mask.py. */
     fun icons(c: Context, id: String): FaceIcons? {
         val e = ALL.firstOrNull { it.id == id } ?: return null
-        val files = String(open(c, e.asset + ".txt")).lines().filter { it.isNotEmpty() }.map { "lua/$it" }.toSet()
-        return FaceIcons(files, mask(c, e.asset + ".bg.png"), mask(c, e.asset + ".view.png"))
+        // Un nome per riga; quelle con # sono numeri di immagini dell'always-on.
+        val (always, files) = String(open(c, e.asset + ".txt")).lines().filter { it.isNotEmpty() }.partition { it.startsWith("#") }
+        return FaceIcons(files.map { "lua/$it" }.toSet(), always.map { it.drop(1).toInt() }.toSet(), mask(c, e.asset + ".bg.png"), mask(c, e.asset + ".view.png"))
     }
 
     /** Quanto ogni punto è icona, da 0 a 255; null se non ce ne sono. */

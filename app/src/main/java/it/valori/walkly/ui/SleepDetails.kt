@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.valori.walkly.Format
@@ -32,7 +36,7 @@ private fun scoreLevel(score: Int): Int = when {
 
 /** Sotto il grafico della notte: punteggio, minuti per fase e misure nel sonno. */
 @Composable
-fun SleepDetails(r: SleepReport) {
+fun SleepDetails(r: SleepReport, onAwake: ((SleepReport.Part) -> Unit)? = null) {
     val c = LocalText.current
     fun hour(at: Long) = Format.stamp(c, at * 1000).takeLast(5)
     Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
@@ -43,9 +47,10 @@ fun SleepDetails(r: SleepReport) {
             }
             T(str(R.string.sleep_score_label), type(13.0), colors.muted, Modifier.padding(bottom = 8.dp))
         }
-        Column(Modifier.padding(bottom = if (r.parts.isEmpty()) 0.dp else 8.dp)) {
-            r.parts.forEachIndexed { i, p ->
-                ListRow(str(R.string.sleep_part, hour(p.start), hour(p.end)), Format.duration(p.minutes.toDouble()) + if (p.estimated) " · " + str(R.string.estimate) else "", i == 0)
+        val pieces = r.parts.ifEmpty { listOfNotNull(r.whole.takeIf { onAwake != null }) }
+        Column(Modifier.padding(bottom = if (pieces.isEmpty()) 0.dp else 8.dp)) {
+            pieces.forEachIndexed { i, p ->
+                SleepPiece(str(R.string.sleep_part, hour(p.start), hour(p.end)), Format.duration(p.minutes.toDouble()) + if (p.estimated) " · " + str(R.string.estimate) else "", i == 0, str(R.string.sleep_awake), onAwake?.let { { it(p) } })
             }
         }
         val whole = r.stages.values.sum()
@@ -68,10 +73,45 @@ fun SleepDetails(r: SleepReport) {
                     else -> str(R.string.sleep_earlier, Format.duration(-it.toDouble()))
                 }
             },
-        ) + r.naps.map { str(R.string.sleep_nap, hour(it.start), hour(it.end)) to Format.duration(it.minutes.toDouble()) }
-        Column(Modifier.padding(top = 6.dp)) { rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == 0) } }
+        )
+        Column(Modifier.padding(top = 6.dp)) {
+            rows.forEachIndexed { i, (label, value) -> ListRow(label, value, i == 0) }
+            r.naps.forEachIndexed { i, p ->
+                SleepPiece(str(R.string.sleep_nap, hour(p.start), hour(p.end)), Format.duration(p.minutes.toDouble()), i == 0 && rows.isEmpty(), str(R.string.sleep_awake), onAwake?.let { { it(p) } })
+            }
+        }
         if (r.score != null && r.estimated) Note(str(R.string.sleep_guess), Modifier.padding(top = 6.dp))
         if (r.score != null) Note(str(R.string.sleep_score_note), Modifier.padding(top = 6.dp))
+    }
+}
+
+/** I sonni che non contano, con il modo di rimetterli. */
+@Composable
+fun DroppedSleeps(all: List<SleepReport.Part>, onSlept: (SleepReport.Part) -> Unit) {
+    val c = LocalText.current
+    fun hour(at: Long) = Format.stamp(c, at * 1000).takeLast(5)
+    Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
+        T(str(R.string.sleep_dropped), type(15.0, FontWeight.Bold), colors.text, Modifier.padding(bottom = 4.dp))
+        all.forEachIndexed { i, p ->
+            SleepPiece(str(R.string.sleep_part, hour(p.start), hour(p.end)), Format.duration(p.minutes.toDouble()), i == 0, str(R.string.sleep_restore), { onSlept(p) }, colors.muted)
+        }
+        Note(str(R.string.sleep_dropped_note), Modifier.padding(top = 6.dp))
+    }
+}
+
+/** Un sonno con i suoi orari; sotto, l'azione che lo toglie o lo rimette. */
+@Composable
+private fun SleepPiece(label: String, value: String, first: Boolean, action: String, onAction: (() -> Unit)?, ink: Color = colors.accent) {
+    if (onAction == null) return ListRow(label, value, first, ink)
+    if (!first) Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            T(label, type(15.0), colors.label, Modifier.padding(top = 6.dp))
+            Box(Modifier.press(0.55f, onClick = onAction).heightIn(min = 40.dp).padding(end = 20.dp).semantics { contentDescription = "$action, $label" }, contentAlignment = Alignment.CenterStart) {
+                T(action, type(13.0, FontWeight.SemiBold), colors.accent)
+            }
+        }
+        T(value, type(15.0, FontWeight.SemiBold), ink)
     }
 }
 

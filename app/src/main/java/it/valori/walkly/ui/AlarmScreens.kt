@@ -219,7 +219,7 @@ private const val TURNS = 1000
 
 /** Una ruota di numeri che gira senza fine: vale quello al centro. */
 @Composable
-private fun Wheel(value: Int, count: Int, label: String, onChange: (Int) -> Unit) {
+internal fun Wheel(value: Int, count: Int, label: String, onChange: (Int) -> Unit) {
     // Sopra al numero scelto se ne vede un altro: il primo visibile è quello prima.
     val list = rememberLazyListState(count * TURNS / 2 + value - 1)
     val scope = rememberCoroutineScope()

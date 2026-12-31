@@ -24,6 +24,7 @@ import it.valori.walkly.Settings
 import it.valori.walkly.Slot
 import it.valori.walkly.Snapshot
 import it.valori.walkly.Status
+import it.valori.walkly.watch.SleepReport
 import it.valori.walkly.watch.Today
 import it.valori.walkly.watch.WatchState
 import it.valori.walkly.watch.WatchStatus
@@ -100,6 +101,8 @@ fun StepsScreen(
     onEditing: (Boolean) -> Unit = {},
     onSlots: (List<Slot>) -> Unit = {},
     onDiary: () -> Unit = {},
+    /** Un sonno tolto (false) o rimesso (true). */
+    onSlept: (SleepReport.Part, Boolean) -> Unit = { _, _ -> },
 ) {
     val c = LocalText.current
     // Chi si addormenta di giorno non ha dormito "la notte scorsa".
@@ -209,7 +212,7 @@ fun StepsScreen(
                         onlyToday, Modifier.padding(bottom = 10.dp),
                     ) { onlyToday = it; Settings.setChartToday(c, it) }
                     SeriesPicker(series) { series = it; Settings.setChartSeries(c, it.name) }
-                    if (onlyToday) DayChart(today?.takeIf { it.date == LocalDate.now() }, series, snap?.steps, snap?.sleep, snap?.phone?.extra ?: 0.0, loading = reading && today == null)
+                    if (onlyToday) DayChart(today?.takeIf { it.date == LocalDate.now() }, series, snap?.steps, snap?.sleep, snap?.phone?.extra ?: 0.0, loading = reading && today == null, onSlept = onSlept)
                     else HistoryChart(snap?.history ?: emptyList(), series)
                     Btn(str(R.string.diary), secondary = true, onClick = onDiary)
                 }

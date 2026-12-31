@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import it.valori.walkly.Format
 import it.valori.walkly.Metric
 import it.valori.walkly.R
+import it.valori.walkly.watch.SleepReport
 import it.valori.walkly.watch.Stage
 import it.valori.walkly.watch.Today
 import java.time.ZoneId
@@ -56,7 +57,7 @@ private fun stageName(c: Context, v: Double): String = c.getString(
 
 /** La giornata in corso, ora per ora; per il sonno la notte scorsa, con le sue fasi. Dove manca una misura la linea si interrompe; senza misure resta il grafico vuoto. */
 @Composable
-fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, fromPhone: Double = 0.0, loading: Boolean = false) {
+fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, fromPhone: Double = 0.0, loading: Boolean = false, onSlept: ((SleepReport.Part, Boolean) -> Unit)? = null) {
     val c = LocalText.current
     val palette = colors
     val measurer = rememberTextMeasurer()
@@ -232,7 +233,10 @@ fun DayChart(today: Today?, series: Series, steps: Metric?, sleep: Metric?, from
     if (series == Series.STRESS) StressLegend()
     if (asleep && empty && guessed) Note(str(R.string.sleep_guess), Modifier.padding(top = 10.dp))
     // Anche senza le fasi restano battito, ossigeno e orario.
-    if (asleep) today?.sleep?.let { SleepDetails(it) }
+    if (asleep) {
+        today?.sleep?.let { SleepDetails(it, onSlept?.let { set -> { p -> set(p, false) } }) }
+        if (onSlept != null) today?.dropped?.takeIf { it.isNotEmpty() }?.let { DroppedSleeps(it) { p -> onSlept(p, true) } }
+    }
 }
 
 /** Sopra a un grafico vuoto, al posto del valore: perché non c'è niente. */

@@ -92,7 +92,7 @@ internal object SleepGuess {
     }
 }
 
-/** Quando si è usato il telefono: solo gli orari, solo nella memoria privata di Walkly, per 35 giorni. Serve alla stima del sonno. */
+/** Quando si è usato il telefono: solo gli orari, solo nella memoria privata di Walkly, per 35 giorni. Serve a capire quando si era svegli. */
 internal object PhoneUse {
     private const val KEEP = 35 * 86_400L
 

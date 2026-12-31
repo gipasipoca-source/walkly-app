@@ -18,6 +18,7 @@ import it.valori.walkly.Format
 import it.valori.walkly.Metric
 import it.valori.walkly.R
 import it.valori.walkly.Settings
+import it.valori.walkly.watch.SleepReport
 import it.valori.walkly.watch.Today
 import java.time.LocalDate
 
@@ -72,6 +73,8 @@ fun DiaryDayScreen(
     details: Today?,
     /** Il giorno prima e quello dopo; null = non ce ne sono altri. */
     onBefore: (() -> Unit)?, onAfter: (() -> Unit)?,
+    /** Un sonno tolto (false) o rimesso (true). */
+    onSlept: (SleepReport.Part, Boolean) -> Unit = { _, _ -> },
 ) {
     val c = LocalText.current
     PadCard {
@@ -105,7 +108,7 @@ fun DiaryDayScreen(
     var series by remember { mutableStateOf(Series.of(Settings.diarySeries(c))) }
     PadCard {
         SeriesPicker(series) { series = it; Settings.setDiarySeries(c, it.name) }
-        DayChart(details, series, Metric.of(day.steps), Metric.of(day.sleep), day.phone, loading = details == null)
+        DayChart(details, series, Metric.of(day.steps), Metric.of(day.sleep), day.phone, loading = details == null, onSlept = onSlept)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.weight(1f)) { Btn(str(R.string.diary_before), secondary = true, enabled = onBefore != null) { onBefore?.invoke() } }

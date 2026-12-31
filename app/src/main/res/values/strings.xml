@@ -496,6 +496,29 @@
     <string name="faces_other_screen">Questa watchface non è per lo schermo del Redmi Watch 6. Walkly non la installa, perché potrebbe bloccare l\'orologio.</string>
     <string name="faces_too_big">Il file è troppo grande.</string>
     <string name="faces_no_picker">Nessuna app per scegliere i file</string>
+    <string name="sleep_awake">Non dormivo</string>
+    <string name="sleep_restore">Rimetti</string>
+    <string name="sleep_dropped">Non contati</string>
+    <string name="sleep_dropped_note">Qui trovi i sonni tolti da te e quelli che Walkly scarta da solo: brevi, mentre usavi il telefono, col battito che non scendeva o con l\'orologio non al polso.</string>
+    <string name="screen">Schermo</string>
+    <string name="screen_away">Per vedere e cambiare queste impostazioni, l\'orologio deve essere collegato.</string>
+    <string name="screen_none">L\'orologio non ha mandato questa impostazione.</string>
+    <string name="screen_always">Always-on display</string>
+    <string name="screen_always_note">Consuma più batteria. L\'orologio lo spegne da solo quando dormi o quando lo togli.</string>
+    <string name="screen_raise">Solleva per attivare</string>
+    <string name="screen_raise_note">Lo schermo si accende quando alzi il polso.</string>
+    <string name="screen_tap">Tocca per attivare</string>
+    <string name="screen_tap_note">Si cambia solo nelle impostazioni dell\'orologio: non conosciamo un comando per farlo da Walkly.</string>
+    <string name="screen_timed">Programmato</string>
+    <string name="screen_hours">Orari</string>
+    <string name="screen_span">%1$s – %2$s</string>
+    <string name="screen_from">Dalle</string>
+    <string name="screen_to">Alle</string>
+    <string name="screen_same">L\'inizio e la fine devono essere diversi.</string>
+    <string name="screen_sense">Sensibilità</string>
+    <string name="screen_sense_normal">Normale</string>
+    <string name="screen_sense_high">Alta</string>
+    <string name="screen_refused">L\'orologio non ha confermato la modifica: qui vedi com\'è impostato adesso.</string>
     <string name="health">Monitoraggio</string>
     <string name="health_away">Per vedere e cambiare cosa misura l\'orologio, deve essere collegato.</string>
     <string name="health_reading">Leggo le impostazioni dall\'orologio…</string>
@@ -760,6 +783,13 @@
     <string-array name="news_1_8_2">
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
+    <string-array name="news_1_8_7">
+        <item>Nei cerchi la parte che manca è a righe sottili, in app e nel widget.</item>
+        <item>I sonni brevi non contano se usavi il telefono o se il battito non è sceso. Con Non dormivo togli tu un sonno sbagliato, e puoi sempre rimetterlo.</item>
+        <item>Orologio, poi Schermo: always-on display e solleva per attivare, anche con gli orari.</item>
+        <item>L\'always-on di Tutto tiene il colore che scegli e di notte mostra la luna. Per averlo, installala di nuovo.</item>
+        <item>La finestra di aggiornamento mostra solo le novità della versione nuova.</item>
     </string-array>
     <string-array name="news_1_8_6">
         <item>Due watchface nuove: Scala, con calorie e batteria sulle scale ai lati, e Classica nera. Ora sono venti.</item>

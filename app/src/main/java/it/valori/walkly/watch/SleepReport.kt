@@ -26,6 +26,8 @@ class SleepReport internal constructor(
     val parts: List<Part> = emptyList(),
     /** I riposi del pomeriggio registrati dall'orologio: si mostrano, ma non entrano nel totale né nel punteggio. */
     val naps: List<Part> = emptyList(),
+    /** Tutta la notte, dal primo all'ultimo sonno. */
+    val whole: Part? = null,
 ) {
     /** Inizio e fine in secondi. */
     class Part(val start: Long, val end: Long, val minutes: Int, val estimated: Boolean)
@@ -98,6 +100,7 @@ class SleepReport internal constructor(
                 if (night.none { it.estimated } && night.zipWithNext { a, b -> b.start - a.end }.none { it >= PAUSE }) emptyList()
                 else night.map(::part).takeIf { it.size > 1 }.orEmpty(),
                 naps.map(::part),
+                Part(night.first().start, night.last().end, night.sumOf { it.minutes }, night.any { it.estimated }),
             )
         }
     }

@@ -44,6 +44,7 @@ fun WatchScreen(
     onWeather: () -> Unit,
     onFaces: () -> Unit,
     onHealth: () -> Unit,
+    onScreen: () -> Unit,
     /** true = la guida del modo automatico, false = quella di Termux. */
     onGuide: (Boolean) -> Unit,
 ) {
@@ -124,6 +125,7 @@ fun WatchScreen(
     Heading(str(R.string.on_watch))
     ListCard {
         ListRow(str(R.string.health), "›", true, onClick = onHealth)
+        ListRow(str(R.string.screen), "›", onClick = onScreen)
         ListRow(str(R.string.notices), "›", onClick = onNotices)
         ListRow(str(R.string.weather), "›", onClick = onWeather)
         ListRow(str(R.string.faces), "›", onClick = onFaces)

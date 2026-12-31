@@ -60,6 +60,7 @@ import it.valori.walkly.ui.FacesScreen
 import it.valori.walkly.ui.HealthScreen
 import it.valori.walkly.ui.GuideScreen
 import it.valori.walkly.ui.NoticesScreen
+import it.valori.walkly.ui.ScreenScreen
 import it.valori.walkly.ui.Shell
 import it.valori.walkly.ui.StepsScreen
 import it.valori.walkly.ui.Tab
@@ -77,6 +78,8 @@ import it.valori.walkly.watch.FaceFile
 import it.valori.walkly.watch.OwnFaces
 import it.valori.walkly.watch.FaceKit
 import it.valori.walkly.watch.FaceSources
+import it.valori.walkly.watch.SleepChoice
+import it.valori.walkly.watch.SleepReport
 import it.valori.walkly.watch.WatchFace
 import it.valori.walkly.watch.KeyFinder
 import it.valori.walkly.watch.GoalNotice
@@ -237,7 +240,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             WalklyTheme(theme, lang) {
-                // 0 = Passi, 1 = Dettagli, 2 = Dati da Health Connect (da Passi o Dettagli), 3 = Orologio, 4 = Notifiche, 5 = Meteo (da Orologio), 6 = Allenamenti, 7 = un allenamento, 8 = avvio (da Allenamenti), 9 = guida al collegamento (da Dettagli), 10 = Sveglie, 11 = una sveglia, 12 = informazioni (da Dettagli), 13 = watchface (da Orologio), 14 = un file di watchface (da 13), 15 = cosa misura l'orologio (da Orologio), 16 = cronologia (da Passi), 17 = un suo giorno
+                // 0 = Passi, 1 = Dettagli, 2 = Dati da Health Connect (da Passi o Dettagli), 3 = Orologio, 4 = Notifiche, 5 = Meteo (da Orologio), 6 = Allenamenti, 7 = un allenamento, 8 = avvio (da Allenamenti), 9 = guida al collegamento (da Dettagli), 10 = Sveglie, 11 = una sveglia, 12 = informazioni (da Dettagli), 13 = watchface (da Orologio), 14 = un file di watchface (da 13), 15 = cosa misura l'orologio (da Orologio), 16 = cronologia (da Passi), 17 = un suo giorno, 18 = schermo dell'orologio (da Orologio)
                 var page by rememberSaveable { mutableIntStateOf(0) }
                 var tab by rememberSaveable { mutableIntStateOf(0) }
                 var alarmId by rememberSaveable { mutableIntStateOf(0) }
@@ -283,6 +286,7 @@ class MainActivity : ComponentActivity() {
                     14 -> faceAgain?.first?.name?.ifEmpty { null } ?: faceEntry?.name ?: str(R.string.faces_new)
                     15 -> str(R.string.health)
                     16 -> str(R.string.diary)
+                    18 -> str(R.string.screen)
                     17 -> Format.dayLong(LocalText.current, LocalDate.ofEpochDay(diaryDay))
                     10 -> str(R.string.alarms)
                     11 -> str(if (alarmId == 0) R.string.alarm_new else R.string.alarm)
@@ -312,7 +316,7 @@ class MainActivity : ComponentActivity() {
                                 watch = if (watchKey) watch else null, today, onWatch = openWatch,
                                 onConnect = { page = 2 }, onHealth = { tab = 3; page = 15 },
                                 weather = Weather.state.collectAsState().value, onWeather = { page = 5 },
-                                cards, editing, scroll, { editing = it }, ::changeCards, onDiary = { page = 16 },
+                                cards, editing, scroll, { editing = it }, ::changeCards, onDiary = { page = 16 }, onSlept = ::slept,
                             )
                             1 -> DetailsScreen(
                                 count, data.size, choices(), snap?.live(watch)?.dataAt ?: 0L, snap?.readAt ?: 0L, reading,
@@ -336,7 +340,7 @@ class MainActivity : ComponentActivity() {
                                 onClearKey = { WatchLink.forget(this@MainActivity); WatchKey.clear(this@MainActivity); watchKey = false },
                                 onConnect = { i -> watches?.getOrNull(i)?.let(::connectWatch) },
                                 onDisconnect = { WatchLink.forget(this@MainActivity) },
-                                onNotices = { page = 4 }, onWeather = { page = 5 }, onFaces = { page = 13 }, onHealth = { page = 15 }, onGuide = { guideAuto = it; page = 9 },
+                                onNotices = { page = 4 }, onWeather = { page = 5 }, onFaces = { page = 13 }, onHealth = { page = 15 }, onScreen = { page = 18 }, onGuide = { guideAuto = it; page = 9 },
                             )
                             9 -> {
                                 val find by KeyFinder.state.collectAsState()
@@ -367,6 +371,7 @@ class MainActivity : ComponentActivity() {
                                 watch, onWatch = openWatch, onHeart = { WatchLink.heart(it) }, onStress = { WatchLink.stressAllDay(it) },
                                 onRelax = { WatchLink.relax(it) }, onOxygen = { WatchLink.oxygenMode(it) },
                             )
+                            18 -> ScreenScreen(watch, onAsk = { WatchLink.askScreen() }, onWatch = openWatch, onAlways = { WatchLink.always(it) }, onRaise = { WatchLink.raise(it) })
                             16, 17 -> {
                                 LaunchedEffect(snap?.readAt) { updateDiary() }
                                 val now = snap?.forToday()?.live(watch)
@@ -380,6 +385,7 @@ class MainActivity : ComponentActivity() {
                                         days?.firstOrNull { it.date == date } ?: DayLog(date), goal, kcalGoal, activeGoal, dayDetails?.takeIf { it.date == date },
                                         onBefore = if (days.orEmpty().any { it.date < date }) ({ diaryDay-- }) else null,
                                         onAfter = if (date < LocalDate.now()) ({ diaryDay++ }) else null,
+                                        onSlept = ::slept,
                                     )
                                 }
                             }
@@ -653,6 +659,16 @@ class MainActivity : ComponentActivity() {
         phoneSteps = on
         Settings.setPhoneSteps(this, on)
         recount()
+    }
+
+    /** Sceglie chi porta l'orologio: toglie un sonno che non c'è stato, o lo rimette. */
+    private fun slept(p: SleepReport.Part, yes: Boolean) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { SleepChoice.set(applicationContext, p.start, p.end, yes) }
+            recount()
+            // Anche la cronologia salvata segue subito la scelta, senza aspettare la sua prossima volta.
+            updateDiary()
+        }
     }
 
     /** Rifà i conti dopo una scelta che li cambia: una lettura già partita userebbe quella di prima. */

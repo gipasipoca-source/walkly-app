@@ -158,7 +158,7 @@ private fun Buttons(cancel: String, onCancel: () -> Unit, action: String? = null
 
 /** Una finestra al centro: il testo scorre se è lungo, i pulsanti restano in vista. */
 @Composable
-private fun Sheet(title: String, onBack: () -> Unit, dismiss: Boolean = true, body: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit) {
+internal fun Sheet(title: String, onBack: () -> Unit, dismiss: Boolean = true, body: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit) {
     Dialog(onBack, DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = dismiss)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.setDimAmount(0.5f) }

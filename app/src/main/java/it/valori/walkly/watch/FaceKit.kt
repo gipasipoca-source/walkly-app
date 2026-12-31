@@ -20,8 +20,8 @@ class FaceEdit(val hue: Int = 0, val color: Int = 100, val light: Int = 60, val 
     val none get() = hue == 0 && color == 100 && photo == null && paint == null
 }
 
-/** Le parti che sono icone e tengono i loro colori: le immagini [files], e quanto lo è ogni punto dello sfondo e dell'anteprima. */
-class FaceIcons(val files: Set<String>, val ground: IntArray?, val shown: IntArray?)
+/** Le parti che sono icone e tengono i loro colori: le immagini [files], quelle dell'[always]-on, e quanto lo è ogni punto dello sfondo e dell'anteprima. */
+class FaceIcons(val files: Set<String>, val always: Set<Int>, val ground: IntArray?, val shown: IntArray?)
 
 /**
  * Una watchface aperta nei suoi pezzi (formato di EasyFace: immagini PNG e un programma Lua) per cambiarne i colori e lo
@@ -40,8 +40,8 @@ class FaceKit private constructor(
     /** Se no, cambiando colore cambiano anche le icone. */
     val knowsIcons get() = icons != null
 
-    /** [name] vuoto: un pezzo dell'always-on, che nel file sta senza nome. [bar]: è la barra dei passi. */
-    private class Entry(val row: Int, val name: String, val data: ByteArray, val bar: Boolean = false)
+    /** [name] vuoto: un pezzo dell'always-on, che nel file sta senza nome. [blocks]: se è un'immagine da ricolorare, quante ne contiene. */
+    private class Entry(val row: Int, val name: String, val data: ByteArray, val blocks: Int = 0)
 
     val takesPhoto get() = base != null
 
@@ -90,7 +90,7 @@ class FaceKit private constructor(
         fun align() { while ((first + out.size()) % 4 != 0) out.write(0) }
         for (f in files) {
             val data = when {
-                f.name.isEmpty() -> if (f.bar) always(f.data, tone) else f.data
+                f.name.isEmpty() -> if (f.blocks > 0) always(f, tone) else f.data
                 e.photo != null && f.name == BACKGROUND -> ground(f.data, e, tone)
                 icons != null && f.name in icons.files -> f.data
                 f.name.endsWith(".png") -> image(f.data, tone, icons?.ground.takeIf { f.name == BACKGROUND })
@@ -140,14 +140,15 @@ class FaceKit private constructor(
         return png(pixels, width, height)
     }
 
-    /** Le immagini di un elenco dell'always-on, ricolorate sul posto: la compressione resta uguale, quindi anche le lunghezze. */
-    private fun always(list: ByteArray, tone: Tone): ByteArray? {
-        val out = list.copyOf()
+    /** Le immagini dell'always-on, ricolorate sul posto: la compressione resta uguale, quindi anche le lunghezze. */
+    private fun always(f: Entry, tone: Tone): ByteArray? {
+        val out = f.data.copyOf()
         val b = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
-        val count = out[1].toInt()
-        var at = 12 + 4 * count
-        for (i in 0 until count) {
-            val end = at + b.getInt(12 + 4 * i)
+        // Un'immagine sola ha la sua lunghezza in 8; un elenco le ha tutte da 12 in poi.
+        val list = out[2].toInt() == 4
+        var at = if (list) 12 + 4 * f.blocks else 12
+        for (i in 0 until f.blocks) {
+            val end = at + b.getInt(if (list) 12 + 4 * i else 8)
             at += 8
             while (at < end) {
                 val control = out[at++].toInt()
@@ -279,14 +280,16 @@ class FaceKit private constructor(
             }
             fun data(row: Int) = b.getInt(row + 8).let { d.copyOfRange(it, it + b.getInt(row + 12)) }
             if (d[0x1E].toInt() != 4 || b.getInt(0x104) != -1) return null
-            // Un disegno scelto in base ai passi in percento dell'obiettivo.
-            val bars = table(1, 7).map(::data).filter { it[0].toInt() == 0x10 && it[1].toInt() == 0x21 && it[3].toInt() == 0x20 }.map { ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).getInt(8) }
             var next = 0
             val rows = (0..1).flatMap { s -> (0..9).flatMap { k -> table(s, k).map { Triple(s, k, it) } } }.map { (screen, kind, row) ->
                 val at = b.getInt(row + 8)
                 if (next != 0 && at != (next + 3) / 4 * 4) return null
                 next = at + b.getInt(row + 12)
-                if (screen == 1 || kind != 5) return@map Entry(row, "", data(row), screen == 1 && kind == 3 && b.getInt(row) in bars)
+                if (screen == 1 || kind != 5) {
+                    val piece = data(row)
+                    val blocks = if (screen == 0 || kind !in 2..3 || b.getInt(row) in icons.always) 0 else if (kind == 2) 1 else piece[1].toInt() and 0xFF
+                    return@map Entry(row, "", piece, blocks)
+                }
                 val head = b.getInt(at)
                 val label = head ushr 24
                 if (label == 0 || 20 + label + (head and 0xFFFFFF) != b.getInt(row + 12)) return null

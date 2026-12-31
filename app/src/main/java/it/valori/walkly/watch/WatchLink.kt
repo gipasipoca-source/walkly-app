@@ -106,6 +106,9 @@ data class WatchState(
     val heart: HeartSetting? = null,
     /** Promemoria per rilassarsi; null = l'orologio non l'ha detto. */
     val relax: Boolean? = null,
+    /** Always-on display e solleva per attivare; null = l'orologio non l'ha detto. */
+    val always: ScreenTiming? = null,
+    val raise: ScreenTiming? = null,
 ) {
     val liveDay: LocalDate? get() = if (liveAt == 0L) null else Instant.ofEpochMilli(liveAt).atZone(ZoneId.systemDefault()).toLocalDate()
     val busy get() = status == WatchStatus.CONNECTING || status == WatchStatus.AUTHENTICATING
@@ -197,6 +200,9 @@ object WatchLink {
     fun stressAllDay(on: Boolean) = whenReady { it.stressAllDay(on) }
     fun relax(on: Boolean) = whenReady { it.relax(on) }
     fun heart(edit: (HeartSetting) -> HeartSetting) = whenReady { it.heart(edit) }
+    fun askScreen() = whenReady { it.askScreen() }
+    fun always(t: ScreenTiming) = whenReady { it.always(t) }
+    fun raise(t: ScreenTiming) = whenReady { it.raise(t) }
     fun askAlarms() = whenReady { it.askAlarms() }
     fun askFaces() = whenReady { it.askFaces() }
 
@@ -269,7 +275,7 @@ object WatchLink {
         prefs(c).edit().putString("device", device.address).apply()
         val old = mutable.value
         // Un allenamento avviato da Walkly continua dopo una breve interruzione; degli altri non si sa più niente.
-        mutable.value = old.copy(status = WatchStatus.CONNECTING, sport = old.sport?.takeIf { it.here }, worn = null, wornRule = null, stressAllDay = null, oxygen = null, heart = null, relax = null, alarms = null, alarmChange = AlarmChange.NONE, faces = null, faceChange = FaceChange.NONE, faceInstall = old.faceInstall?.lost(), wornPushed = false, wornAt = 0L, syncDone = 0, syncTotal = 0, syncedAt = WatchFiles.syncedAt(c), log = emptyList())
+        mutable.value = old.copy(status = WatchStatus.CONNECTING, sport = old.sport?.takeIf { it.here }, worn = null, wornRule = null, stressAllDay = null, oxygen = null, heart = null, relax = null, always = null, raise = null, alarms = null, alarmChange = AlarmChange.NONE, faces = null, faceChange = FaceChange.NONE, faceInstall = old.faceInstall?.lost(), wornPushed = false, wornAt = 0L, syncDone = 0, syncTotal = 0, syncedAt = WatchFiles.syncedAt(c), log = emptyList())
         current = Connection(c.applicationContext, device, key).also { it.open() }
     }
 
@@ -637,6 +643,8 @@ object WatchLink {
         override fun faceChange(result: FaceChange) = change { it.copy(faceChange = result) }
         override fun oxygen(setting: OxygenSetting) = change { it.copy(oxygen = setting) }
         override fun relaxReminder(on: Boolean) = change { it.copy(relax = on) }
+        override fun always(setting: ScreenTiming) = change { it.copy(always = setting) }
+        override fun raise(setting: ScreenTiming) = change { it.copy(raise = setting) }
         override fun heart(setting: HeartSetting) = change { it.copy(heart = setting) }
         override fun stressAllDay(on: Boolean) = change { it.copy(stressAllDay = on) }
 

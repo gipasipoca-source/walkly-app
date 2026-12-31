@@ -183,6 +183,8 @@ class Today(
     val stages: List<Pair<Long, Stage?>>,
     /** Com'è andata quella notte; null = l'orologio non l'ha registrata. */
     val sleep: SleepReport? = null,
+    /** I sonni di quel giorno che non contano. */
+    val dropped: List<SleepReport.Part> = emptyList(),
 )
 
 /** Sotto quest'ora e mezza, in secondi, una pausa non divide la notte. */
@@ -193,6 +195,10 @@ private const val SILENT = 20L
 
 /** Con meno minuti di così la notte non è il sonno principale: chi dorme di giorno. */
 private const val SHORT_NIGHT = 180
+
+/** In secondi: quanto può essere lungo un sonno breve, e per quanto si deve usare il telefono perché non sia sonno. */
+private const val BRIEF = 90 * 60L
+private const val USED = 5 * 60L
 
 /** Quanti giorni prima si guardano per sapere a che ora ci si addormenta di solito. */
 internal const val USUAL_DAYS = 7L
@@ -208,6 +214,8 @@ internal class WatchData {
     var workouts: List<Workout> = emptyList()
     /** Quando si è usato il telefono, in secondi. */
     var phoneUse: List<LongRange> = emptyList()
+    /** Quello che ha detto chi porta l'orologio, tocco per tocco. */
+    var choices: List<SleepChoice> = emptyList()
 
     fun add(id: FileId, data: ByteArray) {
         val b = ByteBuffer.wrap(data, 0, data.size - 4).slice().order(ByteOrder.LITTLE_ENDIAN)
@@ -371,7 +379,24 @@ internal class WatchData {
      * di quanto passa di solito fra due misure. Se i dati di quel momento non sono ancora arrivati, o l'orologio non misura
      * il battito, non si può dire e il sonno resta.
      */
-    private val unworn: Set<Sleep> by lazy { sleeps.filter { !worn(it) }.toSet() }
+    private val wrong: Set<Sleep> by lazy { sleeps.filter { s -> SleepChoice.of(choices, s)?.not() ?: (!worn(s) || awake(s)) }.toSet() }
+
+    /**
+     * Un sonno breve e senza fasi può essere solo un momento seduti e fermi: non conta se intanto si usava il telefono, o se il
+     * battito non è mai sceso sotto la metà fra il suo riposo e la sua veglia. Se non si può dire, resta.
+     */
+    private fun awake(s: Sleep): Boolean {
+        val length = s.end - s.start
+        if (length > BRIEF || sleeps.any { it.meets(s) && it.stages.isNotEmpty() }) return false
+        val used = phoneUse.sumOf { maxOf(0L, minOf(it.last, s.end) - maxOf(it.first, s.start)) }
+        if (used >= maxOf(USED, length / 5)) return true
+        val beats = (s.start / 60 until s.end / 60).mapNotNull { minutes[it]?.bpm }
+        val usual = (s.end / 60 - 2 * 24 * 60 until s.end / 60).mapNotNull { minutes[it]?.bpm }.sorted()
+        if (beats.size < 3 || usual.size < 12) return false
+        val rest = usual[usual.size / 10]
+        val busy = usual[usual.size * 9 / 10]
+        return busy - rest >= 8 && beats.min() > (rest + busy) / 2.0
+    }
 
     private fun worn(s: Sleep): Boolean {
         val from = s.start / 60
@@ -390,10 +415,13 @@ internal class WatchData {
         return b - a < maxOf(SILENT, usual * 3) || silent * 2 < to - from || to - from - silent >= SILENT
     }
 
-    /** I minuti dei sonni scartati, per notte: servono a toglierli anche dalla cronologia già salvata. */
-    private fun dropped(zone: ZoneId): Map<LocalDate, Double> = unworn.groupBy { s ->
-        HealthRepository.nightOf(local(s.start, zone), local(s.end, zone)) ?: day(s.end, zone)
-    }.mapValues { (_, all) -> all.sumOf { it.minutes }.toDouble() }
+    /** I sonni che non contano, per giorno: quelli tolti a mano e quelli scartati da Walkly, una volta sola ciascuno. */
+    private fun dropped(zone: ZoneId): Map<LocalDate, List<SleepReport.Part>> {
+        val all = choices.filter { !it.slept }.map { Sleep(it.start, it.end, null) }.toMutableList()
+        for (s in wrong.sortedByDescending { it.end - it.start }) if (all.none { it.meets(s) }) all += s
+        return all.sortedBy { it.start }.groupBy { s -> HealthRepository.nightOf(local(s.start, zone), local(s.end, zone)) ?: day(s.end, zone) }
+            .mapValues { (_, l) -> l.map { SleepReport.Part(it.start, it.end, it.minutes, false) } }
+    }
 
     /**
      * Lo stesso sonno può arrivare in più file, anche presi a metà notte: ne resta uno, il più lungo. Fra quelli lunghi quasi
@@ -402,7 +430,7 @@ internal class WatchData {
      * Chi dorme di giorno può trovarsi il sonno diviso dall'orologio in tanti riposi: senza una vera notte si contano tutti.
      */
     private fun recorded(zone: ZoneId): List<Pair<Sleep, LocalDate?>> {
-        val left = sleeps.filterNot { it in unworn }.toMutableList()
+        val left = sleeps.filterNot { it in wrong }.toMutableList()
         val kept = ArrayList<Sleep>()
         while (left.isNotEmpty()) {
             val longest = left.maxBy { it.end - it.start }
@@ -434,6 +462,7 @@ internal class WatchData {
                     all.none { it.second != null && it.second != date && it.first.meets(s) }
             }
             for (guess in guesses) {
+                if (SleepChoice.of(choices, guess) == false) continue
                 val known = all.filter { it.first.meets(guess) }.sumOf { it.first.minutes }
                 if (known >= SHORT_NIGHT || guess.minutes < known + 60) continue
                 val main = all.filter { it.second == date && !it.first.meets(guess) }.map { it.first }.maxByOrNull { it.minutes }
@@ -540,7 +569,7 @@ internal class WatchData {
         }
         val naps = all.filter { it.second == null && day(it.first.end, zone) == date }.map { it.first }
         val report = night.firstOrNull()?.let { SleepReport.of(night, stages, minutes, bedtime(it, date), before, naps) }
-        return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night.firstOrNull()?.let { it.start..night.last().end }, stages, report)
+        return Today(date, steps, measures(heart) { it.bpm }, measures(stress) { it.stress }, night.firstOrNull()?.let { it.start..night.last().end }, stages, report, dropped(zone)[date].orEmpty())
     }
 
     /**
@@ -591,7 +620,8 @@ internal class WatchData {
                 air.takeIf { it.isNotEmpty() }?.average() ?: b.spo2,
                 addMeters != null, addKcal != null, walk != null && !(active != null && walk == 0.0),
                 slept?.estimated == true,
-                falseSleep = dropped[d],
+                // Serve a toglierli anche dalla cronologia già salvata.
+                falseSleep = dropped[d]?.sumOf { it.minutes }?.toDouble(),
             )
         }
     }
@@ -722,6 +752,7 @@ internal object WatchFiles {
         }
         out.addAll(read)
         out.phoneUse = PhoneUse.load(c)
+        out.choices = SleepChoice.load(c)
         out.workouts = workouts(c)
         return out
     }
@@ -746,6 +777,7 @@ internal object WatchFiles {
         val out = WatchData()
         out.addAll(files(c).filterKeys { !it.sport && wanted(it) }.mapNotNull { (id, f) -> read(f)?.let { id to it } })
         out.phoneUse = PhoneUse.load(c)
+        out.choices = SleepChoice.load(c)
         return out.today(minOf(end, Instant.now().epochSecond), zone, PhoneSteps.load(c, month = true))
     }
 

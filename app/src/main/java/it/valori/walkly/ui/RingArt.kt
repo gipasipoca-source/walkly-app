@@ -2,12 +2,15 @@ package it.valori.walkly.ui
 
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.RectF
+import android.graphics.Shader
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.PathParser
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** I tre cerchi del giorno, dall'esterno. I colori sono gli stessi nel tema chiaro e in quello scuro. */
@@ -41,7 +44,12 @@ object RingArt {
     private const val GAP = 0.013f
     private const val STRETCH = 0.100f
 
-    /** Una frazione null è un dato che manca: resta solo la traccia, come per 0. */
+    /** Quante righe verticali stanno in tutto il lato, nella parte ancora vuota; di meno se il disegno è piccolo. */
+    private const val STRIPES = 36f
+    private const val STRIPES_SMALL = 26f
+    private const val SMALL = 220f
+
+    /** Una frazione null è un dato che manca: resta solo la parte vuota, come per 0. */
     fun draw(c: Canvas, side: Float, fractions: List<Float?>, night: Boolean, icons: Boolean = true) {
         val line = side * LINE
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -54,9 +62,10 @@ object RingArt {
         RingKind.entries.forEachIndexed { i, kind ->
             val shape = shape(side, line / 2 + i * (line + side * GAP))
             p.color = kind.color
-            p.alpha = if (night) 64 else 46
             p.strokeCap = Paint.Cap.BUTT
+            p.shader = stripes(side, kind.color, if (night) 130 else 190)
             c.drawPath(shape, p)
+            p.shader = null
 
             val f = (fractions.getOrNull(i) ?: 0f).coerceIn(0f, 1f)
             val measure = PathMeasure(shape, true)
@@ -71,13 +80,32 @@ object RingArt {
             if (!icons) return@forEachIndexed
             measure.getPosTan(0f, start, null)
             val size = line * 0.74f
-            fill.color = if (f > 0f) Color.argb(185, 0, 0, 0) else kind.color
+            // Sulle righe l'icona non si leggerebbe: le serve sotto il pieno del suo colore.
+            if (f <= 0f) {
+                fill.color = kind.color
+                c.drawCircle(start[0], start[1], line / 2, fill)
+            }
+            fill.color = Color.argb(185, 0, 0, 0)
             c.save()
             c.translate(start[0] - size / 2, start[1] - size / 2)
             c.scale(size / 24, size / 24)
             c.drawPath(kind.icon, fill)
             c.restore()
         }
+    }
+
+    /** Righe verticali sottili, larghe un terzo del loro passo, coi bordi sfumati di un pixel e simmetriche rispetto al centro. */
+    private fun stripes(side: Float, color: Int, alpha: Int): Shader {
+        val step = (side / if (side < SMALL) STRIPES_SMALL else STRIPES).roundToInt().coerceAtLeast(3).toFloat()
+        val ink = (color and 0xFFFFFF) or (alpha shl 24)
+        val none = color and 0xFFFFFF
+        val soft = 0.5f / step
+        val half = 1f / 6
+        return LinearGradient(
+            side / 2 - step / 2, 0f, side / 2 + step / 2, 0f,
+            intArrayOf(none, none, ink, ink, none, none), floatArrayOf(0f, 0.5f - half - soft, 0.5f - half + soft, 0.5f + half - soft, 0.5f + half + soft, 1f),
+            Shader.TileMode.REPEAT,
+        )
     }
 
     /** Due semicerchi uniti da due lati dritti; si parte a metà del lato in alto a sinistra, in senso orario. */

@@ -1,14 +1,22 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 1.8.6
+## What's new in 1.8.7
 
-- **Two new Walkly watch faces.** Scala shows calories and battery on scales along the sides, with steps in the middle. Classica nera is the analog face on a black background. Now there are twenty.
-- **Always-on display for Tutto (trial).** The face Tutto has a dimmed screen with its data for the always-on display. Install it again to get it. Xiaomi does not document this part, so some values may be wrong there. Step goal and seconds are not shown.
+- **New look for the rings.** The part still to go is drawn with thin lines in the ring's color, in the app and in the widget.
+- **Fewer false sleeps.** A short sleep without stages no longer counts if you were using the phone, or if your heart rate never dropped. The times when the phone was on stay on the phone.
+- **"I was awake".** Under the sleep chart you can remove any sleep that is wrong: it leaves the total, the chart and the score. You find it under "Not counted" and can put it back.
+- **Screen settings.** In Watch > Screen you choose when the always-on display and raise to wake work: off, scheduled with your hours, or all day. Walkly shows what the watch answers, and tells you if a change is not confirmed. Tap to wake can be changed only on the watch.
+- **Always-on display of Tutto.** Minutes, weekday and steps keep the color you choose, and the moon shows at night. The change follows the hour, so the moon can come up to an hour after sunset, and in the morning it can be about an hour off. Install the face again to get it.
+- **Update window.** It shows only what is new in the new version.
 
-## Novità della 1.8.6
+## Novità della 1.8.7
 
-- **Due watchface nuove di Walkly.** Scala mostra calorie e batteria sulle scale ai lati, con i passi al centro. Classica nera è l'analogica con lo sfondo nero. Ora sono venti.
-- **Always-on display per Tutto (prova).** La watchface Tutto ha una schermata attenuata con i suoi dati per l'always-on display. Per averla, installala di nuovo. Xiaomi non documenta questa parte, quindi lì qualche valore può essere sbagliato. Obiettivo dei passi e secondi non ci sono.
+- **Cerchi rinnovati.** La parte che manca è a righe sottili del colore del cerchio, in app e nel widget.
+- **Meno falsi sonni.** Un sonno breve e senza fasi non conta più se intanto usavi il telefono, o se il battito non è mai sceso. Gli orari in cui il telefono era acceso restano sul telefono.
+- **"Non dormivo".** Sotto il grafico del sonno puoi togliere un sonno sbagliato: sparisce da totale, grafico e punteggio. Lo ritrovi in "Non contati" e puoi rimetterlo.
+- **Impostazioni dello schermo.** In Orologio > Schermo scegli quando valgono l'always-on display e solleva per attivare: spento, programmato con i tuoi orari o tutto il giorno. Walkly mostra quello che risponde l'orologio e ti avvisa se una modifica non è confermata. Tocca per attivare si cambia solo sull'orologio.
+- **Always-on display di Tutto.** Minuti, giorno e passi tengono il colore che scegli, e di notte c'è la luna. Il cambio segue le ore intere, quindi può arrivare fino a un'ora dopo il tramonto e al mattino può sbagliare di circa un'ora. Per averlo, installa di nuovo la watchface.
+- **Finestra di aggiornamento.** Mostra solo le novità della versione nuova.
 
 ## Install · Installazione
 

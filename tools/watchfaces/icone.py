@@ -8,6 +8,7 @@ viewer, tmp, out = sys.argv[1:]; os.makedirs(tmp, exist_ok=True); res, keys = {}
 for make in faces.ALL:
     f = make(); keys.append(f.key)
     res[f.id] = dict(name=f.title, images=sorted(f.marks), background=f.spots, preview=[], lua=[lua(e) for e in f.layout if e.get("f") in getattr(f, "keep", ()) and "color" in e])
+    if f.aod: res[f.id]["always"] = sorted(f.aod.marks)  # numeri di riga delle icone dell'always-on, coppie 2 e 3
     # si rifà la watchface con le sole icone, tutte viola, e si guarda dove finiscono
     f.files["lua/bg.png"] = f.files.get("lua/bg.png") or png(f.ground())
     for n in list(f.files):
