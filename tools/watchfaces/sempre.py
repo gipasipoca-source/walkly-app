@@ -9,7 +9,7 @@ import json
 SC["gen"], SC["lun"] = dict(SC["base"], dw=5, dd=1, mo=1), dict(SC["base"], dw=1, dd=4, mo=5)  # date miste e corte
 d = open(sys.argv[1], "rb").read(); v = {**SC[(sys.argv + ["base"])[3]], **json.loads((sys.argv[4:] or ["{}"])[0])}  # quarto argomento: valori da cambiare, in JSON
 VAL = {0x1108: v["h"], 0x1110: v["m"], 0x1220: v["dw"], 0x1218: v["dd"], 0x1210: v["mo"], 0x4108: v["bat"], 0x2108: v["st"], 0x2110: v["pc"], 0x2118: v["km"], 0x2208: v["hr"], 0x2308: v["kc"], 0x2508: v["o2"], 0x2608: v["p"], 0x2808: v["sh"], 0x2800: v["sm"],
-       0x2908: v["ex"], 0x2408: v["sd"], 0x3120: v["t"], 0x3218: v["hi"], 0x3220: v["lo"], 0x3128: v["hu"], 0x3130: v["wx"], 0x31B0: v["r"][0], 0x31B8: v["r"][1], 0x31C0: v["r"][2], 0x31C8: v["r"][3], 0x2310: v["pc"], 0x2410: v["pc"], 0x1238: v.get("lu", 23), 0x4110: v["ch"], 0x4118: v["dn"], 0x4120: 1}
+       0x2908: v["ex"], 0x2408: v["sd"], 0x3120: v["t"], 0x3218: v["hi"], 0x3220: v["lo"], 0x3128: v["hu"], 0x3130: v["wx"], 0x31B0: v["r"][0], 0x31B8: v["r"][1], 0x31C0: v["r"][2], 0x31C8: v["r"][3], 0x2310: min(100, v["kc"] // 4), 0x2410: v["pc"], 0x1238: v.get("lu", 23), 0x4110: v["ch"], 0x4118: v["dn"], 0x4120: 1}
 u = lambda o: struct.unpack_from("<I", d, o)[0]
 assert d[0x1C] == 2 and d[0x1E] == 4 and u(0x104) == 0xFFFFFFFF and u(0x20) == u(0xAC)
 def rows(face, s): n, o = u(0xA8 + 88 * face + 8 + 8 * s), u(0xA8 + 88 * face + 12 + 8 * s); return {u(o + 16 * i): d[u(o + 16 * i + 8):u(o + 16 * i + 8) + u(o + 16 * i + 12)] for i in range(n)}

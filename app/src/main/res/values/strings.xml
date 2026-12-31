@@ -773,6 +773,9 @@
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
     </string-array>
+    <string-array name="news_2_0_4">
+        <item>In Scala anche le due percentuali in basso hanno la curva dolce. Reinstallala per averla così: le altre watchface non cambiano.</item>
+    </string-array>
     <string-array name="news_2_0_3">
         <item>In Scala le scritte in alto sono molto meno curve e le due percentuali in basso sono un po\' più lontane dal bordo. Reinstallala per averla così: le altre watchface non cambiano.</item>
     </string-array>

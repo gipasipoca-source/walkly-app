@@ -773,6 +773,9 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_0_4">
+        <item>In Scala the two percentages at the bottom have the gentle curve too. Install it again to get it: the other faces do not change.</item>
+    </string-array>
     <string-array name="news_2_0_3">
         <item>In Scala the words at the top curve much less and the two percentages at the bottom sit slightly further from the edge. Install it again to get it: the other faces do not change.</item>
     </string-array>

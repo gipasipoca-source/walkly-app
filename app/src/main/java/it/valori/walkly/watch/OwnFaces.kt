@@ -34,7 +34,7 @@ object OwnFaces {
                 "Terminale", "Quarzo" -> entry(name, 3, 106 + i, old)
                 "Resina" -> entry(name, 2, 6 + i, setOf("${167990207 + i}"))
                 "Tabellone", "Retro", "Giornata", "Classica", "Classica nera" -> entry(name, 4, 306 + i, old + "${167990807 + i}")
-                "Scala" -> entry(name, 6, 506 + i, old + setOf("167990819", "167991019"))
+                "Scala" -> entry(name, 7, 606 + i, old + setOf("167990819", "167991019", "167991219"))
                 else -> entry(name, 3, 306 + i, old)
             }
         }
