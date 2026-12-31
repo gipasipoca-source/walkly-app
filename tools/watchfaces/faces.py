@@ -15,61 +15,61 @@ def battery(f, x, y, st, size=19, color=GREY, a="c"):
 
 def tutto():
     # la schermata normale e l'always-on nascono insieme, con gli stessi punti: passando dall'una all'altra niente si sposta
-    f = Face("tutto", "Walkly Tutto 8", "167990801"); t = Twin(f); a = t.a; BACK = t.dim(CARD)
+    f = Face("tutto", "Walkly Tutto 9", "167990901"); t = Twin(f); a = t.a; BACK = t.dim(CARD)
     # stato
-    for q, im, c in ((f, f.big, 0x59626B), (a, a.top, t.dim(0x59626B))): keep, q.big = q.big, im; q.box(158, 22, 38, 19, 6, c); q.box(160, 24, 34, 15, 4.5, 0); q.box(197.5, 28, 3, 7, 1.5, c); q.big = keep
-    f.spots.append([158, 22, 43, 19]); f.keep = ["bat"]; t.bar("bat", 0x4108, 162, 26, 30, 11, STEPS, True)
-    t.num("bat", 0x4108, 3, 270, 32, "r", S, 24, WHITE, ("%", S, 21, GREY, 1))
-    t.flag("bt", 0x4120, "bt", 128, 21, 22, BLUE); t.flag("charging", 0x4110, "bolt", 280, 21, 22, STRESS, (1, 2)); t.flag("dnd", 0x4118, "dnd", 306, 22, 20, SLEEP)
+    for q, im, c in ((f, f.big, 0x59626B), (a, a.top, t.dim(0x59626B))): keep, q.big = q.big, im; q.box(158, 19, 38, 19, 6, c); q.box(160, 21, 34, 15, 4.5, 0); q.box(197.5, 25, 3, 7, 1.5, c); q.big = keep
+    f.spots.append([158, 19, 43, 19]); f.keep = ["bat"]; t.bar("bat", 0x4108, 162, 23, 30, 11, STEPS, True)
+    t.num("bat", 0x4108, 3, 270, 29, "r", S, 24, WHITE, ("%", S, 21, GREY, 1))
+    t.flag("bt", 0x4120, "bt", 128, 18, 22, BLUE); t.flag("charging", 0x4110, "bolt", 280, 18, 22, STRESS, (1, 2)); t.flag("dnd", 0x4118, "dnd", 306, 19, 20, SLEEP)
     # ora: i secondi solo nella schermata normale
     w, c = round(digit_width(B, 118)), letters(":", B, 98)[1]; x = 188 - (4 * w + c) // 2
-    t.num("hh", 0x1108, 2, x, 104, "l", B, 118, WHITE, zeros=True); t.num("mm", 0x1110, 2, x + 2 * w + c, 104, "l", B, 118, LIME, zeros=True)
-    f.run(x + 2 * w, 104, "l", dict(file=f.word(":", B, 98, 0x59626B))); a.word(x + 2 * w, 104, ":", B, 98, t.dim(0x59626B)); f.style("s", S, 36, GREY, "0123456789"); f.run(402, 134, "r", f.num("s", "ss", 2))
-    z = 34; a.pins.append((trefoil(z, WHITE), 402 - f.styles["s"]["0"][1] - z // 2, 134 - z // 2))  # al posto dei secondi: bianco, senza fondo, anche quando si cambia colore
+    t.num("hh", 0x1108, 2, x, 99, "l", B, 118, WHITE, zeros=True); t.num("mm", 0x1110, 2, x + 2 * w + c, 99, "l", B, 118, LIME, zeros=True)
+    f.run(x + 2 * w, 99, "l", dict(file=f.word(":", B, 98, 0x59626B))); a.word(x + 2 * w, 99, ":", B, 98, t.dim(0x59626B)); f.style("s", S, 36, GREY, "0123456789"); f.run(402, 129, "r", f.num("s", "ss", 2))
+    z = 34; a.pins.append((trefoil(z, WHITE), 402 - f.styles["s"]["0"][1] - z // 2, 129 - z // 2))  # al posto dei secondi: bianco, senza fondo, anche quando si cambia colore
     # giorno e data
-    t.words("wk", 0x1220, 188, 178, "r", B, 29, LIME, dict(enumerate(WEEK))); t.num("dd", 0x1218, 2, 214, 178, "c", S, 29, WHITE); t.words("mon", 0x1210, 241, 178, "l", S, 29, WHITE, {i + 1: m for i, m in enumerate(MONTHS)})
+    mid = lambda ws, f_: sum(letters(q, f_, 29)[1] for q in ws) / len(ws); x = 216 + round((mid(WEEK, B) - mid(MONTHS, S)) / 2)  # in media la riga sta al centro
+    t.words("wk", 0x1220, x - 26, 171, "r", B, 29, LIME, dict(enumerate(WEEK))); t.num("dd", 0x1218, 2, x, 171, "c", S, 29, WHITE); t.words("mon", 0x1210, x + 27, 171, "l", S, 29, WHITE, {i + 1: m for i, m in enumerate(MONTHS)})
     # meteo: sole o luna sotto, a seconda dell'ora e del tramonto; sopra il tempo che fa. Sereno è trasparente, poco nuvoloso è una nuvola davanti
-    t.box(16, 204, 400, 72, 24, CARD)
+    t.box(16, 194, 400, 64, 24, CARD)
     def sky(name, back=None, veil=False, z=54):
         im = Image.new("RGBA", (z, z), (0, 0, 0, 0) if back is None else rgb(back) + (255,)); im.alpha_composite(icon("wx_" + name, z)); return cloudy(im, CARD if back is None else back, z) if veil else im
     def cloudy(im, back, z=54):
         c = icon("wx_cloud", 42); m = c.getchannel("A").filter(ImageFilter.MaxFilter(5)); b = rgb(back) + (255,)
         im.paste(b, (39, 25, z, z)); im.paste(b, (15, 44, z, z)); im.paste(b, (12, 15), m); im.alpha_composite(c, (12, 15)); return im
     def dark(im): return Image.merge("RGBA", [q.point(lambda v: round(v * t.light)) for q in im.split()[:3]] + [im.getchannel("A")])
-    f.weather(25, 213, 54); fs = f.layout[-1]["files"]
+    f.weather(25, 199, 54); fs = f.layout[-1]["files"]
     for n, base in (("partly", "sun"), ("pmoon", "moon")): fs[n] = f.add(mark(sky(base, None, True)))
     def light(h, s):
         # l'alba si ricava dal tramonto: d'estate le giornate si allungano dai due lati; senza meteo vale il tramonto delle 18
         s = s if 14 <= s <= 22 else 18; return {14: 8, 15: 8, 16: 7, 17: 7, 18: 6, 19: 6, 20: 5, 21: 5, 22: 4}[s] < h <= s
-    solid = lambda n: dark(sky(n, CARD)); clear = Image.new("RGBA", (54, 54)); a.stack((0x1108, range(24)), (0x31C0, range(24)), 25, 213, light, solid("sun"), solid("moon"))
-    a.pick(0x3130, 25, 213, {k: clear if k == 0 else dark(cloudy(Image.new("RGBA", (54, 54)), CARD)) if k == 1 else solid(WX.get(k, "cloud")) for k in range(59)}, icon=True)
-    t.num("temp", 0x3120, 3, 159, 240, "r", B, 40, WHITE, ("°", B, 40, WHITE, 0), minus=True)
-    t.num("hi", 0x3218, 3, 222, 224, "r", S, 24, KCAL, ("°", S, 24, KCAL, 0), minus=True); t.num("lo", 0x3220, 3, 222, 256, "r", S, 24, BLUE, ("°", S, 24, BLUE, 0), minus=True)
-    t.icon("drop", 231, 240, 18, BLUE); t.num("hum", 0x3128, 3, 306, 240, "r", S, 22, WHITE, ("%", S, 18, GREY, 1))
+    solid = lambda n: dark(sky(n, CARD)); clear = Image.new("RGBA", (54, 54)); a.stack((0x1108, range(24)), (0x31C0, range(24)), 25, 199, light, solid("sun"), solid("moon"))
+    a.pick(0x3130, 25, 199, {k: clear if k == 0 else dark(cloudy(Image.new("RGBA", (54, 54)), CARD)) if k == 1 else solid(WX.get(k, "cloud")) for k in range(59)}, icon=True)
+    t.num("temp", 0x3120, 3, 159, 226, "r", B, 40, WHITE, ("°", B, 40, WHITE, 0), minus=True)
+    t.num("hi", 0x3218, 3, 222, 211, "r", S, 24, KCAL, ("°", S, 24, KCAL, 0), minus=True); t.num("lo", 0x3220, 3, 222, 241, "r", S, 24, BLUE, ("°", S, 24, BLUE, 0), minus=True)
+    t.icon("drop", 231, 226, 18, BLUE); t.num("hum", 0x3128, 3, 306, 226, "r", S, 22, WHITE, ("%", S, 18, GREY, 1))
     w, c = round(digit_width(S, 24)), letters(":", S, 24)[1]
-    for y, ic, col, fld, h, m in ((224, "rise", STRESS, "rise", 0x31B0, 0x31B8), (256, "set", KCAL, "set", 0x31C0, 0x31C8)):
+    for y, ic, col, fld, h, m in ((211, "rise", STRESS, "rise", 0x31B0, 0x31B8), (241, "set", KCAL, "set", 0x31C0, 0x31C8)):
         t.icon(ic, 316, y, 21, col); f.run(340, y, "l", f.num(t.style(S, 24, WHITE), fld, 5)); q = t.dim(WHITE)
         a.num(h, 2, 340, y, "l", S, 24, q, zeros=True); a.word(340 + 2 * w, y, ":", S, 24, q); a.num(m, 2, 340 + 2 * w + c, y, "l", S, 24, q, zeros=True)
     # schede: l'unità sta accanto al nome, così il numero può crescere senza spostare niente
-    def card(x, y, w, ic, label, color, fld, src, n, unit="", none=0):
-        t.box(x, y, w, 70, 22, CARD); top = y + (15 if n > 4 else 19); t.icon(ic, x + 14, top, 20, color); q = t.text(label, x + 38, top, S, 21, GREY); unit and t.text(unit, x + 43 + q, top, S, 17, 0x737B83)
-        v = y + (43 if n > 4 else 50); t.num(fld, src, n, x + 14, v, "l", B, 37, WHITE); none and t.absent(src, none, x + 14, v, B, 37, WHITE, BACK)
-    card(16, 284, 264, "walk", "Passi", STEPS, "steps", 0x2108, 5); t.num("steppct", 0x2110, 3, 264, 299, "r", B, 21, STEPS, ("%", B, 21, STEPS, 1))
+    def card(x, y, w, h, ic, label, color, fld, src, n, unit="", none=0):
+        t.box(x, y, w, h, 22, CARD); top = y + (17 if n > 4 else h // 4 + 1); t.icon(ic, x + 14, top, 20, color); q = t.text(label, x + 38, top, S, 21, GREY); unit and t.text(unit, x + 43 + q, top, S, 17, 0x737B83)
+        v = y + (45 if n > 4 else h * 7 // 10); t.num(fld, src, n, x + 14, v, "l", B, 37, WHITE); none and t.absent(src, none, x + 14, v, B, 37, WHITE, BACK)
+    card(16, 264, 264, 82, "walk", "Passi", STEPS, "steps", 0x2108, 5); t.num("steppct", 0x2110, 3, 264, 281, "r", B, 21, STEPS, ("%", B, 21, STEPS, 1))
     # chilometri e obiettivo solo nella normale: di qua il formato dà solo chilometri interi e nessun obiettivo
-    f.style("g", S, 21, GREY); f.run(264, 326, "r", dict(file=f.word("/", S, 21, GREY)), f.num("g", "goal", 6, 3, True)); f.style("km", S, 20, GREY); f.run(200, 299, "r", f.num("km", "km", 5), f.unit("km", S, 20, GREY, 3), need="km")
-    t.box(31, 344, 234, 6, 3, DIM); t.bar("steppct", 0x2110, 31, 344, 234, 6, STEPS)
-    card(288, 284, 128, "heart", "Cuore", HEART, "hr", 0x2208, 3, "", 220); card(16, 362, 128, "flame", "Calorie", KCAL, "kcal", 0x2308, 4); card(152, 362, 128, "o2", "SpO2", BLUE, "spo2", 0x2508, 3, "%", 100); card(288, 362, 128, "stress", "Stress", STRESS, "stress", 0x2608, 3, "", 100)
-    # sotto gli angoli tondi dello schermo
-    for x, dx, ic, label, c, unit, corners in ((16, 21, "bed", "Sonno", SLEEP, "", (22, 22, 22, 58)), (152, 9, "clock", "Attività", LIME, "min", None), (288, 14, "stand", "In piedi", BLUE, "", (22, 22, 58, 22))):
-        t.box(x, 440, 128, 62, 22, CARD, corners); t.icon(ic, x + dx, 456, 19, c); q = t.text(label, x + dx + 23, 456, S, 20, GREY); unit and t.text(unit, x + dx + 26 + q, 456, S, 15, 0x737B83)
-    t.num("active", 0x2908, 4, 166, 483, "l", B, 32, WHITE); t.num("stand", 0x2408, 2, 302, 483, "l", B, 32, WHITE)
+    f.style("g", S, 21, GREY); f.run(264, 310, "r", dict(file=f.word("/", S, 21, GREY)), f.num("g", "goal", 6, 3, True)); f.style("km", S, 20, GREY); f.run(200, 281, "r", f.num("km", "km", 5), f.unit("km", S, 20, GREY, 3), need="km")
+    t.box(31, 331, 234, 6, 3, DIM); t.bar("steppct", 0x2110, 31, 331, 234, 6, STEPS)
+    card(288, 264, 128, 82, "heart", "Cuore", HEART, "hr", 0x2208, 3, "", 220); card(16, 352, 128, 68, "flame", "Calorie", KCAL, "kcal", 0x2308, 4); card(152, 352, 128, 68, "o2", "SpO2", BLUE, "spo2", 0x2508, 3, "%", 100); card(288, 352, 128, 68, "stress", "Stress", STRESS, "stress", 0x2608, 3, "", 100)
+    # ultima riga più stretta: i riquadri restano interi dentro gli angoli tondi dello schermo
+    for x, ic, label, c in ((32, "bed", "Sonno", SLEEP), (157, "clock", "Attività", LIME), (282, "stand", "In piedi", BLUE)): t.box(x, 426, 118, 68, 22, CARD); t.icon(ic, x + 10, 443, 19, c); t.text(label, x + 32, 443, S, 20, GREY)
+    t.num("active", 0x2908, 3, 171, 472, "l", B, 32, WHITE); t.text("min", 263, 475, S, 18, 0x737B83, "r"); t.num("stand", 0x2408, 2, 296, 472, "l", B, 32, WHITE)
     # sonno: di giorno ore e minuti; nell'always-on solo le ore, perché i minuti lì arrivano sempre a zero
-    f.run(40, 483, "l", f.num(t.style(B, 32, WHITE), "sleep", 5)); w = round(digit_width(B, 32)); hs = {}
+    f.run(41, 472, "l", f.num(t.style(B, 32, WHITE), "sleep", 5)); w = round(digit_width(B, 32)); hs = {}
     for k in range(25):
         parts = [letters(ch, B, 32, digit_width(B, 32) if ch.isdigit() else None) for ch in (f"{k}h" if k else "--")]; _, _, pad, h = parts[0]; im = Image.new("RGBA", (3 * w + 2 * pad, h)); at = 0
         for m, v, _, _ in parts: im.alpha_composite(tint(few(m), t.dim(WHITE)), (at, 0)); at += v
         hs[k] = im
-    a.pick(0x2808, 40 - pad, 483 - h // 2, hs)
+    a.pick(0x2808, 41 - pad, 472 - h // 2, hs)
     return f
 
 def cerchi():
@@ -117,7 +117,7 @@ def sport():
     return f
 
 def lancette():
-    f = Duo("lancette", "Walkly Lancette 4", "167990704"); cx, cy = 216, 257
+    f = Duo("lancette", "Walkly Lancette 5", "167990804"); cx, cy = 216, 257
     # tacche lungo il bordo dello schermo: rettangolo con angoli tondi, percorso per angolo
     def edge(a, inset):
         hw, hh, r = 216 - inset, 257 - inset, 80 - inset * .6; dx, dy = math.sin(a), -math.cos(a); lo, hi = 0, 400
@@ -134,7 +134,7 @@ def lancette():
     def dial(x, y, ic, c, fld, st, pct=None, unit=None, n=3, sep=False):
         f.box(x - 50, y - 50, 100, 100, 50, CARD); f.track(x, y, 50, 6, DIM, 135, 270)
         if pct: f.ring(pct, x, y, 50, 6, c, 30, 135, 270)
-        f.icon(ic, x - 11, y - 19, 22, c); f.run(x + 6 * (unit is not None), y + 9, "c", f.num(st, fld, n, 0, sep), *([f.unit(unit, S, 18, GREY, 1)] if unit else []))
+        f.icon(ic, x - 11, y - 19, 22, c); f.run(x, y + 9, "c", f.num(st, fld, n, 0, sep), *([f.unit(unit, S, 18, GREY, 1)] if unit else []))
     f.style("v", B, 29, WHITE); f.style("vs", B, 23, WHITE); f.style("vk", B, 26, WHITE)
     dial(112, 210, "walk", STEPS, "steps", "vs", "steppct", None, 6, True); dial(320, 210, "bolt", LIME, "bat", "v", "bat", "%")
     dial(112, 328, "flame", KCAL, "kcal", "vk", "kcalpct", None, 5, True); dial(320, 328, "heart", HEART, "hr", "v")
@@ -275,7 +275,7 @@ pcall(say)'''
 AMBER, CREAM = 0xFFB020, 0xFFF1D2
 
 def terminale():
-    f = Duo("terminale", "Walkly Terminale 2", "167990707"); XB, MB, MM = "JetBrainsMono-ExtraBold", "JetBrainsMono-Bold", "JetBrainsMono-Medium"
+    f = Duo("terminale", "Walkly Terminale 3", "167990807"); XB, MB, MM = "JetBrainsMono-ExtraBold", "JetBrainsMono-Bold", "JetBrainsMono-Medium"
     HI, MID, LOW, BG = 0x4DFF97, 0x27B262, 0x0F3D23, 0x000000
     x = f.text("walkly@polso", 58, 38, MB, 21, HI); f.text(":~$ stato", 58 + x, 38, MM, 21, MID)
     f.style("t", XB, 94, HI, "0123456789:"); f.style("s", MB, 38, MID, "0123456789")
@@ -300,7 +300,7 @@ def blocks(n, color):
     return tint(m.resize((132, 16), Image.LANCZOS), color)
 
 def tabellone():
-    f = Duo("tabellone", "Walkly Tabellone 2", "167990708"); X = "InterDisplay-ExtraBold"; TOP, BOT = 0x26282C, 0x1B1D20
+    f = Duo("tabellone", "Walkly Tabellone 3", "167990808"); X = "InterDisplay-ExtraBold"; TOP, BOT = 0x26282C, 0x1B1D20
     def flap(x, y, w, h, r):
         f.box(x, y, w, h, r, BOT); f.box(x, y, w, h / 2, r, TOP, (r, r, 0, 0)) if r else None
     for x in (20, 220): flap(x, 58, 192, 160, 18)
@@ -327,7 +327,7 @@ def tabellone():
         if i == 6: c[3] = 26
         if i == 8: c[2] = 26
         f.box(x, y, 128, 52, 14, BOT, c); f.box(x, y, 128, 26, 14, TOP, (14, 14, 0, 0)); f.box(x, y + 25.4, 128, 1.2, .1, 0)
-        f.run(x + 64, y + 26, "c", dict(file=f.sprite(icon(ic, 20, AMBER))), f.num("c" if i > 6 else "v", fld, 6, 4, sep))
+        f.icon(ic, x + 10 + 4 * (i == 6), y + 26, 20, AMBER); f.run(x + 78 - 3 * (i == 8), y + 26, "c", f.num("c" if i > 6 else "v", fld, 6, 0, sep))  # icona ferma a sinistra, numero al centro del resto
     return f
 
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g", "h": "fegc"}
@@ -341,7 +341,7 @@ def segments(on, w, h, t):
     return m
 
 def retro():
-    f = Duo("retro", "Walkly Retro 2", "167990709"); LCD, INK, GHOST = 0xA8CC6C, 0x18210F, 0x9BBD62; J = "JetBrainsMono-ExtraBold"
+    f = Duo("retro", "Walkly Retro 3", "167990809"); LCD, INK, GHOST = 0xA8CC6C, 0x18210F, 0x9BBD62; J = "JetBrainsMono-ExtraBold"
     f.box(6, 6, 420, 502, 74, 0x2B3320); f.box(10, 10, 412, 494, 70, LCD)
     def seven(name, w, h, t):
         st = {}
@@ -534,7 +534,7 @@ def fill20(f, field, x, y, w, h, ink, ghost):
     f.fill(field, x, y, fs)
 
 def quarzo():
-    f = Duo("quarzo", "Walkly Quarzo 2", "167990713"); BODY, LINE, LCD, INK, GHOST = 0x1A1C20, 0x3D9BFF, 0xC5CDC0, 0x15181A, 0xB8C1B3
+    f = Duo("quarzo", "Walkly Quarzo 3", "167990813"); BODY, LINE, LCD, INK, GHOST = 0x1A1C20, 0x3D9BFF, 0xC5CDC0, 0x15181A, 0xB8C1B3
     f.box(7, 7, 418, 500, 75, LINE); f.box(10, 10, 412, 494, 72, BODY); f.text("WALKLY", 216, 36, "InterDisplay-ExtraBold", 27, WHITE, "c")
     def glass(x, y, w, h, r, edge=0x000000): f.box(x - 4, y - 4, w + 8, h + 8, r + 4, edge); f.box(x, y, w, h, r, LCD)
     f.box(20, 56, 392, 216, 24, LINE); glass(27, 63, 378, 202, 17)
@@ -649,7 +649,7 @@ def neon():
     return f
 
 def classica(dark=False):
-    f = Duo("classicanera", "Walkly Classica nera 2", "167990720") if dark else Duo("classica", "Walkly Classica 2", "167990717")
+    f = Duo("classicanera", "Walkly Classica nera 3", "167990820") if dark else Duo("classica", "Walkly Classica 3", "167990817")
     PAPER, INK, SOFT, RED, EDGE, DIAL, THIN = (0, WHITE, 0x9AA0A8, 0xFF5238, 0x33373D, 0, 0x70767E) if dark else (0xF3F1EC, 0x17181A, 0x6B6D72, 0xE8452C, 0xD9D6CE, 0xFFFFFF, 0x9B9CA0); cx, cy, r = 216, 257, 196
     f.big.paste(rgb(PAPER) + (255,), (0, 0, W * SS, H * SS)); f.box(cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4, r + 2, EDGE); f.box(cx - r, cy - r, 2 * r, 2 * r, r, DIAL)
     for i in range(60):
@@ -736,26 +736,22 @@ def pixel():
     return f
 
 def scala():
-    f = Duo("scala", "Walkly Scala 2", "167990719"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
-    # angolo in alto a sinistra; gli altri tre sono specchi
-    def turn(k, inset, R=250):
-        # un solo arco ampio e regolare: parte nell'angolo e finisce orizzontale; k = strada dall'inizio
-        a = math.asin(94 / R) - k / R; return 133 - R * math.sin(a), inset + R - R * math.cos(a), math.degrees(a)
-    def bend(s, size, color, right, low, fnt=B):
+    f = Duo("scala", "Walkly Scala 3", "167990819"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
+    # le scritte girano intorno allo stesso centro dell'angolo dello schermo (80, 80), centrate a 45 gradi (3 più in alto quelle fisse, lontano dalle tacche), larghe uguali; gli altri tre angoli sono specchi
+    def turn(k, tot, R, up=0):
+        a = math.pi / 4 + math.radians(up) + (k - tot / 2) / R; return 80 - R * math.cos(a), 80 - R * math.sin(a), 90 - math.degrees(a)
+    def bend(s, size, color, right, low, fnt=B, wide=0):
         """scritta curva in un angolo, sempre leggibile da sinistra a destra"""
-        F = font(fnt, size * SS); cap = -F.getbbox("H", anchor="ls")[1]; adv = [F.getlength(c) / SS + .8 for c in s]; tot, at = sum(adv), 0
+        F = font(fnt, size * SS); cap = -F.getbbox("H", anchor="ls")[1]; adv = [F.getlength(c) / SS + .8 for c in s]; gap = (wide - sum(adv)) / len(s) if wide else 0; adv = [v + gap for v in adv]; tot, at = sum(adv), 0
         m = Image.new("L", (W * SS // 2, 150 * SS), 0); N = size * 2 * SS
         for c, w in zip(s, adv):
-            k = at + w / 2; at += w; x, y, rot = turn(tot - k if right else k, 28 if low else 25); g = Image.new("L", (N, N), 0)
+            k = at + w / 2; at += w; x, y, rot = turn(tot - k if right else k, tot, 58 if low else 61, 0 if low else 3); g = Image.new("L", (N, N), 0)
             ImageDraw.Draw(g).text((N / 2, N / 2 + cap / 2), c, font=F, fill=255, anchor="ms"); g = g.rotate(-rot if right != low else rot, Image.BICUBIC)
             x = 216 - x if right else x; y = 150 - y if low else y; p = (round(x * SS - N / 2), round(y * SS - N / 2)); m.paste(ImageChops.lighter(g, m.crop(p + (p[0] + N, p[1] + N))), p)
         return tint(few(m.resize((216, 150), Image.LANCZOS)), color)
     # scale: sessanta tacche per lato, da sotto a sopra
     def tick(i):
-        end = math.radians(27); a = 64 * end; s = (354 + 2 * a) * i / 60
-        if s < a: t = end - s / 64; return 80 - 64 * math.cos(t), 434 + 64 * math.sin(t), math.cos(t), -math.sin(t)
-        if s < a + 354: return 16, 434 - (s - a), 1, 0
-        t = (s - a - 354) / 64; return 80 - 64 * math.cos(t), 80 - 64 * math.sin(t), math.cos(t), math.sin(t)
+        return 16, 434 - 346 * i / 60, 1, 0  # solo il tratto dritto: gli angoli sono delle scritte
     def scale(ids, right, marker=False):
         m = Image.new("L", (70 * SS, H * SS), 0); d = ImageDraw.Draw(m)
         for i in ids:
@@ -766,14 +762,14 @@ def scala():
         for n in range(2, 62, 2):
             im = tint(few(scale(range(n), right).resize((70, H), Image.LANCZOS)), c); im.alpha_composite(tint(few(scale([n], right, True).resize((70, H), Image.LANCZOS)), WHITE)); fs.append(f.add(steps(im)))
         f.fill(fld, x0, 0, fs)
-        f.big.alpha_composite(bend(name, 21, 0xB4BBC3, right, False).resize((216 * SS, 150 * SS), Image.BICUBIC), ((216 if right else 0) * SS, 0))
-        cut = (86, 60, 216, 150) if right else (0, 60, 130, 150); fs = {v: f.add(bend(f"{v}%", 27, c, right, True).crop(cut)) for v in range(101)}; f.pics(fld, 302 if right else 0, 424, fs)
+        f.big.alpha_composite(bend(name, 17, 0xB4BBC3, right, False, wide=90).resize((216 * SS, 150 * SS), Image.BICUBIC), ((216 if right else 0) * SS, 0))
+        cut = (86, 50, 216, 150) if right else (0, 50, 130, 150); fs = {v: f.add(bend(f"{v}%", 27, c, right, True).crop(cut)) for v in range(101)}; f.pics(fld, 302 if right else 0, 414, fs)
     f.weather(162, 12, 36); f.style("w", B, 28, WHITE); f.run(203, 30, "l", f.num("w", "temp"), f.unit("°", B, 28, WHITE, 0))
     f.style("d", S, 28, WHITE); f.run(216, 71, "c", f.weekday(B, 28, ORANGE), f.num("d", "dd", 2, 8), f.month(S, 28, WHITE, 7, short=True))
     f.style("t", B, 122, WHITE, "0123456789"); f.run(216, 138, "c", f.num("t", "hh", 2), dict(file=f.word(":", B, 102, ORANGE)), f.num("t", "mm", 2))
     # scheda dei passi, con l'arco dell'obiettivo
     f.box(44, 200, 344, 126, 30, PANEL); f.track(108, 266, 50, 12, 0x333940, 150, 240); f.ring("steppct", 108, 266, 50, 12, ORANGE, 40, 150, 240)
-    f.icon("walk", 92, 254, 32, ORANGE); f.style("p", B, 24, WHITE); f.run(113, 299, "c", f.num("p", "steppct"), f.unit("%", S, 19, GREY, 1))
+    f.icon("walk", 92, 254, 32, ORANGE); f.style("p", B, 24, WHITE); f.run(108, 299, "c", f.num("p", "steppct"), f.unit("%", S, 19, GREY, 1))
     f.style("n", B, 50, WHITE); f.run(176, 232, "l", f.num("n", "steps", 6, 0, True)); f.style("g", S, 23, 0xC3C9D0)
     f.run(176, 270, "l", f.unit("di", S, 23, GREY, 0), f.num("g", "goal", 6, 6, True), f.num("g", "km", 5, 14), f.unit("km", S, 20, GREY, 3))
     f.run(176, 302, "l", dict(file=f.sprite(icon("flame", 23, KCAL))), f.num("g", "kcal", 5, 5, True))

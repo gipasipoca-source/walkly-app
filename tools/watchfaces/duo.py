@@ -143,6 +143,23 @@ class Duo(Face):
             if f == "sleep": return (3 if a == "r" and len(ps) == 1 else 4) * d + c("h")  # anche una notte da dieci ore
             n = SRC[f][2] if a == "r" or (i + 2 < len(ps) and f not in ("dd",)) else SRC[f][1] if not (f == "steps" and a == "c") else 4.5
             return round(n * d) + (round(.45 * d) if f in MINUS and (i or a != "c") else 0)
+        if len(ps) == 1 and ps[0].get("f") == "sleep" and a != "l":
+            # sonno da solo: centrato (o a destra) in tutte e due le schermate, qualunque sia la lunghezza
+            p = ps[0]; self.raw(x, y, a, {**p, "gap": 0}); st, W1 = p["s"], 5 * adv(p)
+            def go(a_):
+                ims = {}
+                for v in range(25): ims[v], pad = self.text_im(st, f"{v}h" if v else "--", W1, a)
+                self.table(0x2808, x - (W1 // 2 if a == "c" else W1) - pad, y - self.styles[st]["0"][3] // 2, ims)
+            return self.later(go)
+        if a == "c" and len(ps) == 2 and "s" in ps[0] and SRC.get(ps[0]["f"], (0, 0, 0, 0))[3] and "file" in ps[1] and ps[1]["file"][0] not in self.marks and ps[1]["file"][1] < 60:
+            # numero e unità al centro: un disegno intero per ogni valore, così resta centrato con una, due o tre cifre
+            p, u = ps[0], ps[1]["file"]; G = ps[1].get("gap", 0); f, st, d = p["f"], p["s"], adv(p); self.raw(x, y, "c", {**p, "gap": 0}, ps[1]); big = SRC[f][2] * d + G + u[1]
+            def go(a_):
+                ims, h = {}, max(self.styles[st]["0"][3], u[3])
+                for v in range(SRC[f][3] + 1):
+                    t, pad = self.text_im(st, str(v) if v or f not in MISS else "--"); n = t.width - 2 * pad; tot = n + G + u[1]; X = big // 2 - tot // 2 + 12; im = Image.new("RGBA", (big + 24, h)); im.alpha_composite(t, (X - pad, h // 2 - t.height // 2)); k = Image.new("RGBA", im.size); k.paste(self.look(u[0]), (X + n + G - u[2], h // 2 - u[3] // 2)); im.alpha_composite(k); ims[v] = im
+                self.table(SRC[f][0], x - big // 2 - 12, y - h // 2, ims)
+            return self.later(go)
         if len(ps) == 3 and ps[0].get("f") == "wk" and ps[2].get("f") == "mon" and "words" in ps[2] and a == "c":
             # giorno della settimana contro il numero, mese dall'altra parte: il numero resta fermo
             d = adv(ps[1]); mid = lambda q: sum(ws(q)) / len(ws(q)); X = x + round((mid(ps[0]) - mid(ps[2])) / 2)  # in media la riga sta al centro

@@ -22,9 +22,20 @@ object OwnFaces {
     /** Dalla 2.0.0 hanno tutte l'always-on. */
     val ALL = listOf("Tutto", "Cerchi", "Sport", "Lancette", "Cielo", "Parole").mapIndexed { i, name ->
         val old = listOf(167990101, 167990201, 167990301).map { "${it + i}" }.toSet()
-        if (i == 0) entry(name, 8, 100, old + setOf("167990401", "167990501", "167990601")) else entry(name, 4, i, old)
+        when (name) {
+            "Tutto" -> entry(name, 9, 200, old + setOf("167990401", "167990501", "167990601", "167990801"))
+            "Lancette" -> entry(name, 5, 100 + i, old + "${167990701 + i}")
+            else -> entry(name, 4, i, old)
+        }
     } + listOf("Terminale", "Tabellone", "Retro", "Luna", "Onda", "Romana", "Quarzo", "Resina", "Giornata", "Neon", "Classica", "Pixel", "Scala", "Classica nera")
-        .mapIndexed { i, name -> if (name == "Giornata") entry(name, 3, 100 + 6 + i, setOf("${167990207 + i}")) else entry(name, 2, 6 + i, setOf("${167990207 + i}")) }
+        .mapIndexed { i, name ->
+            val old = setOf("${167990207 + i}")
+            when (name) {
+                "Terminale", "Tabellone", "Retro", "Quarzo", "Classica", "Scala", "Classica nera" -> entry(name, 3, 106 + i, old + "${167990707 + i}")
+                "Giornata" -> entry(name, 3, 106 + i, old)
+                else -> entry(name, 2, 6 + i, old)
+            }
+        }
 
     private fun entry(label: String, version: Int, i: Int, old: Set<String>) =
         Entry("walkly-" + label.lowercase().replace(' ', '-'), "Walkly $label $version", label, "${167990701 + i}", old)

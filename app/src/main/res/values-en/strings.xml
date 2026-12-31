@@ -773,6 +773,11 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_0_1">
+        <item>Hours of sleep and percentages are centered again, on the always-on display too.</item>
+        <item>Scala has its words curved around the corner, Tutto has the whole last row, Tabellone keeps its icons still.</item>
+        <item>Nine faces are new: Tutto, Scala, Retro, Quarzo, Terminale, Tabellone, Lancette, Classica and Classica nera. Install them again to get them.</item>
+    </string-array>
     <string-array name="news_2_0_0">
         <item>All Walkly watch faces have the always-on display, with the data, the same colors and the moon at night. To get it, install them again.</item>
         <item>Classica and Classica nera have a second hand. In Tutto the battery icon is fixed.</item>

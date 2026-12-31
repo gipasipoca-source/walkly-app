@@ -2,6 +2,15 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.0
+
+- **Always-on display in all Walkly watch faces.** Data, colors and position stay the same as on the normal screen, and the moon shows at night. Sleep is in whole hours there and kilometers are missing, because the watch does not give it the exact values.
+- **A symbol in place of the seconds.** Seconds do not reach the always-on display: where a face shows them in numbers, you see the radioactivity symbol.
+- **Classica and Classica nera** have a second hand on the normal screen.
+- **Battery in Tutto.** The fill is centered inside the icon again.
+
+Install the faces again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them. The files are larger, so sending one can take about a minute.
+
 ## What's new in 1.8.9
 
 - **Screen settings only on the watch.** The Redmi Watch 6 refuses to let the phone change the always-on display, and does not answer about raise to wake. The controls added in 1.8.7 did not work and are gone: Watch > Screen now tells you where to find them on the watch.
@@ -96,6 +105,15 @@ Install Tutto again from Watch > Watch faces, then choose your color again.
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 2.0.0
+
+- **Always-on display in tutte le watchface di Walkly.** Dati, colori e posizioni restano quelli dello schermo normale, e di notte c'è la luna. Lì il sonno è in ore intere e i chilometri non ci sono, perché l'orologio non dà i valori precisi.
+- **Un simbolo al posto dei secondi.** I secondi non arrivano all'always-on: dove una watchface li mostra in cifre, vedi il simbolo della radioattività.
+- **Classica e Classica nera** hanno la lancetta dei secondi nello schermo normale.
+- **Batteria in Tutto.** Il riempimento è di nuovo centrato nell'icona.
+
+Installa di nuovo le watchface da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli. I file sono più pesanti, quindi l'invio può durare circa un minuto.
 
 ## Novità della 1.8.9
 
