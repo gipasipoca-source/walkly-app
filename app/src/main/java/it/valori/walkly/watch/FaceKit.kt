@@ -2,6 +2,7 @@ package it.valori.walkly.watch
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -12,10 +13,11 @@ import kotlin.math.sin
 
 /**
  * Le modifiche a una watchface. [hue] in gradi, [color] e [light] in percento; [photo] è lo sfondo scelto, già ritagliato
- * nelle misure di [FaceKit.width] e [FaceKit.height].
+ * nelle misure di [FaceKit.width] e [FaceKit.height]. [paint] è il colore RGB che prendono le parti colorate; null = i loro.
+ * [hue] gira invece tutte le tinte: resta per le watchface modificate prima della 1.8.4.
  */
-class FaceEdit(val hue: Int = 0, val color: Int = 100, val light: Int = 60, val photo: IntArray? = null) {
-    val none get() = hue == 0 && color == 100 && photo == null
+class FaceEdit(val hue: Int = 0, val color: Int = 100, val light: Int = 60, val photo: IntArray? = null, val paint: Int? = null) {
+    val none get() = hue == 0 && color == 100 && photo == null && paint == null
 }
 
 /**
@@ -35,47 +37,21 @@ class FaceKit private constructor(
 
     val takesPhoto get() = base != null
 
-    /**
-     * I colori fra cui scegliere: gradi di tinta e come diventa il colore principale. Il primo è l'originale.
-     * Vuoto se la watchface è tutta grigia: girare la tinta non cambierebbe niente.
-     */
-    val tints: List<Pair<Int, Int>> by lazy {
-        val main = main() ?: return@lazy emptyList()
-        (0 until 360 step TURN).map { it to Tone(FaceEdit(it)).of(main) }
-    }
-
-    /** Il colore più presente nell'anteprima, senza contare grigi e punti quasi spenti. */
-    private fun main(): Int? {
-        val weight = LongArray(24)
-        val sums = Array(3) { LongArray(24) }
-        val hsv = FloatArray(3)
-        for (p in shown) {
+    /** Tutta in bianco e nero: un colore scelto si dà a tutto, altrimenti non cambierebbe niente. */
+    private val plain by lazy {
+        val vivid = shown.sumOf { p ->
             val r = p shr 16 and 255
             val g = p shr 8 and 255
             val b = p and 255
-            val vivid = maxOf(r, g, b) - minOf(r, g, b)
-            if (vivid < VIVID) continue
-            android.graphics.Color.colorToHSV(p, hsv)
-            val k = (hsv[0] / 15).toInt() % 24
-            // I punti più accesi pesano di più: sono quelli che si notano.
-            val w = vivid.toLong() * vivid
-            weight[k] += w
-            sums[0][k] += w * r
-            sums[1][k] += w * g
-            sums[2][k] += w * b
+            val much = maxOf(r, g, b) - minOf(r, g, b)
+            if (much < VIVID) 0L else much.toLong() * much
         }
-        val best = weight.indices.maxBy { weight[it] }
-        val all = weight[best]
-        if (all < shown.size.toLong() / 1000 * VIVID * VIVID) return null
-        // Acceso quanto basta per distinguere le tinte anche in una watchface scura.
-        val mean = sums.map { it[best] / all }
-        val lift = maxOf(1f, 225f / mean.max())
-        return mean.fold(OPAQUE ushr 24) { c, v -> (c shl 8) or (v * lift).roundToInt().coerceAtMost(255) }
+        vivid < shown.size.toLong() / 1000 * VIVID * VIVID
     }
 
     /** Come verrà, in colori ARGB. */
     fun render(e: FaceEdit): IntArray {
-        val tone = Tone(e)
+        val tone = Tone(e, plain)
         val out = IntArray(shown.size) { tone.of(shown[it]) }
         val photo = e.photo ?: return out
         val under = base ?: return out
@@ -98,7 +74,7 @@ class FaceKit private constructor(
     /** Il file da installare, con il suo nome. null se qualcosa non torna. */
     fun build(e: FaceEdit, name: String): FaceFile? {
         if (e.none) return face
-        val tone = Tone(e)
+        val tone = Tone(e, plain)
         val old = ByteBuffer.wrap(face.data).order(ByteOrder.LITTLE_ENDIAN)
         val first = files.minOf { old.getInt(it.row + 8) }
         val head = ByteBuffer.wrap(face.data.copyOf(first)).order(ByteOrder.LITTLE_ENDIAN)
@@ -154,14 +130,20 @@ class FaceKit private constructor(
         return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
-    /** I colori scritti nel programma, come 0xB0C6DE: stessa lunghezza, quindi non si sposta niente. */
-    private fun code(lua: ByteArray, tone: Tone): ByteArray = COLOR.replace(String(lua, Charsets.ISO_8859_1)) {
-        "0x%06X".format(tone.of(it.groupValues[1].toInt(16) or OPAQUE) and 0xFFFFFF)
-    }.toByteArray(Charsets.ISO_8859_1)
+    /** I colori scritti nel programma: come 0xB0C6DE, o in decimale nelle barre delle watchface di Walkly. */
+    private fun code(lua: ByteArray, tone: Tone): ByteArray {
+        val text = COLOR.replace(String(lua, Charsets.ISO_8859_1)) { "0x%06X".format(tone.of(it.groupValues[1].toInt(16) or OPAQUE) and 0xFFFFFF) }
+        return PLAIN_COLOR.replace(text) { it.groupValues[1] + (tone.of(it.groupValues[2].toInt() or OPAQUE) and 0xFFFFFF) }.toByteArray(Charsets.ISO_8859_1)
+    }
 
-    /** Tinta e intensità: le stesse formule dei filtri hue-rotate e saturate del web. */
-    private class Tone(e: FaceEdit) {
-        val same = e.hue == 0 && e.color == 100
+    /**
+     * Tinta e intensità: le stesse formule dei filtri hue-rotate e saturate del web. Con un colore scelto invece ogni punto lo
+     * prende quanto era colorato, con la sua luce: bianco e nero restano, a meno che la watchface sia tutta così ([plain]).
+     */
+    private class Tone(e: FaceEdit, private val plain: Boolean) {
+        val same = e.hue == 0 && e.color == 100 && e.paint == null
+        private val paint = e.paint
+        private val strength = e.color / 100f
         private val m = FloatArray(9).also { m ->
             val s = e.color / 100f
             val cos = cos(Math.toRadians(e.hue.toDouble())).toFloat()
@@ -177,23 +159,39 @@ class FaceKit private constructor(
             val r = p shr 16 and 255
             val g = p shr 8 and 255
             val b = p and 255
+            if (paint != null) {
+                val top = maxOf(r, g, b)
+                if (top == 0) return p
+                val much = ((if (plain) 1f else (top - minOf(r, g, b)) / top.toFloat()) * strength).coerceAtMost(1f)
+                // In bianco i colori si distinguono solo per la luce: uno sfondo colorato resta più scuro delle scritte bianche.
+                val level = if (paint == PAINTS[0]) (top + 2 * (0.213f * r + 0.715f * g + 0.072f * b)) / 3 else top.toFloat()
+                fun part(shift: Int) = (level * (1 - much * (255 - (paint shr shift and 255)) / 255f)).roundToInt() shl shift
+                return (p and OPAQUE) or part(16) or part(8) or part(0)
+            }
             fun row(i: Int) = (m[i] * r + m[i + 1] * g + m[i + 2] * b).roundToInt().coerceIn(0, 255)
             return (p and OPAQUE) or (row(0) shl 16) or (row(3) shl 8) or row(6)
         }
     }
 
     companion object {
+        /** I colori pronti: bianco, verde, arancione, azzurro, rosso, viola, blu. */
+        val PAINTS = listOf(0xFFFFFF, 0x2EE65C, 0xFF8A00, 0x40C4FF, 0xFF3B30, 0xA64DFF, 0x2F6BFF)
+
+        /** Il colore personalizzato: tutta la ruota, in gradi. */
+        fun wheel(degrees: Int): Int = Color.HSVToColor(floatArrayOf(degrees % 360f, 1f, 1f)) and 0xFFFFFF
+        const val WHEEL_STEP = 5
+
         internal fun id(original: String, e: FaceEdit): String {
             if (e.none) return original
-            val print = listOf(original, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0).hashCode()
+            val print = (listOf(original, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0) + listOfNotNull(e.paint)).hashCode()
             return original.take(3) + "%06d".format(abs(print % 1_000_000))
         }
 
         private const val BACKGROUND = "lua/bg.png"
         private const val OPAQUE = 0xFF shl 24
-        private const val TURN = 30
         private const val VIVID = 48
         private val COLOR = Regex("\\b0x([0-9A-Fa-f]{6})\\b")
+        private val PLAIN_COLOR = Regex("(\\[\"color\"] = )(\\d{1,8})\\b")
         /** Dove il programma mette il suo spazio di 336x480 sullo schermo. */
         private val PLACE = Regex("local S, OX, OY, SW, SH = [0-9.]+, (\\d+), (\\d+),")
 

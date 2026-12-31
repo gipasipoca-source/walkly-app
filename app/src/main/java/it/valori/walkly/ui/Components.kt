@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Path
@@ -254,7 +255,7 @@ private var androidx.compose.ui.semantics.SemanticsPropertyReceiver.selected: Bo
 
 /** Cursore a pillola di Voltly: 32 dp, pallino bianco con anello blu di 5 dp, un tick a ogni scatto. */
 @Composable
-fun Slider(value: Int, min: Int, max: Int, step: Int, label: String, spoken: String, onChange: (Int) -> Unit) {
+fun Slider(value: Int, min: Int, max: Int, step: Int, label: String, spoken: String, /** Riempie tutta la barra, al posto del blu. */ paint: Brush? = null, onChange: (Int) -> Unit) {
     val view = LocalView.current
     val change by rememberUpdatedState(onChange)
     var current by remember(value) { mutableIntStateOf(value) }
@@ -308,8 +309,10 @@ fun Slider(value: Int, min: Int, max: Int, step: Int, label: String, spoken: Str
             .drawBehind {
                 val r = size.height / 2
                 val cx = r + (value - min) / (max - min).toFloat() * (size.width - 2 * r)
-                drawRoundRect(track, cornerRadius = CornerRadius(r))
-                drawRoundRect(accent, size = Size(cx + r, size.height), cornerRadius = CornerRadius(r))
+                if (paint != null) drawRoundRect(paint, cornerRadius = CornerRadius(r)) else {
+                    drawRoundRect(track, cornerRadius = CornerRadius(r))
+                    drawRoundRect(accent, size = Size(cx + r, size.height), cornerRadius = CornerRadius(r))
+                }
                 drawIntoCanvas {
                     val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                         color = Color.Black.copy(alpha = 0.25f).toArgb()

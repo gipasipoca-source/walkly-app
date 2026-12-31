@@ -108,4 +108,5 @@ Walkly is free software under the **GNU Affero General Public License, version 3
 - Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Place names: [GeoNames](https://www.geonames.org), CC BY 4.0, inside the app.
 - Gallery: [watch faces by Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, downloaded from the project's own releases.
+- Walkly watch faces: sources in [`tools/watchfaces`](tools/watchfaces). Text drawn with [Inter](https://github.com/rsms/inter), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and [Liberation Serif](https://github.com/liberationfonts/liberation-fonts) (SIL Open Font License 1.1), some icons from [Material Icons](https://github.com/google/material-design-icons) (Apache 2.0); the way they read data follows the watch faces by Hassan Shakil (MIT).
 - Finding the key: derived from [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) by Piotr Machowski, MIT.

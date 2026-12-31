@@ -466,6 +466,8 @@
     <string name="faces_active">Attiva</string>
     <string name="faces_unnamed">Watchface %1$s</string>
     <string name="faces_note">Sono quelle già installate sull\'orologio. Tocca quella che vuoi usare.</string>
+    <string name="faces_own">Watchface di Walkly</string>
+    <string name="faces_own_note">Sono già dentro l\'app. Toccane una per scegliere il colore e installarla.</string>
     <string name="faces_more">Altre watchface</string>
     <string name="faces_more_note">Scarica un file .face per il Redmi Watch 6 da una delle raccolte qui sotto, poi sceglilo da qui. Le hanno fatte degli appassionati, non Xiaomi e non Walkly.</string>
     <string name="faces_file">Scegli il file</string>
@@ -614,17 +616,16 @@
     <string name="face_edit">Personalizza</string>
     <string name="face_hue">Colore</string>
     <string name="face_original">originale</string>
-    <string name="faces_color_note">Colore cambia la tinta di una watchface già installata. Dove non compare, come in quelle di sistema, Walkly non ha il file originale: se l\'avevi installata tu da un file, sceglilo di nuovo qui sotto.</string>
+    <string name="faces_color_note">Con Colore dai un altro colore a una watchface già installata. Dove non compare, come in quelle di sistema, Walkly non ha il file originale: se l\'avevi installata tu da un file, sceglilo di nuovo qui sotto.</string>
     <string name="face_again_note">Scegli il nuovo colore e installala. Sull\'orologio si aggiunge come watchface nuova: quella di prima resta finché non la disinstalli dall\'elenco.</string>
-    <string name="face_gray">Questa watchface è in bianco e nero: non ha un colore da cambiare.</string>
+    <string name="tint_own">personalizzabile</string>
+    <string name="tint_white">bianco</string>
     <string name="tint_red">rosso</string>
     <string name="tint_orange">arancione</string>
-    <string name="tint_yellow">giallo</string>
     <string name="tint_green">verde</string>
     <string name="tint_cyan">azzurro</string>
     <string name="tint_blue">blu</string>
     <string name="tint_purple">viola</string>
-    <string name="tint_pink">rosa</string>
     <string name="face_color">Intensità dei colori</string>
     <string name="face_light">Luminosità della foto</string>
     <string name="face_photo">Usa una foto come sfondo</string>
@@ -774,6 +775,11 @@
     <string-array name="news_1_8_2">
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
+    <string-array name="news_1_8_4">
+        <item>Dodici watchface disegnate per Walkly, già dentro l\'app.</item>
+        <item>Nuovi colori per le watchface: personalizzabile, bianco, verde, arancione, azzurro, rosso, viola e blu. La watchface prende proprio quello che tocchi.</item>
+        <item>Con Personalizzabile scegli qualsiasi colore. Funziona anche con le watchface in bianco e nero e con quelle già installate.</item>
     </string-array>
     <string-array name="news_1_8_3">
         <item>Nella modifica di una watchface scegli il colore toccandolo, al posto della barra della tinta.</item>

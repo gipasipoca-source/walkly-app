@@ -47,6 +47,7 @@ object FaceSources {
     fun keep(c: Context, id: String, original: FaceFile, gallery: FaceGallery.Entry?, kit: FaceKit, edit: FaceEdit) {
         try {
             val o = JSONObject().put("hue", edit.hue).put("color", edit.color).put("light", edit.light).put("at", System.currentTimeMillis())
+            if (edit.paint != null) o.put("paint", edit.paint)
             if (gallery != null) o.put("gallery", gallery.key) else {
                 val name = original.id + ".face"
                 val copy = File(dir(c), name)
@@ -71,7 +72,7 @@ object FaceSources {
 
     /** Le watchface di [installed] di cui c'è l'originale. Dimentica quelle che non sono più sull'orologio. */
     @Synchronized
-    fun find(c: Context, installed: List<WatchFace>, gallery: List<FaceGallery.Entry> = FaceGallery.list(c)): Map<String, Source> {
+    fun find(c: Context, installed: List<WatchFace>, gallery: List<FaceGallery.Entry> = FaceGallery.OWN + FaceGallery.list(c)): Map<String, Source> {
         val all = read(c)
         val here = installed.map { it.id }.toSet()
         val now = System.currentTimeMillis()
@@ -87,7 +88,7 @@ object FaceSources {
 
     private fun saved(c: Context, o: JSONObject?, gallery: List<FaceGallery.Entry>): Source? {
         if (o == null) return null
-        val edit = FaceEdit(o.optInt("hue"), o.optInt("color", 100), o.optInt("light", 60))
+        val edit = FaceEdit(o.optInt("hue"), o.optInt("color", 100), o.optInt("light", 60), paint = if (o.has("paint")) o.getInt("paint") else null)
         val photo = o.optString("photo").takeIf { it.isNotEmpty() }?.let { File(dir(c), it) }
         val entry = gallery.firstOrNull { it.key == o.optString("gallery") }
         if (entry != null) return Source(entry, null, edit, photo)
@@ -97,7 +98,7 @@ object FaceSources {
 
     /** Installata prima che Walkly tenesse nota: si riconosce dal codice o, se modificata, dal nome che le aveva dato Walkly. */
     private fun known(c: Context, f: WatchFace, gallery: List<FaceGallery.Entry>): Source? {
-        gallery.firstOrNull { it.id == f.id }?.let { return Source(it, null, FaceEdit()) }
+        gallery.firstOrNull { it.id == f.id || f.id in it.old }?.let { return Source(it, null, FaceEdit()) }
         val own = listOf("it", "en").map { lang ->
             c.createConfigurationContext(android.content.res.Configuration(c.resources.configuration).apply { setLocale(Locale.forLanguageTag(lang)) })
         }
@@ -105,11 +106,15 @@ object FaceSources {
         return Source(entry, null, guess(entry.id, f.id))
     }
 
-    /** Quale modifica dà quel codice: tinta e intensità si trovano provandole, la foto no. */
+    /** Quale modifica dà quel codice: colore e intensità si trovano provandoli, la foto no. */
     private fun guess(original: String, id: String): FaceEdit {
         for (hue in 0 until 360 step 15) for (color in 0..200 step 10) {
             val e = FaceEdit(hue, color)
             if (!e.none && FaceKit.id(original, e) == id) return e
+        }
+        for (paint in FaceKit.PAINTS + (0 until 360 step FaceKit.WHEEL_STEP).map(FaceKit::wheel)) for (color in 0..200 step 10) {
+            val e = FaceEdit(color = color, paint = paint)
+            if (FaceKit.id(original, e) == id) return e
         }
         return FaceEdit()
     }

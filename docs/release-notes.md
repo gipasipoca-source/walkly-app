@@ -1,5 +1,11 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.8.4
+
+- **Twelve Walkly watch faces, already in the app.** All data, rings, sport, analog hands, sky, time in words, terminal, departure board, retro LCD, moon phase, a sea that rises with your steps, and Roman numerals. Find them in Watch > Watch faces: nothing to download. Their text is in Italian.
+- **New watch face colors.** Custom, white, green, orange, light blue, red, purple and blue. The colored parts take exactly the color you tap, while white and black parts stay readable. Custom opens a rainbow bar for any color.
+- **Black and white watch faces too.** They can now be colored as well. All of this also works for the ones already installed, with Color in the list.
+
 ## What's new in 1.8.3
 
 - **Ready-made colors for watch faces.** When you edit a watch face before installing it, you tap one of 12 colors instead of moving the hue bar. Each circle shows which hue the main color of that watch face takes.
@@ -53,6 +59,12 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.4
+
+- **Dodici watchface di Walkly, già dentro l'app.** Tutto, Cerchi, Sport, Lancette, Cielo, Parole, Terminale, Tabellone, Retro, Luna, Onda e Romana. Le trovi in Orologio > Watchface, senza scaricare niente.
+- **Nuovi colori per le watchface.** Personalizzabile, bianco, verde, arancione, azzurro, rosso, viola e blu. Le parti colorate prendono proprio il colore che tocchi, quelle bianche e nere restano leggibili. Personalizzabile apre una barra arcobaleno con tutti i colori.
+- **Anche per le watchface in bianco e nero.** Ora si possono colorare. Tutto vale anche per quelle già installate, con Colore nell'elenco.
 
 ## Novità della 1.8.3
 

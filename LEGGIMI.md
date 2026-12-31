@@ -108,4 +108,5 @@ Walkly è software libero con licenza **GNU Affero General Public License, versi
 - Mappa © [autori di OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Nomi delle località: [GeoNames](https://www.geonames.org), CC BY 4.0, dentro l'app.
 - Galleria: [watchface di Hassan Shakil](https://github.com/hassan-xsf/watchfaces), MIT, scaricate dalle release del suo progetto.
+- Watchface di Walkly: sorgenti in [`tools/watchfaces`](tools/watchfaces). Testi disegnati con [Inter](https://github.com/rsms/inter), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) e [Liberation Serif](https://github.com/liberationfonts/liberation-fonts) (SIL Open Font License 1.1), alcune icone di [Material Icons](https://github.com/google/material-design-icons) (Apache 2.0); la lettura dei dati segue le watchface di Hassan Shakil (MIT).
 - Ricerca della chiave: ricavata da [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) di Piotr Machowski, MIT.

@@ -361,6 +361,7 @@ class MainActivity : ComponentActivity() {
                                 onGallery = { galleryAt = 0; page = 18 }, onFile = ::chooseFace,
                                 onLink = { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) },
                                 colorable = faceSources.keys, onColor = ::recolor,
+                                own = FaceGallery.OWN, preview = { FaceGallery.preview(applicationContext, it) }, onOwn = ::openFace,
                                 )
                             }
                             14 -> FaceFileScreen(
@@ -732,10 +733,10 @@ class MainActivity : ComponentActivity() {
     /** Scarica una watchface della galleria. */
     private fun openFace(e: FaceGallery.Entry) {
         if (!newFace(e)) return
-        facePercent = 0
+        if (e.asset == null) facePercent = 0
         faceJob = lifecycleScope.launch {
             try {
-                val data = FaceGallery.download(e) { facePercent = it }
+                val data = FaceGallery.download(applicationContext, e) { facePercent = it }
                 show(withContext(Dispatchers.Default) { FaceFile.read(data) })
             } catch (x: IOException) {
                 faceProblem = R.string.gallery_failed
@@ -748,10 +749,10 @@ class MainActivity : ComponentActivity() {
         val source = faceSources[face.id] ?: return
         if (!newFace(source.gallery)) return
         faceAgain = face to source.edit
-        if (source.gallery != null) facePercent = 0
+        if (source.gallery?.asset == null && source.gallery != null) facePercent = 0
         faceJob = lifecycleScope.launch {
             try {
-                val data = source.gallery?.let { e -> FaceGallery.download(e) { facePercent = it } } ?: withContext(Dispatchers.IO) { source.file!!.readBytes() }
+                val data = source.gallery?.let { e -> FaceGallery.download(applicationContext, e) { facePercent = it } } ?: withContext(Dispatchers.IO) { source.file!!.readBytes() }
                 val read = withContext(Dispatchers.Default) { FaceFile.read(data) }
                 facePhoto = withContext(Dispatchers.IO) { read.face?.let(FaceKit::of)?.let(source::photo) }
                 show(read)

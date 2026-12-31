@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.Role
@@ -42,6 +44,7 @@ import it.valori.walkly.R
 import it.valori.walkly.watch.FaceChange
 import it.valori.walkly.watch.FaceEdit
 import it.valori.walkly.watch.FaceFile
+import it.valori.walkly.watch.FaceGallery
 import it.valori.walkly.watch.FaceInstall
 import it.valori.walkly.watch.FaceKit
 import it.valori.walkly.watch.WatchFace
@@ -51,12 +54,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /** Le watchface installate sull'orologio: si tocca quella da usare. Attiva è solo quella che l'orologio dà per attiva. */
 @Composable
 fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPick: (String) -> Unit, onRemove: (String) -> Unit, onGallery: () -> Unit, onFile: () -> Unit, onLink: (String) -> Unit,
     /** Le watchface di cui si può cambiare il colore. */
     colorable: Set<String> = emptySet(), onColor: (WatchFace) -> Unit = {},
+    /** Quelle disegnate per Walkly, già nell'app. */
+    own: List<FaceGallery.Entry> = emptyList(), preview: suspend (FaceGallery.Entry) -> Bitmap? = { null }, onOwn: (FaceGallery.Entry) -> Unit = {},
 ) {
     val ready = state.status == WatchStatus.READY
     LaunchedEffect(ready) { if (ready) onAsk() }
@@ -125,6 +131,14 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
     }
     PadCard { Note(str(R.string.faces_note) + if (colorable.isEmpty()) "" else "\n\n" + str(R.string.faces_color_note)) }
 
+    if (own.isNotEmpty()) {
+        Heading(str(R.string.faces_own))
+        PadCard {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { FaceCards(own, preview, onOwn) }
+            Note(str(R.string.faces_own_note), Modifier.padding(top = 14.dp))
+        }
+    }
+
     Heading(str(R.string.faces_more))
     PadCard {
         Note(str(R.string.gallery_intro))
@@ -175,7 +189,11 @@ fun FaceFileScreen(
     var hue by remember(file) { mutableIntStateOf(again?.hue ?: 0) }
     var color by remember(file) { mutableIntStateOf(again?.color ?: 100) }
     var light by remember(file) { mutableIntStateOf(again?.light ?: 60) }
-    val edit = remember(hue, color, light, photo) { FaceEdit(hue, color, light, photo) }
+    var paint by remember(file) { mutableStateOf(again?.paint) }
+    // Personalizzabile: la barra resta aperta anche se capita su uno dei colori pronti.
+    var own by remember(file) { mutableStateOf(again?.paint?.let { it !in FaceKit.PAINTS } == true) }
+    var wheel by remember(file) { mutableIntStateOf(again?.paint?.takeIf { it !in FaceKit.PAINTS }?.let(::degrees) ?: 180) }
+    val edit = remember(hue, color, light, photo, paint) { FaceEdit(hue, color, light, photo, paint) }
     val id = remember(edit, kit) { kit?.id(edit) ?: file.id }
     val ownName = str(R.string.faces_own_name, name)
     // Preparare il file modificato richiede qualche secondo.
@@ -216,11 +234,15 @@ fun FaceFileScreen(
     if (kit != null && !locked) {
         Heading(str(R.string.face_edit))
         PadCard {
-            val tints by produceState<List<Pair<Int, Int>>?>(null, kit) { value = withContext(Dispatchers.Default) { kit.tints } }
-            tints?.let { all ->
-                Labeled(str(R.string.face_hue), all.firstOrNull { it.first == hue }?.let { tintName(it) }.orEmpty())
-                if (all.isEmpty()) Note(str(R.string.face_gray), Modifier.padding(top = 6.dp)) else Tints(all, hue) { hue = it }
+            val chosen = when {
+                own -> R.string.tint_own
+                paint != null -> TINTS[FaceKit.PAINTS.indexOf(paint)]
+                hue != 0 -> R.string.tint_own
+                else -> R.string.face_original
             }
+            Labeled(str(R.string.face_hue), str(chosen))
+            Tints(paint.takeIf { !own }, own, onOwn = { hue = 0; own = true; paint = FaceKit.wheel(wheel) }) { hue = 0; own = false; paint = it }
+            if (own) Slider(wheel, 0, 360 - FaceKit.WHEEL_STEP, FaceKit.WHEEL_STEP, str(R.string.tint_own), "$wheel°", RAINBOW) { wheel = it; paint = FaceKit.wheel(it) }
             Labeled(str(R.string.face_color), "$color%", Modifier.padding(top = 18.dp))
             Slider(color, 0, 200, 10, str(R.string.face_color), "$color%") { color = it }
             if (kit.takesPhoto) {
@@ -231,7 +253,7 @@ fun FaceFileScreen(
                 Btn(str(if (photo == null) R.string.face_photo else R.string.face_photo_other), secondary = true, onClick = onPhoto)
                 if (photo != null) Btn(str(R.string.face_photo_none), secondary = true, onClick = onNoPhoto)
             }
-            if (!edit.none) Btn(str(R.string.face_reset), secondary = true) { hue = 0; color = 100; light = 60; onNoPhoto() }
+            if (!edit.none) Btn(str(R.string.face_reset), secondary = true) { hue = 0; paint = null; own = false; color = 100; light = 60; onNoPhoto() }
             Note(str(if (kit.takesPhoto) R.string.face_edit_note else R.string.face_edit_no_photo), Modifier.padding(top = 12.dp))
         }
     } else if (kit == null) PadCard { Note(str(R.string.face_fixed)) }
@@ -277,42 +299,38 @@ private fun Bar(percent: Int) = Box(Modifier.padding(top = 14.dp).fillMaxWidth()
     Box(Modifier.fillMaxWidth(percent / 100f).height(8.dp).background(colors.fill, CircleShape))
 }
 
-/** I colori pronti: ogni cerchio è come diventa il colore principale della watchface. */
+/** Personalizzabile, poi i colori pronti. */
 @Composable
-private fun Tints(all: List<Pair<Int, Int>>, selected: Int, onSelect: (Int) -> Unit) {
-    for (row in all.chunked(6)) Row(Modifier.padding(top = 10.dp).fillMaxWidth()) {
+private fun Tints(selected: Int?, own: Boolean, onOwn: () -> Unit, onSelect: (Int) -> Unit) {
+    for (row in (listOf<Int?>(null) + FaceKit.PAINTS).chunked(4)) Row(Modifier.padding(top = 10.dp).fillMaxWidth()) {
         for (one in row) {
-            val on = one.first == selected
-            val name = tintName(one)
+            val on = if (one == null) own else one == selected
+            val name = str(if (one == null) R.string.tint_own else TINTS[FaceKit.PAINTS.indexOf(one)])
             Box(
                 Modifier.weight(1f).height(48.dp)
-                    .selectable(on, remember { MutableInteractionSource() }, null, true, Role.RadioButton) { onSelect(one.first) }
+                    .selectable(on, remember { MutableInteractionSource() }, null, true, Role.RadioButton) { if (one == null) onOwn() else onSelect(one) }
                     .semantics { contentDescription = name },
                 contentAlignment = Alignment.Center,
             ) {
                 if (on) Box(Modifier.size(46.dp).border(3.dp, colors.text, CircleShape))
-                Box(Modifier.size(34.dp).background(Color(one.second), CircleShape).border(1.dp, colors.text.copy(alpha = 0.15f), CircleShape))
+                val round = Modifier.size(34.dp)
+                Box((if (one == null) round.background(WHEEL, CircleShape) else round.background(Color(OPAQUE or one), CircleShape)).border(1.dp, colors.text.copy(alpha = 0.15f), CircleShape))
             }
         }
     }
 }
 
-@Composable
-private fun tintName(tint: Pair<Int, Int>): String {
-    if (tint.first == 0) return str(R.string.face_original)
-    val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(tint.second, it) }
-    return str(
-        when (hsv[0].toInt()) {
-            in 15 until 45 -> R.string.tint_orange
-            in 45 until 70 -> R.string.tint_yellow
-            in 70 until 165 -> R.string.tint_green
-            in 165 until 200 -> R.string.tint_cyan
-            in 200 until 255 -> R.string.tint_blue
-            in 255 until 290 -> R.string.tint_purple
-            in 290 until 345 -> R.string.tint_pink
-            else -> R.string.tint_red
-        },
-    )
+/** I nomi di [FaceKit.PAINTS], nello stesso ordine. */
+private val TINTS = listOf(R.string.tint_white, R.string.tint_green, R.string.tint_orange, R.string.tint_cyan, R.string.tint_red, R.string.tint_purple, R.string.tint_blue)
+private const val OPAQUE = 0xFF shl 24
+private val ALL = (0..360 step 60).map { Color(OPAQUE or FaceKit.wheel(it)) }
+private val WHEEL = Brush.sweepGradient(ALL)
+private val RAINBOW = Brush.horizontalGradient(ALL)
+
+/** Il punto della ruota di un colore personalizzato. */
+private fun degrees(paint: Int): Int {
+    val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(OPAQUE or paint, it) }
+    return (hsv[0] / FaceKit.WHEEL_STEP).roundToInt() * FaceKit.WHEEL_STEP % 360
 }
 
 /** Il nome di un cursore e il suo valore. */

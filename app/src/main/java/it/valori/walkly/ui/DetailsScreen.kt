@@ -99,7 +99,7 @@ fun DetailsScreen(
         @Composable
         fun goal(label: Int, value: Int, min: Int, max: Int, step: Int, onChange: (Int) -> Unit, last: Boolean = false, text: (Double) -> String) {
             ValueRow(str(label), text(value.toDouble()))
-            Slider(value, min, max, step, str(label), text(value.toDouble()), onChange)
+            Slider(value, min, max, step, str(label), text(value.toDouble()), onChange = onChange)
             Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = if (last) 0.dp else 20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 T(text(min.toDouble()), type(12.0), colors.muted)
                 T(text(max.toDouble()), type(12.0), colors.muted)
@@ -139,7 +139,7 @@ fun DetailsScreen(
     Heading(str(R.string.widget))
     PadCard {
         ValueRow(str(R.string.background_opacity), "${choices.opacity}%")
-        Slider(choices.opacity, 0, 100, 5, str(R.string.background_opacity), "${choices.opacity}%", choices.onOpacity)
+        Slider(choices.opacity, 0, 100, 5, str(R.string.background_opacity), "${choices.opacity}%", onChange = choices.onOpacity)
         Note(str(R.string.opacity_note))
     }
 

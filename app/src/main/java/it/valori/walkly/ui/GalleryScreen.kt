@@ -50,16 +50,22 @@ fun GalleryScreen(
             group, Modifier.padding(bottom = 18.dp), onGroup,
         )
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            for (row in list.take(count).chunked(3)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (e in row) key(e.key) { Card(e, preview, Modifier.weight(1f)) { onOpen(e) } }
-                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
-            }
+            FaceCards(list.take(count), preview, onOpen)
         }
         if (count < list.size) Btn(str(R.string.gallery_more), secondary = true, onClick = onMore)
     }
     PadCard {
         Note(str(R.string.gallery_note))
         Btn(str(R.string.gallery_author), secondary = true) { onLink("https://github.com/hassan-xsf/watchfaces") }
+    }
+}
+
+/** Le anteprime, tre per riga. */
+@Composable
+internal fun FaceCards(list: List<FaceGallery.Entry>, preview: suspend (FaceGallery.Entry) -> Bitmap?, onOpen: (FaceGallery.Entry) -> Unit) {
+    for (row in list.chunked(3)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        for (e in row) key(e.key) { Card(e, preview, Modifier.weight(1f)) { onOpen(e) } }
+        repeat(3 - row.size) { Box(Modifier.weight(1f)) }
     }
 }
 
@@ -76,6 +82,6 @@ private fun Card(e: FaceGallery.Entry, preview: suspend (FaceGallery.Entry) -> B
             if (image != null) Image(image.asImageBitmap(), null, Modifier.fillMaxSize())
             else T(str(if (loaded.first) R.string.gallery_no_preview else R.string.reading), type(12.0), Color(0xFF9A9AA0), Modifier.padding(8.dp), align = TextAlign.Center)
         }
-        T(e.name, type(13.0, FontWeight.SemiBold), colors.text, Modifier.padding(top = 6.dp), maxLines = 1, align = TextAlign.Center)
+        T(e.label, type(13.0, FontWeight.SemiBold), colors.text, Modifier.padding(top = 6.dp), maxLines = 1, align = TextAlign.Center)
     }
 }
