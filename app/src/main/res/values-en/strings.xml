@@ -773,7 +773,7 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
-    <string-array name="news_1_8_9">
+    <string-array name="news_2_0_0">
         <item>Watch, then Screen, now tells you where to change always-on and raise to wake: the Redmi Watch 6 only lets you do it on the watch.</item>
     </string-array>
     <string-array name="news_1_8_8">

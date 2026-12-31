@@ -1,10 +1,10 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 1.8.9
+## What's new in 2.0.0
 
 - **Screen settings only on the watch.** The Redmi Watch 6 refuses to let the phone change the always-on display, and does not answer about raise to wake. The controls added in 1.8.7 did not work and are gone: Watch > Screen now tells you where to find them on the watch.
 
-## Novità della 1.8.9
+## Novità della 2.0.0
 
 - **Impostazioni dello schermo solo sull'orologio.** Il Redmi Watch 6 rifiuta di far cambiare l'always-on display dal telefono e non risponde per solleva per attivare. I comandi aggiunti nella 1.8.7 non funzionavano e non ci sono più: Orologio > Schermo ora spiega dove trovarli sull'orologio.
 
