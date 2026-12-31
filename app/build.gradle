@@ -12,7 +12,7 @@ android {
         applicationId 'it.valori.walkly'
         minSdk 29
         targetSdk 36
-        versionCode 68
+        versionCode 69
         versionName '2.0.0'
         // Il codice sorgente: la licenza AGPL chiede di indicarlo a chi usa l'app.
         buildConfigField 'String', 'SOURCE', '"https://github.com/gipasipoca-source/walkly-app"'

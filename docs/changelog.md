@@ -2,6 +2,10 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 1.8.9
+
+- **Screen settings only on the watch.** The Redmi Watch 6 refuses to let the phone change the always-on display, and does not answer about raise to wake. The controls added in 1.8.7 did not work and are gone: Watch > Screen now tells you where to find them on the watch.
+
 ## What's new in 1.8.8
 
 - **Tutto no longer moves.** In the watch face Tutto, the normal screen and the always-on display now have everything in the same place and at the same size. Only seconds, kilometers, step goal and sleep minutes appear when the screen wakes up.
@@ -92,6 +96,10 @@ Install Tutto again from Watch > Watch faces, then choose your color again.
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.9
+
+- **Impostazioni dello schermo solo sull'orologio.** Il Redmi Watch 6 rifiuta di far cambiare l'always-on display dal telefono e non risponde per solleva per attivare. I comandi aggiunti nella 1.8.7 non funzionavano e non ci sono più: Orologio > Schermo ora spiega dove trovarli sull'orologio.
 
 ## Novità della 1.8.8
 

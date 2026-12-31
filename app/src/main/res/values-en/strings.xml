@@ -774,6 +774,9 @@
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
     <string-array name="news_2_0_0">
+        <item>All Walkly watch faces have the always-on display, with the data, the same colors and the moon at night. To get it, install them again.</item>
+    </string-array>
+    <string-array name="news_1_8_9">
         <item>Watch, then Screen, now tells you where to change always-on and raise to wake: the Redmi Watch 6 only lets you do it on the watch.</item>
     </string-array>
     <string-array name="news_1_8_8">
