@@ -95,6 +95,7 @@ FIELDS = {
     hr = { { "healthHeartRate" }, function() return pos("healthHeartRate") end },
     kcal = { { "healthCalorie" }, function() return V.healthCalorie end },
     kcalpct = { { "healthCalorieProgress" }, function() return V.healthCalorieProgress end },
+    kcalp = { { "healthCalorieProgress" }, function() local v = V.healthCalorieProgress; return v and clamp(v, 0, 100) end },
     spo2 = { { "healthOxygenSpO2" }, function() return pos("healthOxygenSpO2") end },
     -- i nomi sono quelli dell'elenco di Xiaomi (dataman_dataSrc_list.txt): lo stress è "pressure"
     stress = { { "healthPressureIndex", "healthStress" }, function() return pos("healthPressureIndex") or pos("healthStress") end },

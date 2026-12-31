@@ -1,5 +1,5 @@
 """Disegna i pezzi di una watchface e li impacchetta nel file .face del Redmi Watch 6."""
-import io, os, struct, hashlib
+import io, math, os, struct, hashlib
 from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageFilter
 
 W, H, SS = 432, 514, 4
@@ -12,6 +12,8 @@ def rgb(c): return (c >> 16 & 255, c >> 8 & 255, c & 255)
 def font(name, size): return ImageFont.truetype(f"/usr/share/fonts/truetype/jetbrains-mono/{name}.ttf" if name.startswith("JetBrains") else f"/usr/share/fonts/truetype/liberation/{name}.ttf" if name.startswith("Liberation") else f"{FONTS}{name}.otf", size)
 
 def few(m): return m.point(lambda v: (v + 8) // 17 * 17)  # sedici trasparenze bastano ai bordi e pesano meno
+
+def steps(im): return Image.merge("RGBA", [few(c) for c in im.split()])
 
 class Hex(int):
     """un colore: nel programma resta scritto 0xRRGGBB, così Walkly lo sa cambiare"""
@@ -47,7 +49,8 @@ class Face:
         self.key, self.title, self.id, self.editable = key, title, ident, editable
         self.files, self.styles, self.layout = {}, {}, []
         self.marks, self.spots = {}, []  # immagini che sono icone; icone disegnate nello sfondo
-        self.split = 167990213 <= int(ident) < 167990300  # dalla tredicesima in poi nessuna icona sta nello sfondo
+        self.aod = None  # schermata always-on (Always), se c'è
+        self.split = 167990213 <= int(ident) < 167990300 or int(ident) > 167990400  # dalla tredicesima in poi nessuna icona sta nello sfondo
         self.early = self.custom = ""
         self.calm = 0  # passo dei colori nella sola anteprima, per gli sfondi sfumati che pesano troppo
         self.big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255)); self.d = ImageDraw.Draw(self.big)
@@ -129,12 +132,13 @@ class Face:
     def track(self, cx, cy, r, t, color, a0=-90, span=360):
         m = arc(2 * r * SS, r * SS, t * SS, a0, span, 1)
         self.big.paste(rgb(color) + (255,), (round((cx - r) * SS), round((cy - r) * SS)), m)
-    def hand(self, f, cx, cy, painter, color=None):
+    def hand(self, f, cx, cy, painter, color=None, coarse=False):
         """60 disegni già girati; painter(d, s) disegna la lancetta verso l'alto intorno a (0, 0) con scala s"""
         N = 400; m = Image.new("RGBA", (N * SS, N * SS)); painter(m, N * SS // 2, SS); files = []
         for i in range(60):
             r = m.rotate(-6 * i, Image.BICUBIC).convert("RGBa").resize((N, N), Image.LANCZOS).convert("RGBA"); b = r.getbbox(); r = r.crop(b)
             if color is not None: r = tint(few(r.getchannel("A")), color)  # tinta unica: file molto più piccoli
+            if coarse: r = steps(r)
             files.append((self.add(r), cx - N // 2 + b[0], cy - N // 2 + b[1]))
         self.layout.append(dict(k="h", f=f, first=files[0][0], files=files))
 
@@ -148,7 +152,45 @@ class Face:
             code = code.replace(f"@{k}@", v)
         if self.calm and preview: preview = preview.convert("RGB").point(lambda v: min(255, (v + self.calm // 2) // self.calm * self.calm))
         files = dict(self.files); files["lua/main.lua"] = code.encode()
-        return pack(self.title, self.id, dict(sorted(files.items())), preview or Image.new("RGB", (W, H)))
+        return pack(self.title, self.id, dict(sorted(files.items())), preview or Image.new("RGB", (W, H)), self.aod)
+
+class Always:
+    """Schermata always-on con i soli pezzi nativi del formato: lì l'orologio non fa girare il Lua.
+    Ogni pezzo legge da sé il suo dato; i codici sono in dataman_dataSrc_list.txt."""
+    def __init__(self): self.big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255)); self.d = ImageDraw.Draw(self.big); self.arrays, self.items, self.cells = [], [], {}
+    box, text = Face.box, Face.text
+    def icon(self, name, x, y, size, color): self.big.alpha_composite(icon(name, size * SS, color), (round(x * SS), round((y - size / 2) * SS)))
+    def digits(self, fnt, size, color, minus=False):
+        """le dieci cifre tutte larghe uguali, più il segno meno (o uno zero, come fanno le altre watchface)"""
+        k = (fnt, size, color, minus)
+        if k not in self.cells:
+            f = font(fnt, size * SS); cap = -f.getbbox("H", anchor="ls")[1]; w = math.ceil(max(f.getlength(c) for c in "0123456789") / SS); h = math.ceil(cap / SS) + 6; ims = []
+            for c in "0123456789" + ("-" if minus else "0"):
+                m = Image.new("L", (w * SS, h * SS), 0); ImageDraw.Draw(m).text((w * SS / 2, h * SS / 2 + cap / 2), c, font=f, fill=255, anchor="ms"); ims.append(tint(few(m.resize((w, h), Image.LANCZOS)), color))
+            self.arrays.append(ims); self.cells[k] = (len(self.arrays) - 1, w, h)
+        return self.cells[k]
+    def num(self, src, n, x, y, a, fnt, size, color, zeros=False, minus=False):
+        """y = centro; x = bordo sinistro, centro o bordo destro secondo a; zeros: anche gli zeri davanti"""
+        i, w, h = self.digits(fnt, size, color, minus)
+        self.items.append((struct.pack("<HBBIII4x", src, n, 0x10 | {"l": 1, "c": 2, "r": 0}[a] | (4 if zeros else 0), 0, 0x03000000 + i, 0), x, y - h // 2))
+        return w
+    def pick(self, src, x, y, ims):
+        """un disegno per ogni valore; tutti grandi uguali"""
+        self.arrays.append(list(ims.values())); self.items.append((struct.pack("<HBBIII", src, 0, 0x20, 0, 0x03000000 + len(self.arrays) - 1, 0x200) + struct.pack(f"<{len(ims)}I", *ims), x, y))
+    def words(self, src, x, y, a, fnt, size, color, table):
+        f = font(fnt, size * SS); w = math.ceil(max(f.getlength(s) for s in table.values()) / SS) + 4; h = size + 14; cap = -f.getbbox("H", anchor="ls")[1]; ims = {}
+        for k, s in table.items():
+            m = Image.new("L", (w * SS, h * SS), 0); ImageDraw.Draw(m).text((2 * SS if a == "l" else (w - 2) * SS, h * SS / 2 + cap / 2), s, font=f, fill=255, anchor=a + "s"); ims[k] = tint(few(m.resize((w, h), Image.LANCZOS)), color)
+        self.pick(src, x if a == "l" else x - w, y - h // 2, ims)
+    def blocks(self):
+        """(elementi, immagini, liste, pezzi) come righe pronte: (numero, dati)"""
+        def raw(im, kind, extra): c = rle(im); return struct.pack("<BBHHHI", 0, kind, extra, *im.size, len(c)) + c
+        lists = []
+        for ims in self.arrays:
+            cs = [rle(im) for im in ims]; lists.append(struct.pack("<BBHHHI", 0, len(ims), 4, *ims[0].size, sum(map(len, cs))) + b"".join(struct.pack("<I", len(c)) for c in cs) + b"".join(cs))
+        els = [(0x02000000, 0, 0)] + [(0x07000000 + i, x, y) for i, (_, x, y) in enumerate(self.items)]
+        return ([(i, struct.pack("<IhhII", t, x, y, 0, 0)) for i, (t, x, y) in enumerate(els)], [(0x02000000, raw(self.big.resize((W, H), Image.LANCZOS), 4, 0))],
+                [(0x03000000 + i, b) for i, b in enumerate(lists)], [(0x07000000 + i, b) for i, (b, _, _) in enumerate(self.items)])
 
 def glow(m, color, size):
     """m: disegno in scala di grigi con il margine per l'alone"""
@@ -178,8 +220,9 @@ def rle(im):
         out += bytes([0x80 | k]) + b"".join(px[i:i + k]); i += k
     return bytes(out)
 
-def pack(title, ident, files, preview):
+def pack(title, ident, files, preview, aod=None):
     """preview: immagine 432x514, oppure i byte del blocco già pronti"""
+    if aod: return pack_two(title, ident, files, preview, aod)
     names = list(files); end = 0x110 + 16 * len(names); table, body = b"", bytearray()
     first = end + 16  # dopo la tabella c'è una riga in più, che indica il programma da avviare
     for i, n in enumerate(names):
@@ -199,4 +242,26 @@ def pack(title, ident, files, preview):
         c = rle(preview); preview = struct.pack("<BBHHHI", 0, 4, 0, W, H, len(c)) + c
     start = struct.pack("<I12x", 0x05000000 + names.index("lua/main.lua"))
     out = bytes(h) + table + start + bytes(body) + preview
+    return out + b"\0" * (-len(out) % 4)
+
+def pack_two(title, ident, files, preview, aod):
+    """Come pack, con una seconda schermata per l'always-on. Struttura uguale alle watchface con il Lua di giorno e l'always-on nativo:
+    0x1C = 2 schermate, 0x1E = 4 (c'è l'always-on), due intestazioni da 88 byte a 0xA8 e 0x100, tutte le tabelle, poi i dati, poi l'anteprima"""
+    names = sorted(files)
+    entry = lambda n: struct.pack("<I16x", len(n) << 24 | len(files[n])) + n.encode() + files[n]
+    els, pics, lists, items = aod.blocks()
+    one = {0: [(0, struct.pack("<I12x", 0x05000000 + names.index("lua/main.lua")))], 5: [(0x05000000 + i, entry(n)) for i, n in enumerate(names)]}
+    two = {0: els, 2: pics, 3: lists, 7: items}
+    at = 0xA8 + 2 * 88; data = at + 16 * sum(len(r) for f in (one, two) for r in f.values()); heads, tables, body = b"", b"", bytearray()
+    for f in (one, two):
+        dirs = b""
+        for s in range(10):
+            rows = f.get(s, []); dirs += struct.pack("<II", len(rows), at); at += 16 * len(rows)
+            for i, b in rows:
+                tables += struct.pack("<IIII", i, 0, data + len(body), len(b)); body += b + b"\0" * (-len(b) % 4)
+        heads += struct.pack("<I", 0) + (b"PREV" if f is one else b"\xff" * 4) + dirs
+    end = data + len(body); h = bytearray(0xA8); struct.pack_into("<I", h, 0, 0x1234A55A); struct.pack_into("<I", h, 0x10, 0x800); h[0x1C] = 2; h[0x1E] = 4; struct.pack_into("<I", h, 0x20, end)
+    h[0x28:0x28 + len(ident)] = ident.encode(); t = title.encode(); h[0x68:0x68 + len(t)] = t
+    if not isinstance(preview, bytes): c = rle(preview); preview = struct.pack("<BBHHHI", 0, 4, 0, W, H, len(c)) + c
+    out = bytes(h) + heads.replace(b"PREV", struct.pack("<I", end)) + tables + bytes(body) + preview
     return out + b"\0" * (-len(out) % 4)

@@ -40,7 +40,8 @@ class FaceKit private constructor(
     /** Se no, cambiando colore cambiano anche le icone. */
     val knowsIcons get() = icons != null
 
-    private class Entry(val row: Int, val name: String, val data: ByteArray)
+    /** [name] vuoto: un pezzo dell'always-on, che nel file sta senza nome. [bar]: è la barra dei passi. */
+    private class Entry(val row: Int, val name: String, val data: ByteArray, val bar: Boolean = false)
 
     val takesPhoto get() = base != null
 
@@ -89,6 +90,7 @@ class FaceKit private constructor(
         fun align() { while ((first + out.size()) % 4 != 0) out.write(0) }
         for (f in files) {
             val data = when {
+                f.name.isEmpty() -> if (f.bar) always(f.data, tone) else f.data
                 e.photo != null && f.name == BACKGROUND -> ground(f.data, e, tone)
                 icons != null && f.name in icons.files -> f.data
                 f.name.endsWith(".png") -> image(f.data, tone, icons?.ground.takeIf { f.name == BACKGROUND })
@@ -97,9 +99,11 @@ class FaceKit private constructor(
             } ?: return null
             align()
             val label = f.name.toByteArray(Charsets.US_ASCII)
-            head.putInt(f.row + 8, first + out.size()).putInt(f.row + 12, 20 + label.size + data.size)
-            out.write(ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN).putInt((label.size shl 24) or data.size).array())
-            out.write(label)
+            head.putInt(f.row + 8, first + out.size()).putInt(f.row + 12, (if (label.isEmpty()) 0 else 20 + label.size) + data.size)
+            if (label.isNotEmpty()) {
+                out.write(ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN).putInt((label.size shl 24) or data.size).array())
+                out.write(label)
+            }
             out.write(data)
         }
         align()
@@ -112,7 +116,7 @@ class FaceKit private constructor(
         text(bytes, 0x28, 0x40, id(e))
         text(bytes, 0x68, 0xA8, name)
         // Il risultato passa gli stessi controlli di un file scelto a mano.
-        return FaceFile.read(bytes + out.toByteArray()).face?.takeIf { of(it) != null }
+        return FaceFile.read(bytes + out.toByteArray()).face?.takeIf { of(it, icons) != null }
     }
 
     /** Il colore nuovo di [p], o il suo dove [mask] dice che c'è un'icona. */
@@ -134,6 +138,27 @@ class FaceKit private constructor(
         val pixels = IntArray(width * height).also { b.getPixels(it, 0, width, 0, 0, width, height) }
         for (i in pixels.indices) pixels[i] = lighter(e.photo!![i], kept(pixels[i], tone, icons?.ground, i), e.light)
         return png(pixels, width, height)
+    }
+
+    /** Le immagini di un elenco dell'always-on, ricolorate sul posto: la compressione resta uguale, quindi anche le lunghezze. */
+    private fun always(list: ByteArray, tone: Tone): ByteArray? {
+        val out = list.copyOf()
+        val b = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
+        val count = out[1].toInt()
+        var at = 12 + 4 * count
+        for (i in 0 until count) {
+            val end = at + b.getInt(12 + 4 * i)
+            at += 8
+            while (at < end) {
+                val control = out[at++].toInt()
+                repeat(if (control and 0x80 != 0) control and 0x7F else 1) {
+                    b.putInt(at, tone.of(b.getInt(at)))
+                    at += 4
+                }
+            }
+            if (at != end) return null
+        }
+        return out
     }
 
     private fun png(pixels: IntArray, w: Int, h: Int): ByteArray {
@@ -228,6 +253,7 @@ class FaceKit private constructor(
             val b = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN)
             val preview = b.getInt(0x20)
             if (d[preview + 1].toInt() != 4 || b.getInt(0xAC) != preview) return null
+            if (d[0x1C].toInt() == 2) return if (icons == null) null else two(face, icons, shown, b, preview)
             var next = b.getInt(0x108)
             // La tabella dei file comincia a 0x110; i file vengono uno dopo l'altro, e subito dopo c'è l'anteprima.
             val rows = (0x110 until next step 16).map { row ->
@@ -241,6 +267,36 @@ class FaceKit private constructor(
                 Entry(row, String(d, at + 20, label, Charsets.US_ASCII), d.copyOfRange(at + 20 + label, next))
             }
             if ((next + 3) / 4 * 4 != preview) return null
+            return open(face, icons, shown, rows)
+        }
+
+        /** Con la schermata always-on: due intestazioni, poi tutte le tabelle, poi tutti i dati (tools/watchfaces/formato-always-on.md). */
+        private fun two(face: FaceFile, icons: FaceIcons, shown: IntArray, b: ByteBuffer, preview: Int): FaceKit? {
+            val d = face.data
+            fun table(screen: Int, kind: Int): IntProgression {
+                val at = 0xA8 + 88 * screen + 8 + 8 * kind
+                return b.getInt(at + 4).let { it until it + 16 * b.getInt(at) step 16 }
+            }
+            fun data(row: Int) = b.getInt(row + 8).let { d.copyOfRange(it, it + b.getInt(row + 12)) }
+            if (d[0x1E].toInt() != 4 || b.getInt(0x104) != -1) return null
+            // Un disegno scelto in base ai passi in percento dell'obiettivo.
+            val bars = table(1, 7).map(::data).filter { it[0].toInt() == 0x10 && it[1].toInt() == 0x21 && it[3].toInt() == 0x20 }.map { ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).getInt(8) }
+            var next = 0
+            val rows = (0..1).flatMap { s -> (0..9).flatMap { k -> table(s, k).map { Triple(s, k, it) } } }.map { (screen, kind, row) ->
+                val at = b.getInt(row + 8)
+                if (next != 0 && at != (next + 3) / 4 * 4) return null
+                next = at + b.getInt(row + 12)
+                if (screen == 1 || kind != 5) return@map Entry(row, "", data(row), screen == 1 && kind == 3 && b.getInt(row) in bars)
+                val head = b.getInt(at)
+                val label = head ushr 24
+                if (label == 0 || 20 + label + (head and 0xFFFFFF) != b.getInt(row + 12)) return null
+                Entry(row, String(d, at + 20, label, Charsets.US_ASCII), d.copyOfRange(at + 20 + label, next))
+            }
+            if ((next + 3) / 4 * 4 != preview) return null
+            return open(face, icons, shown, rows)
+        }
+
+        private fun open(face: FaceFile, icons: FaceIcons?, shown: IntArray, rows: List<Entry>): FaceKit? {
             val lua = rows.singleOrNull { it.name == "lua/main.lua" } ?: return null
             if (rows.any { it.name.endsWith(".png") && it.data.size < 24 }) return null
 

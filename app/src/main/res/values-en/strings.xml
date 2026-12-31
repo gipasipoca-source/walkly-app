@@ -761,6 +761,10 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_1_8_6">
+        <item>Two new watch faces: Scala, with calories and battery on the side scales, and Classica nera, with a black background. Now there are twenty.</item>
+        <item>Tutto has its own always-on display screen. Install it again to get it. Xiaomi does not document how this works, so it is a trial.</item>
+    </string-array>
     <string-array name="news_1_8_5">
         <item>Six more Walkly watch faces: Quarzo, Resina, Giornata, Neon, Classica and Pixel. Now there are eighteen.</item>
         <item>Watch face colors now include Original: it brings back the starting colors, also for the faces already installed.</item>

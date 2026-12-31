@@ -1,6 +1,6 @@
 # Walkly watch faces
 
-Sources of the eighteen files in `app/src/main/assets/watchfaces`, for the Redmi Watch 6. `faces.py` holds the faces, `kit.py` draws them and packs the `.face` file, `engine.lua` runs on the watch, `icons.js` draws the icons, `icons_mask.py` finds which parts are icons, so that they keep their colors (the `.txt`, `.bg.png` and `.view.png` files next to each face), `sim.js` runs a face in the simulator of [hassan-xsf/watchfaces](https://github.com/hassan-xsf/watchfaces).
+Sources of the twenty files in `app/src/main/assets/watchfaces`, for the Redmi Watch 6. `faces.py` holds the faces, `kit.py` draws them and packs the `.face` file, `engine.lua` runs on the watch, `icons.js` draws the icons, `icons_mask.py` finds which parts are icons, so that they keep their colors (the `.txt`, `.bg.png` and `.view.png` files next to each face), `sempre.py` draws the always-on screen (format: `formato-always-on.md`, in Italian), `sim.js` runs a face in the simulator of [hassan-xsf/watchfaces](https://github.com/hassan-xsf/watchfaces).
 
 Build with `python3 faces.py <output folder> [face]` (needs Pillow and the fonts below).
 

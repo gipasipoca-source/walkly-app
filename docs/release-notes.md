@@ -1,5 +1,10 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.8.6
+
+- **Two new Walkly watch faces.** Scala shows calories and battery on scales along the sides, with steps in the middle. Classica nera is the analog face on a black background. Now there are twenty.
+- **Always-on display for Tutto (trial).** The face Tutto has a dimmed screen with its data for the always-on display. Install it again to get it. Xiaomi does not document this part, so some values may be wrong there. Step goal and seconds are not shown.
+
 ## What's new in 1.8.5
 
 - **Six more Walkly watch faces.** Light LCD, dark LCD, the 24 hours in a circle with daylight, neon sign, light analog, and 8-bit game. Now there are eighteen, all in the app. Their text is in Italian.
@@ -68,6 +73,11 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.6
+
+- **Due watchface nuove di Walkly.** Scala mostra calorie e batteria sulle scale ai lati, con i passi al centro. Classica nera è l'analogica con lo sfondo nero. Ora sono venti.
+- **Always-on display per Tutto (prova).** La watchface Tutto ha una schermata attenuata con i suoi dati per l'always-on display. Per averla, installala di nuovo. Xiaomi non documenta questa parte, quindi lì qualche valore può essere sbagliato. Obiettivo dei passi e secondi non ci sono.
 
 ## Novità della 1.8.5
 

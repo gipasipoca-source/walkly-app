@@ -16,14 +16,15 @@ object OwnFaces {
         val key: String, val name: String, /** Il nome corto, sotto l'anteprima. */ val label: String,
         /** Il codice con cui sta sull'orologio. */ val id: String, /** I codici delle versioni di prima. */ internal val old: Set<String> = emptySet(),
     ) {
-        internal val asset get() = "watchfaces/" + label.lowercase()
+        internal val asset get() = "watchfaces/" + label.lowercase().replace(' ', '-')
     }
 
     val ALL = listOf("Tutto", "Cerchi", "Sport", "Lancette", "Cielo", "Parole").mapIndexed { i, name ->
-        entry(name, "Walkly $name 3", 167990301 + i, setOf("${167990101 + i}", "${167990201 + i}"))
-    } + listOf("Terminale", "Tabellone", "Retro", "Luna", "Onda", "Romana", "Quarzo", "Resina", "Giornata", "Neon", "Classica", "Pixel").mapIndexed { i, name -> entry(name, "Walkly $name", 167990207 + i) }
+        val old = setOf("${167990101 + i}", "${167990201 + i}")
+        if (i == 0) entry(name, "Walkly $name 4", 167990401, old + "167990301") else entry(name, "Walkly $name 3", 167990301 + i, old)
+    } + listOf("Terminale", "Tabellone", "Retro", "Luna", "Onda", "Romana", "Quarzo", "Resina", "Giornata", "Neon", "Classica", "Pixel", "Scala", "Classica nera").mapIndexed { i, name -> entry(name, "Walkly $name", 167990207 + i) }
 
-    private fun entry(label: String, name: String, id: Int, old: Set<String> = emptySet()) = Entry("walkly-" + label.lowercase(), name, label, "$id", old)
+    private fun entry(label: String, name: String, id: Int, old: Set<String> = emptySet()) = Entry("walkly-" + label.lowercase().replace(' ', '-'), name, label, "$id", old)
 
     fun read(c: Context, e: Entry): ByteArray = open(c, e.asset + ".face")
 

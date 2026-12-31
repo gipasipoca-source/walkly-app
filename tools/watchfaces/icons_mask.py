@@ -17,7 +17,15 @@ def baked(self, name, x, y, size, color=None):
     self.stain.paste(255, at, im.getchannel("A"))
 kit.Face.icon = baked
 
+def two(d):
+    """i file lua/* della schermata normale, quando c'è anche l'always-on"""
+    u = lambda a: struct.unpack("<I", d[a:a + 4])[0]; o = {}
+    for r in range(u(0xD8 + 4), u(0xD8 + 4) + 16 * u(0xD8), 16):
+        at = u(r + 8); n = u(at) >> 24; o[d[at + 20:at + 20 + n].decode()] = d[at + 20 + n:at + 20 + n + (u(at) & 0xFFFFFF)]
+    return o
+
 def files(d):
+    if d[0x1C] == 2: return two(d)
     u = lambda a: struct.unpack("<I", d[a:a + 4])[0]; o = {}
     for r in range(0x110, u(0x108), 16):
         at = u(r + 8); n = u(at) >> 24; o[d[at + 20:at + 20 + n].decode()] = d[at + 20 + n:at + 20 + n + (u(at) & 0xFFFFFF)]
