@@ -1,19 +1,15 @@
-name: Walkly pubblica
+name: Walkly APK firmato
 
-# Si avvia a mano: APK firmato negli "Artifacts". Con "bozza" anche una bozza di release: l'etichetta nasce quando la si pubblica a mano.
+# Compila e firma l'APK, senza pubblicare niente: resta negli "Artifacts". "Walkly pubblica" parte da qui.
 on:
   workflow_dispatch:
-    inputs:
-      bozza:
-        description: Prepara anche la bozza della release
-        type: boolean
-        default: false
+  workflow_call:
 
 jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
 
     steps:
       - name: Scarica il progetto
@@ -70,11 +66,3 @@ jobs:
           name: Walkly
           path: Walkly.apk
           if-no-files-found: error
-
-      - name: Bozza di release
-        if: inputs.bozza
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version="$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
-          gh release create "v$version" Walkly.apk --draft --target "$GITHUB_SHA" --title "Walkly $version" --notes-file docs/release-notes.md

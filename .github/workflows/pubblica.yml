@@ -1,0 +1,77 @@
+name: Walkly pubblica
+
+# Si avvia solo a mano, da chi pubblica Walkly. Compila, firma, controlla l'APK e pubblica la release della versione che sta in main.
+# Con "bozza" la release resta da pubblicare a mano. Se un controllo non passa, non esce niente.
+on:
+  workflow_dispatch:
+    inputs:
+      bozza:
+        description: Prepara solo una bozza, senza pubblicare
+        type: boolean
+        default: false
+
+concurrency: walkly-pubblica
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    uses: ./.github/workflows/release.yml
+    secrets: inherit
+
+  pubblica:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      CERTIFICATO: 2d1a69ee645afcf36a9af3749b34180f07ab2376b7e47ba24cc2f2bf5143ca21
+
+    steps:
+      - name: Scarica il progetto
+        uses: actions/checkout@v6
+
+      - name: Scarica l'APK firmato
+        uses: actions/download-artifact@v4
+        with:
+          name: Walkly
+          path: apk
+
+      - name: Controlla prima di pubblicare
+        run: |
+          no() { echo "::error::$1"; exit 1; }
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          info() { "$tools/aapt2" dump badging "$1" | sed -n "s/^package: name='\([^']*\)' versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2 \3/p"; }
+          test "$GITHUB_REF" = refs/heads/main || no "Si pubblica solo da main"
+          version="$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
+          code="$(sed -n "s/.*versionCode \([0-9]*\).*/\1/p" app/build.gradle)"
+          test -n "$version" && test -n "$code" || no "Versione non trovata"
+          test "$(info apk/Walkly.apk)" = "it.valori.walkly $code $version" || no "L'APK non è la versione $version"
+          "$tools/apksigner" verify --min-sdk-version 29 --print-certs apk/Walkly.apk > firma.txt || no "Firma non valida"
+          grep -q "certificate SHA-256 digest: $CERTIFICATO" firma.txt || no "La firma non è quella di Walkly"
+          grep -qxF "## What's new in $version" docs/release-notes.md && grep -qxF "## Novità della $version" docs/release-notes.md || no "Mancano le novità della $version"
+          # Mai due volte la stessa versione, né una più vecchia di quella pubblicata.
+          gh api "repos/$GH_REPO/releases?per_page=100" > releases.json
+          test "$(jq --arg t "v$version" '[.[] | select(.tag_name == $t and (.draft | not))] | length' releases.json)" = 0 || no "La $version è già pubblicata"
+          tags="$(git ls-remote --tags origin "refs/tags/v$version")"
+          test -z "$tags" || no "L'etichetta v$version esiste già"
+          last="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
+          gh release download "$last" --pattern Walkly.apk --dir ultima
+          old="$(info ultima/Walkly.apk | cut -d' ' -f2)"
+          test -n "$old" && test "$code" -gt "$old" || no "Il numero $code non è più alto di quello pubblicato ($old)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Pubblica
+        env:
+          BOZZA: ${{ inputs.bozza }}
+        run: |
+          # Una bozza della stessa versione, rimasta da prima, lascia il posto a questa.
+          jq --arg t "v$VERSION" '.[] | select(.tag_name == $t and .draft) | .id' releases.json | while read -r id; do
+            gh api -X DELETE "repos/$GH_REPO/releases/$id"
+          done
+          draft=()
+          if test "$BOZZA" = true; then draft=(--draft); fi
+          gh release create "v$VERSION" apk/Walkly.apk "${draft[@]}" --target "$GITHUB_SHA" --title "Walkly $VERSION" --notes-file docs/release-notes.md
