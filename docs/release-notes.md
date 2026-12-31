@@ -2,15 +2,17 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 
 ## What's new in 2.0.4
 
+- **Yellow for the watch faces.** It joins the ready-made colors, for every face you can recolor.
 - **Scala.** The two percentages at the bottom have the same gentle curve as the words CALORIE and BATTERIA at the top, on the normal screen and on the always-on display.
 
-Install Scala again from Watch > Watch faces and choose your color: the old one stays on the watch until you remove it. The other faces do not change.
+For the new curve, install Scala again from Watch > Watch faces and choose your color: the old one stays on the watch until you remove it. The other faces do not change.
 
 ## Novità della 2.0.4
 
+- **Giallo per le watchface.** Si aggiunge ai colori pronti, per tutte le watchface che si possono ricolorare.
 - **Scala.** Le due percentuali in basso hanno la stessa curva dolce delle scritte CALORIE e BATTERIA in alto, nello schermo normale e nell'always-on.
 
-Reinstalla Scala da Orologio > Watchface e scegli il colore: quella vecchia resta sull'orologio finché non la togli. Le altre watchface non cambiano.
+Per la nuova curva reinstalla Scala da Orologio > Watchface e scegli il colore: quella vecchia resta sull'orologio finché non la togli. Le altre watchface non cambiano.
 
 ## Install · Installazione
 

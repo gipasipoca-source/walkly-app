@@ -218,8 +218,8 @@ class FaceKit private constructor(
     }
 
     companion object {
-        /** I colori pronti: bianco, verde, arancione, azzurro, rosso, viola, blu. */
-        val PAINTS = listOf(0xFFFFFF, 0x2EE65C, 0xFF8A00, 0x40C4FF, 0xFF3B30, 0xA64DFF, 0x2F6BFF)
+        /** I colori pronti: bianco, verde, arancione, giallo, azzurro, rosso, viola, blu. */
+        val PAINTS = listOf(0xFFFFFF, 0x2EE65C, 0xFF8A00, 0xFFE000, 0x40C4FF, 0xFF3B30, 0xA64DFF, 0x2F6BFF)
 
         /** Il colore personalizzato: tutta la ruota, in gradi. */
         fun wheel(degrees: Int): Int = Color.HSVToColor(floatArrayOf(degrees % 360f, 1f, 1f)) and 0xFFFFFF

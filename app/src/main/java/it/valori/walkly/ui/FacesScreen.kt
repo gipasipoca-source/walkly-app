@@ -345,7 +345,7 @@ private fun FaceCards(list: List<OwnFaces.Entry>, preview: suspend (OwnFaces.Ent
 }
 
 /** I nomi di [FaceKit.PAINTS], nello stesso ordine. */
-private val TINTS = listOf(R.string.tint_white, R.string.tint_green, R.string.tint_orange, R.string.tint_cyan, R.string.tint_red, R.string.tint_purple, R.string.tint_blue)
+private val TINTS = listOf(R.string.tint_white, R.string.tint_green, R.string.tint_orange, R.string.tint_yellow, R.string.tint_cyan, R.string.tint_red, R.string.tint_purple, R.string.tint_blue)
 private const val OPAQUE = 0xFF shl 24
 private val ALL = (0..360 step 60).map { Color(OPAQUE or FaceKit.wheel(it)) }
 private val WHEEL = Brush.sweepGradient(ALL)

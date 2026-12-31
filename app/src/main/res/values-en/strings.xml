@@ -619,6 +619,7 @@
     <string name="tint_white">white</string>
     <string name="tint_red">red</string>
     <string name="tint_orange">orange</string>
+    <string name="tint_yellow">yellow</string>
     <string name="tint_green">green</string>
     <string name="tint_cyan">light blue</string>
     <string name="tint_blue">blue</string>
@@ -774,6 +775,7 @@
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
     <string-array name="news_2_0_4">
+        <item>Yellow is now one of the watch face colors.</item>
         <item>In Scala the two percentages at the bottom have the gentle curve too. Install it again to get it: the other faces do not change.</item>
     </string-array>
     <string-array name="news_2_0_3">
