@@ -737,16 +737,17 @@ def pixel():
     return f
 
 def scala():
-    f = Duo("scala", "Walkly Scala 4", "167991019"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
+    f = Duo("scala", "Walkly Scala 6", "167991219"); ORANGE, GREEN, PANEL, OFF = 0xFF8A2A, 0x4ADE80, 0x15181C, 0x4A5058
     # le scritte girano intorno allo stesso centro dell'angolo dello schermo (80, 80), centrate a 45 gradi (3 più in alto quelle fisse, lontano dalle tacche), larghe uguali; gli altri tre angoli sono specchi
-    def turn(k, tot, R, up=0):
-        a = math.pi / 4 + math.radians(up) + (k - tot / 2) / R; return 80 - R * math.cos(a), 80 - R * math.sin(a), 90 - math.degrees(a)
+    SOFT, FAR = 170, 56  # CALORIE e BATTERIA: raggio della curva (dolce, richiesta di Simone; 9000 = dritte) e distanza del centro della scritta da (80, 80)
+    def turn(k, tot, R, up=0, far=None):
+        a = math.pi / 4 + math.radians(up); q = a + (k - tot / 2) / R; o = R - (far or R); return 80 + o * math.cos(a) - R * math.cos(q), 80 + o * math.sin(a) - R * math.sin(q), 90 - math.degrees(q)
     def bend(s, size, color, right, low, fnt=B, wide=0):
         """scritta curva in un angolo, sempre leggibile da sinistra a destra"""
         F = font(fnt, size * SS); cap = -F.getbbox("H", anchor="ls")[1]; adv = [F.getlength(c) / SS + .8 for c in s]; gap = (wide - sum(adv)) / len(s) if wide else 0; adv = [v + gap for v in adv]; tot, at = sum(adv), 0
         m = Image.new("L", (W * SS // 2, 150 * SS), 0); N = size * 2 * SS
         for c, w in zip(s, adv):
-            k = at + w / 2; at += w; x, y, rot = turn(tot - k if right else k, tot, 58 if low else 61, 0 if low else 3); g = Image.new("L", (N, N), 0)
+            k = at + w / 2; at += w; x, y, rot = turn(tot - k if right else k, tot, 58 if low else SOFT, 0 if low else 2, None if low else FAR); g = Image.new("L", (N, N), 0)
             ImageDraw.Draw(g).text((N / 2, N / 2 + cap / 2), c, font=F, fill=255, anchor="ms"); g = g.rotate(-rot if right != low else rot, Image.BICUBIC)
             x = 216 - x if right else x; y = 150 - y if low else y; p = (round(x * SS - N / 2), round(y * SS - N / 2)); m.paste(ImageChops.lighter(g, m.crop(p + (p[0] + N, p[1] + N))), p)
         return tint(few(m.resize((216, 150), Image.LANCZOS)), color)
@@ -763,8 +764,8 @@ def scala():
         for n in range(2, 62, 2):
             im = tint(few(scale(range(n), right).resize((70, H), Image.LANCZOS)), c); im.alpha_composite(tint(few(scale([n], right, True).resize((70, H), Image.LANCZOS)), WHITE)); fs.append(f.add(steps(im)))
         f.fill(fld, x0, 0, fs)
-        f.big.alpha_composite(bend(name, 17, 0xB4BBC3, right, False, wide=90).resize((216 * SS, 150 * SS), Image.BICUBIC), ((216 if right else 0) * SS, 0))
-        cut = (86, 50, 216, 150) if right else (0, 50, 130, 150); fs = {v: f.add(bend(f"{v}%", 27, c, right, True).crop(cut)) for v in range(101)}; f.pics(fld, 302 if right else 0, 414, fs)
+        f.big.alpha_composite(bend(name, 17, 0xB4BBC3, right, False, wide=86).resize((216 * SS, 150 * SS), Image.BICUBIC), ((216 if right else 0) * SS, 0))
+        cut = (86, 50, 216, 150) if right else (0, 50, 130, 150); fs = {v: f.add(bend(f"{v}%", 27, c, right, True).crop(cut)) for v in range(101)}; f.pics(fld, 301 if right else 1, 413, fs)  # un pixel più all'interno (Simone)
     f.weather(162, 12, 36); f.style("w", B, 28, WHITE); f.run(203, 30, "l", f.num("w", "temp"), f.unit("°", B, 28, WHITE, 0))
     f.style("d", S, 28, WHITE); f.run(216, 71, "c", f.weekday(B, 28, ORANGE), f.num("d", "dd", 2, 8), f.month(S, 28, WHITE, 7, short=True))
     f.style("t", B, 122, WHITE, "0123456789"); f.run(216, 138, "c", f.num("t", "hh", 2), dict(file=f.word(":", B, 102, ORANGE)), f.num("t", "mm", 2))

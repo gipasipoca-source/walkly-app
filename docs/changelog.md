@@ -2,6 +2,12 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.2
+
+- **Date centered in the watch faces.** Weekday, day and month are laid out evenly around the middle, with long and short names, on the normal screen and on the always-on display.
+
+It is new in seventeen faces: all except Terminale, Quarzo and Resina. Install the ones you use again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them.
+
 ## What's new in 2.0.1
 
 - **Centered numbers in the watch faces.** Hours of sleep and percentages sit in the middle again, on the normal screen and on the always-on display.
@@ -114,6 +120,12 @@ Install Tutto again from Watch > Watch faces, then choose your color again.
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 2.0.2
+
+- **Data centrata nelle watchface.** Giorno della settimana, numero e mese sono disposti intorno al centro, con nomi lunghi e corti, nello schermo normale e nell'always-on.
+
+Cambiano diciassette watchface: tutte tranne Terminale, Quarzo e Resina. Reinstalla quelle che usi da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli.
 
 ## Novità della 2.0.1
 
