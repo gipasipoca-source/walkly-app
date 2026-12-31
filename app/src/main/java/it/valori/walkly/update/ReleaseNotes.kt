@@ -4,7 +4,7 @@ package it.valori.walkly.update
 object ReleaseNotes {
     private const val MAX = 2000
 
-    /** Solo la sezione "## Novità …" o "## What's new …"; se manca, quella dell'altra lingua, o tutto il testo. */
+    /** Solo la sezione "## Novità …" o "## What's new …"; se manca, quella dell'altra lingua, o tutto il testo. Con più versioni vale la prima, la più nuova. */
     fun of(body: String, lang: String): String {
         val text = body.replace("\r\n", "\n").replace('\r', '\n')
         val parts = Regex("(?m)^## +(.*)$").findAll(text).toList()
@@ -12,7 +12,7 @@ object ReleaseNotes {
             val title = m.groupValues[1].trim().lowercase()
             val key = if (title.startsWith("novit")) "it" else if (Regex("what.{0,2}s new.*").matches(title)) "en" else return@mapIndexedNotNull null
             key to text.substring(m.range.last + 1, parts.getOrNull(i + 1)?.range?.first ?: text.length)
-        }.toMap()
+        }.distinctBy { it.first }.toMap()
         return plain(found[lang] ?: found.values.firstOrNull() ?: text)
     }
 

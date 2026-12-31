@@ -1,0 +1,141 @@
+# Earlier versions · Versioni precedenti
+
+The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
+
+## What's new in 1.8.5
+
+- **Six more Walkly watch faces.** Light LCD, dark LCD, the 24 hours in a circle with daylight, neon sign, light analog, and 8-bit game. Now there are eighteen, all in the app. Their text is in Italian.
+- **Original color.** The colors of a watch face now start with Original, which brings back the ones it was made with. In the list on the watch, tap Color to do the same for a recolored face already installed.
+- **Going back keeps your place.** Every page reopens where you left it.
+- **Icons keep their colors.** Changing the color of a Walkly watch face no longer changes its icons. In a face chosen from a file Walkly cannot tell which parts are icons.
+- **No more gallery.** The watch faces downloaded from GitHub are no longer offered. The ones already on your watch stay, and you can still choose a `.face` file.
+
+## What's new in 1.8.4
+
+- **Twelve Walkly watch faces, already in the app.** All data, rings, sport, analog hands, sky, time in words, terminal, departure board, retro LCD, moon phase, a sea that rises with your steps, and Roman numerals. Find them in Watch > Watch faces: nothing to download. Their text is in Italian.
+- **New watch face colors.** Custom, white, green, orange, light blue, red, purple and blue. The colored parts take exactly the color you tap, while white and black parts stay readable. Custom opens a rainbow bar for any color.
+- **Black and white watch faces too.** They can now be colored as well. All of this also works for the ones already installed, with Color in the list.
+- **No more jumps in Alarms.** The switch moves as soon as you tap it and the page stays still while the watch confirms. If the watch does not confirm, the switch goes back. Same for choosing or uninstalling a watch face.
+
+## What's new in 1.8.3
+
+- **Ready-made colors for watch faces.** When you edit a watch face before installing it, you tap one of 12 colors instead of moving the hue bar. Each circle shows which hue the main color of that watch face takes.
+- **Recolor installed watch faces.** In the list on the watch, tap Color next to a face from the gallery, or any face installed from this version on, even from a file. The watch cannot edit a face, so Walkly installs a new one with the chosen color and the previous one stays until you uninstall it. System faces cannot be recolored.
+
+## What's new in 1.8.2
+
+- **No sleep with the watch off.** Lying still on a table, the watch can record a sleep. Walkly now leaves it out when heart rate and blood oxygen are missing for much longer than usual, and removes it from History. If those readings have not arrived yet, the sleep stays until they do. Sitting still with the watch on can still look like sleep.
+- **Sleep times.** Start and end show even when the watch records no stages.
+
+## What's new in 1.8.1
+
+- **Sport theme, light and dark.** Sport now follows the light or dark mode of Android. In the new light version lime fills buttons, switches and sliders, while text uses a dark olive green that is easy to read. The widget follows Android too.
+
+## What's new in 1.8.0
+
+- **Sport theme.** In Details > Appearance choose Sport: always dark, with lime accents and italic numbers and titles. Steps, calories and activity rings keep their colors, and the widget stays dark.
+- **More reliable weather.** Walkly no longer shows rain, on the watch or in the weather card, when the forecast says rain but no water is falling, or when the nearest airport weather station (within 60 km) reports dry. If a station within 15 km sees rain, it shows even if the forecast missed it.
+- **Fresher weather.** While Walkly is open the weather updates every 20 minutes. With the app closed it stays at about every hour.
+- **Where it comes from.** The Weather page shows the sky and what the station observed. Walkly downloads the worldwide station list (about 260 kB) from aviationweather.gov and finds the nearest one on the phone, so your location is not sent there.
+
+## What's new in 1.7.2
+
+- **The chart stays where you put it.** The data you choose in the chart, for example Sleep, stays selected when you change page or reopen Walkly. The same goes for History and its number of days.
+- **Empty chart.** When data is missing you now see the empty chart, with the reason, instead of only a message. The page no longer changes height.
+
+## What's new in 1.7.1
+
+- **No readings while you sleep.** After 10 minutes with the phone screen off, Walkly asks the watch for nothing, whatever interval you chose: no history, no continuous heart rate. The watch keeps recording, and Walkly catches up when you unlock the phone. Lighting the screen for the time or a notification does not end the pause.
+- **What keeps working.** Notifications and calls. If the connection drops, Walkly checks it about every 15 minutes instead of every 2 hours. The weather updates only if the watch asks for it, and the step goal notice waits for the unlock.
+
+## What's new in 1.7.0
+
+- **Dynamic theme.** In Details > Appearance choose Dynamic: Walkly takes its colors from your wallpaper (Material You) and follows the light or dark mode of the phone. Steps, heart, sleep and calories keep their own colors. It needs Android 12 or later. The widget stays light or dark like Android.
+
+## What's new in 1.6.3
+
+- **Notifications in Do Not Disturb.** A new switch in Watch > Notifications, "Also in Do Not Disturb", sends notifications to the watch even while the phone is in Do Not Disturb. It is off at first. Silent notifications are still left out, and the watch's own Do Not Disturb still applies.
+
+## What's new in 1.6.2
+
+- **Naps in their own row.** After a real night, an afternoon nap recorded by the watch now shows below the sleep analysis with its times. It does not change the total or the score. Walkly shows only naps the watch recorded.
+
+## What's new in 1.6.1
+
+- **More than one sleep a day.** Walkly can now estimate several sleeps of at least 3 hours that the watch missed, and lists each one with its times. An extra one counts only if your heart rate is as low as in your main sleep.
+- **Long afternoon sleeps count.** An afternoon sleep of at least 3 hours is added even after a real night. Shorter naps are still left out.
+
+## What's new in 1.6.0
+
+- **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
+- **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
+- **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.5
+
+- **Altre sei watchface di Walkly.** Quarzo, Resina, Giornata, Neon, Classica e Pixel. Ora sono diciotto, tutte dentro l'app.
+- **Colore originale.** Fra i colori di una watchface il primo è Originale, che rimette quelli di partenza. Per una già installata e colorata tocca Colore nell'elenco.
+- **Indietro, nello stesso punto.** Ogni pagina si riapre dove l'avevi lasciata.
+- **Le icone tengono i loro colori.** Cambiando colore a una watchface di Walkly, le icone restano com'erano. In una scelta da un file Walkly non sa quali parti sono icone.
+- **Via la galleria.** Le watchface scaricate da GitHub non ci sono più. Quelle che hai già sull'orologio restano, e puoi sempre scegliere un file `.face`.
+
+## Novità della 1.8.4
+
+- **Dodici watchface di Walkly, già dentro l'app.** Tutto, Cerchi, Sport, Lancette, Cielo, Parole, Terminale, Tabellone, Retro, Luna, Onda e Romana. Le trovi in Orologio > Watchface, senza scaricare niente.
+- **Nuovi colori per le watchface.** Personalizzabile, bianco, verde, arancione, azzurro, rosso, viola e blu. Le parti colorate prendono proprio il colore che tocchi, quelle bianche e nere restano leggibili. Personalizzabile apre una barra arcobaleno con tutti i colori.
+- **Anche per le watchface in bianco e nero.** Ora si possono colorare. Tutto vale anche per quelle già installate, con Colore nell'elenco.
+- **Le Sveglie non saltano più.** L'interruttore si muove appena lo tocchi e la pagina resta ferma mentre l'orologio conferma. Se l'orologio non conferma, l'interruttore torna com'era. Lo stesso quando scegli o disinstalli una watchface.
+
+## Novità della 1.8.3
+
+- **Colori pronti per le watchface.** Quando modifichi una watchface prima di installarla, tocchi uno di 12 colori invece di spostare la barra della tinta. Ogni cerchio mostra che tinta prende il colore principale di quella watchface.
+- **Cambia colore a quelle installate.** Nell'elenco dell'orologio tocca Colore accanto a una watchface della galleria, o a una installata da questa versione in poi, anche da un file. L'orologio non sa modificarla, quindi Walkly ne installa una nuova con il colore scelto e quella di prima resta finché non la disinstalli. Quelle di sistema non si possono cambiare.
+
+## Novità della 1.8.2
+
+- **Niente sonno con l'orologio tolto.** Fermo su un tavolo l'orologio può segnare un sonno. Ora Walkly lo scarta quando battito e ossigeno mancano molto più a lungo del solito, e lo toglie anche dalla Cronologia. Se quelle misure non sono ancora arrivate, il sonno resta finché non arrivano. Stare fermi con l'orologio al polso può ancora sembrare sonno.
+- **Orari del sonno.** Inizio e fine si vedono anche quando l'orologio non registra le fasi.
+
+## Novità della 1.8.1
+
+- **Tema Sportivo chiaro e scuro.** Sportivo ora segue il chiaro o lo scuro di Android. Nella nuova versione chiara il lime riempie pulsanti, interruttori e cursori, mentre i testi sono verde oliva scuro, che si legge bene. Anche il widget segue Android.
+
+## Novità della 1.8.0
+
+- **Tema Sportivo.** In Dettagli > Aspetto scegli Sportivo: sempre scuro, con accenti giallo lime e numeri e titoli in corsivo. Gli anelli di passi, calorie e attività tengono i loro colori e il widget resta scuro.
+- **Meteo più affidabile.** Walkly non mostra più pioggia, sull'orologio e nella scheda del meteo, quando la previsione la dà ma non cade acqua, o quando la stazione meteo dell'aeroporto più vicino (entro 60 km) segna asciutto. Se una stazione entro 15 km vede piovere, la pioggia si vede anche se la previsione l'ha mancata.
+- **Meteo più fresco.** Con Walkly aperta il meteo si aggiorna ogni 20 minuti. Con l'app chiusa resta circa ogni ora.
+- **Da dove viene.** La pagina Meteo mostra il cielo e cosa ha osservato la stazione. Walkly scarica da aviationweather.gov l'elenco delle stazioni di tutto il mondo (circa 260 kB) e trova la più vicina sul telefono, così la tua posizione non viene mandata lì.
+
+## Novità della 1.7.2
+
+- **Il grafico resta dove lo metti.** Il dato che scegli nel grafico, per esempio Sonno, resta selezionato quando cambi pagina o riapri Walkly. Vale anche per la Cronologia e il suo numero di giorni.
+- **Grafico vuoto.** Quando un dato manca ora si vede il grafico vuoto, con il motivo, invece della sola scritta. La pagina non cambia più altezza.
+
+## Novità della 1.7.1
+
+- **Nessuna lettura mentre dormi.** Con lo schermo del telefono spento da 10 minuti Walkly non chiede più niente all'orologio, qualunque intervallo tu abbia scelto: né storico né battito continuo. L'orologio continua a registrare, e Walkly recupera tutto quando sblocchi il telefono. Accendere lo schermo per l'ora o per una notifica non interrompe la pausa.
+- **Cosa continua.** Notifiche e chiamate. Se il collegamento cade, Walkly lo ricontrolla circa ogni 15 minuti invece che ogni 2 ore. Il meteo si aggiorna solo se lo chiede l'orologio, e l'avviso dell'obiettivo di passi aspetta lo sblocco.
+
+## Novità della 1.7.0
+
+- **Tema Dinamico.** In Dettagli > Aspetto scegli Dinamico: Walkly prende i colori dallo sfondo del telefono (Material You) e segue il chiaro o lo scuro di Android. Passi, cuore, sonno e calorie tengono i loro colori. Richiede Android 12 o successivo. Il widget resta chiaro o scuro come Android.
+
+## Novità della 1.6.3
+
+- **Notifiche in Non disturbare.** Un nuovo interruttore in Orologio > Notifiche, "Anche in Non disturbare", manda le notifiche all'orologio anche quando il telefono è in Non disturbare. All'inizio è spento. Le notifiche silenziose restano fuori, e il Non disturbare dell'orologio vale sempre.
+
+## Novità della 1.6.2
+
+- **I pisolini in una riga a parte.** Dopo una vera notte, il riposo del pomeriggio registrato dall'orologio ora compare sotto l'analisi del sonno, con i suoi orari. Non cambia il totale né il punteggio. Walkly mostra solo i pisolini che l'orologio ha registrato.
+
+## Novità della 1.6.1
+
+- **Più sonni al giorno.** Walkly ora può stimare più di un sonno di almeno 3 ore che l'orologio non ha riconosciuto, e li elenca con i loro orari. Quelli in più contano solo se il battito è basso come nel sonno principale.
+- **Contano i sonni lunghi del pomeriggio.** Un sonno di almeno 3 ore il pomeriggio si aggiunge anche dopo una vera notte. I riposi più brevi restano esclusi.
+
+## Novità della 1.6.0
+
+- **Analisi del sonno.** Punteggio della notte, minuti per fase, risvegli, battito e ossigeno nel sonno, e quanto l'ora in cui ti addormenti si scosta dal solito. In Passi scegli Oggi e poi Sonno, oppure apri un giorno della Cronologia. Le fasi le riconosce l'orologio; il punteggio è di Walkly e può essere diverso da quello di Mi Fitness.
+- **Il sonno che l'orologio non riconosce.** Se l'orologio registra meno di 3 ore, Walkly può stimare un sonno più lungo da battito basso, assenza di passi e telefono non usato. È segnato come stima, senza fasi né punteggio, e può contare di più se resti fermo da sveglio. Per questo Walkly ricorda per 35 giorni quando lo schermo del telefono era acceso: questi orari restano sul telefono.
+- **Meno letture mentre dormi.** Con lo schermo spento da 10 minuti Walkly legge l'orologio ogni 2 ore, perché letture frequenti potrebbero disturbare il modo in cui riconosce il sonno. L'avviso dell'obiettivo di passi può arrivare più tardi.
