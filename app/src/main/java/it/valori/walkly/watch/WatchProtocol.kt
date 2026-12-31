@@ -224,9 +224,6 @@ internal class WatchSession(
         fun relaxReminder(on: Boolean)
         fun oxygen(setting: OxygenSetting)
         fun heart(setting: HeartSetting)
-        /** Always-on display e solleva per attivare, come li ha appena detti l'orologio. */
-        fun always(setting: ScreenTiming) {}
-        fun raise(setting: ScreenTiming) {}
 
         fun alarms(list: AlarmList)
         /** Com'è finita la modifica chiesta con [WatchSession.alarm]. */
@@ -441,28 +438,6 @@ internal class WatchSession(
         command(8, 11, 10, ProtoWriter().bytes(8, next.encode()).done())
         command(8, 10)
     }
-
-    fun askScreen() {
-        if (!ready) return
-        command(2, 65)
-        command(2, 24)
-    }
-
-    /** Dopo ogni modifica si rilegge: vale quello che risponde l'orologio. */
-    fun always(t: ScreenTiming) {
-        if (!ready) return
-        command(2, 66, 4, ProtoWriter().bytes(11, t.encode()).done())
-        command(2, 65)
-    }
-
-    fun raise(t: ScreenTiming) {
-        if (!ready) return
-        command(2, 25, 4, ProtoWriter().bytes(7, t.encode()).done())
-        command(2, 24)
-    }
-
-    /** Come vale un'impostazione, senza gli orari. */
-    private fun mode(t: ScreenTiming) = when (t.mode) { ScreenTiming.ALWAYS -> "tutto il giorno"; ScreenTiming.TIMED -> "programmato"; ScreenTiming.OFF -> "spento"; else -> "intelligente" }
 
     private var oxygen: OxygenSetting? = null
 
@@ -1033,14 +1008,6 @@ internal class WatchSession(
                 val rule = it.int(3)
                 events.note("notifiche solo al polso: " + when (rule) { 1 -> "acceso"; 2 -> "spento"; else -> "non detto" })
                 if (rule == 1 || rule == 2) events.wornRule(rule == 1)
-            } ?: unknown(m)
-            type == 2 && subtype == 65 -> m.message(4)?.message(11)?.let { s ->
-                events.note("always-on: campi ${s.fields()}")
-                ScreenTiming.of(s, false)?.let { events.always(it); events.note("always-on: " + mode(it)) }
-            } ?: unknown(m)
-            type == 2 && subtype == 24 -> m.message(4)?.message(7)?.let { s ->
-                events.note("solleva per attivare: campi ${s.fields()}")
-                ScreenTiming.of(s, true)?.let { events.raise(it); events.note("solleva per attivare: " + mode(it)) }
             } ?: unknown(m)
             type == 8 && subtype == 10 -> m.message(10)?.message(8)?.let {
                 val every = it.int(2) ?: 0

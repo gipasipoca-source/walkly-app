@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 1.8.8
+
+- **Tutto no longer moves.** In the watch face Tutto, the normal screen and the always-on display now have everything in the same place and at the same size. Only seconds, kilometers, step goal and sleep minutes appear when the screen wakes up.
+- **Always-on easier to read.** Larger text and a little more light. It shows only whole hours of sleep, and no kilometers, because the watch does not give it the exact values.
+- **No fake zeros.** Heart rate, SpO2, stress and sleep show dashes when they have not been measured.
+
+Install Tutto again from Watch > Watch faces, then choose your color again.
+
 ## What's new in 1.8.7
 
 - **New look for the rings.** The part still to go is drawn with thin lines in the ring's color, in the app and in the widget.
@@ -84,6 +92,14 @@ The newest version is in [release-notes.md](release-notes.md). La versione più 
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.8
+
+- **Tutto non si sposta più.** Nella watchface Tutto lo schermo normale e l'always-on hanno ogni cosa nello stesso punto e con la stessa misura. Quando lo schermo si accende compaiono solo secondi, chilometri, obiettivo dei passi e minuti del sonno.
+- **Always-on più leggibile.** Scritte più grandi e un po' più di luce. Mostra solo le ore intere di sonno e non i chilometri, perché lì l'orologio non dà i valori precisi.
+- **Niente zeri finti.** Battito, SpO2, stress e sonno mostrano dei trattini quando non sono stati misurati.
+
+Installa di nuovo Tutto da Orologio > Watchface, poi scegli di nuovo il colore.
 
 ## Novità della 1.8.7
 

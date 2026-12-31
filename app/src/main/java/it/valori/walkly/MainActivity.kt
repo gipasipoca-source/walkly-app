@@ -371,7 +371,7 @@ class MainActivity : ComponentActivity() {
                                 watch, onWatch = openWatch, onHeart = { WatchLink.heart(it) }, onStress = { WatchLink.stressAllDay(it) },
                                 onRelax = { WatchLink.relax(it) }, onOxygen = { WatchLink.oxygenMode(it) },
                             )
-                            18 -> ScreenScreen(watch, onAsk = { WatchLink.askScreen() }, onWatch = openWatch, onAlways = { WatchLink.always(it) }, onRaise = { WatchLink.raise(it) })
+                            18 -> ScreenScreen()
                             16, 17 -> {
                                 LaunchedEffect(snap?.readAt) { updateDiary() }
                                 val now = snap?.forToday()?.live(watch)

@@ -501,24 +501,13 @@
     <string name="sleep_dropped">Not counted</string>
     <string name="sleep_dropped_note">These are the sleeps you removed and the ones Walkly leaves out by itself: short, while you used the phone, with a heart rate that did not drop, or with the watch off your wrist.</string>
     <string name="screen">Screen</string>
-    <string name="screen_away">To see and change these settings, the watch must be connected.</string>
-    <string name="screen_none">The watch did not send this setting.</string>
+    <string name="screen_note">The Redmi Watch 6 does not let the phone change these settings. You change them on the watch.</string>
     <string name="screen_always">Always-on display</string>
-    <string name="screen_always_note">Uses more battery. The watch turns it off by itself when you sleep or take it off.</string>
+    <string name="screen_always_note">Settings, Display, Always-on display. There you also choose the hours. It uses more battery, and the watch turns it off by itself when you sleep or take it off.</string>
     <string name="screen_raise">Raise to wake</string>
-    <string name="screen_raise_note">The screen turns on when you raise your wrist.</string>
+    <string name="screen_raise_note">Settings, Display, Raise to wake: scheduled, all day or off. You can also turn it on and off from the control center.</string>
     <string name="screen_tap">Tap to wake</string>
-    <string name="screen_tap_note">You can change it only in the settings of the watch: we know of no command to do it from Walkly.</string>
-    <string name="screen_timed">Scheduled</string>
-    <string name="screen_hours">Hours</string>
-    <string name="screen_span">%1$s – %2$s</string>
-    <string name="screen_from">From</string>
-    <string name="screen_to">To</string>
-    <string name="screen_same">Start and end must be different.</string>
-    <string name="screen_sense">Sensitivity</string>
-    <string name="screen_sense_normal">Standard</string>
-    <string name="screen_sense_high">High</string>
-    <string name="screen_refused">The watch did not confirm the change: here you see how it is set now.</string>
+    <string name="screen_tap_note">You turn it on in the settings of the watch. Then one tap lights up the screen.</string>
     <string name="health">Monitoring</string>
     <string name="health_away">The watch must be connected to see and change what it measures.</string>
     <string name="health_reading">Reading the settings from the watch…</string>
@@ -783,6 +772,9 @@
     <string-array name="news_1_8_2">
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
+    </string-array>
+    <string-array name="news_1_8_9">
+        <item>Watch, then Screen, now tells you where to change always-on and raise to wake: the Redmi Watch 6 only lets you do it on the watch.</item>
     </string-array>
     <string-array name="news_1_8_8">
         <item>Tutto no longer moves: the normal screen and the always-on display have everything in the same place, with text that is easier to read.</item>
