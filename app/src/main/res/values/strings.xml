@@ -775,6 +775,8 @@
     </string-array>
     <string-array name="news_2_0_0">
         <item>Tutte le watchface di Walkly hanno l\'always-on, con i dati, gli stessi colori e la luna di notte. Per averlo, installale di nuovo.</item>
+        <item>Classica e Classica nera hanno la lancetta dei secondi. In Tutto l\'icona della batteria è corretta.</item>
+        <item>I file sono più pesanti: l\'invio all\'orologio può durare circa un minuto.</item>
     </string-array>
     <string-array name="news_1_8_9">
         <item>Orologio, poi Schermo, ora spiega dove cambiare always-on e solleva per attivare: il Redmi Watch 6 li lascia cambiare solo dall\'orologio.</item>

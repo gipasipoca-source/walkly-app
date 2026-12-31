@@ -583,11 +583,11 @@ internal class WatchSession(
         events.faceInstall(FaceInstall(FaceInstall.Step.SENDING, percent))
     }
 
-    /** Da chiamare ogni 5 s: dopo mezzo minuto senza novità l'installazione finisce qui. */
+    /** Da chiamare ogni 5 s: dopo mezzo minuto senza novità l'installazione finisce qui, dopo uno se il file è già tutto sull'orologio. */
     fun checkInstall() {
         if (installing == null) return
         val checking = installStep == FaceInstall.Step.CHECKING
-        if (++stalled >= 7) return installNow(FaceInstall(if (checking) FaceInstall.Step.UNCONFIRMED else FaceInstall.Step.FAILED))
+        if (++stalled >= if (checking) 13 else 7) return installNow(FaceInstall(if (checking) FaceInstall.Step.UNCONFIRMED else FaceInstall.Step.FAILED))
         if (checking) command(4, 0)
     }
 

@@ -775,6 +775,8 @@
     </string-array>
     <string-array name="news_2_0_0">
         <item>All Walkly watch faces have the always-on display, with the data, the same colors and the moon at night. To get it, install them again.</item>
+        <item>Classica and Classica nera have a second hand. In Tutto the battery icon is fixed.</item>
+        <item>The files are larger: sending one to the watch can take about a minute.</item>
     </string-array>
     <string-array name="news_1_8_9">
         <item>Watch, then Screen, now tells you where to change always-on and raise to wake: the Redmi Watch 6 only lets you do it on the watch.</item>

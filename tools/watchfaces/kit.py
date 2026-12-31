@@ -272,9 +272,11 @@ class Twin:
     def words(self, fld, src, x, y, a, fnt, size, c, table):
         self.f.run(x, y, a, dict(f=fld, words={k: self.f.word(t, fnt, size, c) for k, t in table.items()})); self.a.words(src, x, y, a, fnt, size, self.dim(c), table)
     def bar(self, fld, src, x, y, w, h, c, icon=False):
-        self.f.bar(fld, x, y, w, h, c); ims = {}
+        # disegni anche nella schermata normale: i rettangoli del programma sull'orologio escono circa 2 punti più in alto e a sinistra
+        ims, fs = {}, []
         for v in range(101):
-            m = Image.new("L", (w * SS, h * SS), 0); v and ImageDraw.Draw(m).rounded_rectangle([0, 0, max(h, int(w * v / 100 + .5)) * SS - 1, h * SS - 1], h * SS / 2, fill=255); ims[v] = tint(few(m.resize((w, h), Image.LANCZOS)), self.dim(c))
+            m = Image.new("L", (w * SS, h * SS), 0); v and ImageDraw.Draw(m).rounded_rectangle([0, 0, max(h, int(w * v / 100 + .5)) * SS - 1, h * SS - 1], h * SS / 2, fill=255); m = few(m.resize((w, h), Image.LANCZOS)); ims[v] = tint(m, self.dim(c)); im = tint(m, c); v and fs.append(self.f.add(mark(im) if icon else im))
+        self.f.layout.append(dict(k="p", f=fld, x=x, y=y, first=fs[0], files=fs))
         self.a.pick(src, x, y, ims, icon)
     def flag(self, fld, src, name, x, y, size, c, keys=(1,)):
         self.f.flag(fld, x, y, icon(name, size, c)); off = Image.new("RGBA", (size, size)); self.a.pick(src, x, y, {0: off, **{k: icon(name, size, self.dim(c)) for k in keys}}, icon=True)

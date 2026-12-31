@@ -35,3 +35,13 @@ Richiesta di Flash: passando dall'always-on alla schermata normale niente deve s
 - I pezzi nativi non sanno spostarsi secondo la lunghezza di un altro: numeri ancorati a un bordo, unità accanto al nome, giorno, data e mese in tre punti fissi, niente punto delle migliaia.
 - `Twin.absent` mette i trattini al posto dello zero per i dati non misurati.
 - Controllo: schermata normale moltiplicata per 0,72 meno always-on (sempre.py). Devono restare solo secondi, chilometri, obiettivo e minuti del sonno.
+
+## Tutte le watchface (31 dicembre): `duo.py`
+Regola di Simone: ogni watchface, presente e futura, ha l'always-on. Si crea con `Duo(...)` al posto di `Face(...)`: run, ring, fill, pics, weather, hand, icon, put preparano da soli anche l'always-on, negli stessi punti e con lo stesso sfondo (luce 72%). Per casi speciali: `f.later(fn)`, `f.live` (sfondo che cambia), `f.maps`, `f.blank`.
+- Secondi: di là non arrivano; al loro posto il trifoglio bianco senza fondo (scuro su Retro e Quarzo, `f.rad`).
+- Lancette: pezzo 0x30, 32 byte: u16 codice, u8 0, u8 0x30, u16 0, u16 1000, u32 immagine, u32 0, u32 giri<<8 (24 ore o 60 minuti), u16 perno x, u16 perno y, u16 0, u16 angolo totale in decimi (7200 ore, 3600 minuti), u32 0. x, y = centro meno perno. Copiato da una watchface per Redmi Watch 6; non ancora visto sul nostro orologio.
+- Valori "a soglia" senza una chiave per ogni valore: nessun esempio, non usarli. Per ogni valore serve un'immagine (massimo 255).
+- Archi: 101 immagini a bordi netti più un contorno fermo che li rifila (molto più leggeri).
+- Un pezzo legge un solo dato: Parole usa solo "e", mai "meno"; il cielo di Cielo va a ore; Luna usa 0x1238 (giorno del mese lunare), da provare sull'orologio.
+- Prove: `cmp.sh`-stile: `sim.js` per la normale, `sempre.py <file> <png> base|max|dusk|empty` per l'always-on.
+- I rettangoli disegnati dal Lua (`root:Object`) sull'orologio escono circa 2 punti più in alto e a sinistra delle immagini (foto del 31 dicembre): usare solo immagini, anche per barre e punti.
