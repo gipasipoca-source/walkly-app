@@ -612,8 +612,19 @@
     <string name="faces_removing">Disinstallo la watchface…</string>
     <string name="faces_kept">L\'orologio non ha confermato: la watchface è ancora nell\'elenco. Se è quella attiva, scegline prima un\'altra.</string>
     <string name="face_edit">Personalizza</string>
-    <string name="face_hue">Tinta</string>
+    <string name="face_hue">Colore</string>
     <string name="face_original">originale</string>
+    <string name="faces_color_note">Colore cambia la tinta di una watchface già installata. Dove non compare, come in quelle di sistema, Walkly non ha il file originale: se l\'avevi installata tu da un file, sceglilo di nuovo qui sotto.</string>
+    <string name="face_again_note">Scegli il nuovo colore e installala. Sull\'orologio si aggiunge come watchface nuova: quella di prima resta finché non la disinstalli dall\'elenco.</string>
+    <string name="face_gray">Questa watchface è in bianco e nero: non ha un colore da cambiare.</string>
+    <string name="tint_red">rosso</string>
+    <string name="tint_orange">arancione</string>
+    <string name="tint_yellow">giallo</string>
+    <string name="tint_green">verde</string>
+    <string name="tint_cyan">azzurro</string>
+    <string name="tint_blue">blu</string>
+    <string name="tint_purple">viola</string>
+    <string name="tint_pink">rosa</string>
     <string name="face_color">Intensità dei colori</string>
     <string name="face_light">Luminosità della foto</string>
     <string name="face_photo">Usa una foto come sfondo</string>
@@ -621,8 +632,8 @@
     <string name="face_photo_none">Togli la foto</string>
     <string name="face_photo_bad">Non riesco ad aprire questa foto</string>
     <string name="face_reset">Torna all\'originale</string>
-    <string name="face_edit_note">Le modifiche si fanno prima di installarla: una watchface già sull\'orologio non si può cambiare. La foto resta sul telefono e sull\'orologio.</string>
-    <string name="face_edit_no_photo">Le modifiche si fanno prima di installarla: una watchface già sull\'orologio non si può cambiare. Qui lo sfondo non si può sostituire.</string>
+    <string name="face_edit_note">La foto resta sul telefono e sull\'orologio.</string>
+    <string name="face_edit_no_photo">Qui lo sfondo non si può sostituire.</string>
     <string name="face_fixed">Questa watchface si può installare solo così com\'è.</string>
     <string name="face_making">Preparo la watchface…</string>
     <string name="face_broken">Non riesco a preparare questa modifica. Prova con l\'originale.</string>
@@ -763,5 +774,9 @@
     <string-array name="news_1_8_2">
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
+    <string-array name="news_1_8_3">
+        <item>Nella modifica di una watchface scegli il colore toccandolo, al posto della barra della tinta.</item>
+        <item>Puoi cambiare colore anche alle watchface già installate dalla galleria: tocca Colore nell\'elenco. Vale anche per quelle che installerai d\'ora in poi, pure da un file.</item>
     </string-array>
 </resources>

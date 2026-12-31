@@ -2,7 +2,7 @@
 
 Uso: python3 tools/faces.py <copia di github.com/hassan-xsf/watchfaces> <watchfaces_redmiwatch6.zip della versione v1.0.0>
 
-Ogni riga: nome della cartella, titolo, categoria, inizio dei dati nello zip, lunghezza compressa, lunghezza vera, SHA-256.
+Ogni riga: nome della cartella, titolo, categoria, inizio dei dati nello zip, lunghezza compressa, lunghezza vera, SHA-256, codice sull'orologio.
 Walkly chiede a GitHub solo il pezzo di zip della watchface scelta, e lo scarta se l'impronta è diversa.
 """
 import hashlib, json, os, struct, sys, zipfile
@@ -26,7 +26,7 @@ with zipfile.ZipFile(archive) as z, open(archive, "rb") as raw:
         raw.seek(i.header_offset + 26)
         name, extra = struct.unpack("<HH", raw.read(4))
         start = i.header_offset + 30 + name + extra
-        rows.append((GROUPS[info["category"]], info["order"], (key, info["name"], GROUPS[info["category"]], start, i.compress_size, i.file_size, hashlib.sha256(z.read(i)).hexdigest())))
+        rows.append((GROUPS[info["category"]], info["order"], (key, info["name"], GROUPS[info["category"]], start, i.compress_size, i.file_size, hashlib.sha256(z.read(i)).hexdigest(), z.read(i)[0x28:0x40].split(b"\0")[0].decode())))
 rows.sort()
 out = os.path.join(os.path.dirname(__file__), "../app/src/main/assets/faces.tsv")
 with open(out, "w", encoding="utf-8", newline="\n") as f:

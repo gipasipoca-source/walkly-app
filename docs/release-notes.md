@@ -1,5 +1,10 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
+## What's new in 1.8.3
+
+- **Ready-made colors for watch faces.** When you edit a watch face before installing it, you tap one of 12 colors instead of moving the hue bar. Each circle shows which hue the main color of that watch face takes.
+- **Recolor installed watch faces.** In the list on the watch, tap Color next to a face from the gallery, or any face installed from this version on, even from a file. The watch cannot edit a face, so Walkly installs a new one with the chosen color and the previous one stays until you uninstall it. System faces cannot be recolored.
+
 ## What's new in 1.8.2
 
 - **No sleep with the watch off.** Lying still on a table, the watch can record a sleep. Walkly now leaves it out when heart rate and blood oxygen are missing for much longer than usual, and removes it from History. If those readings have not arrived yet, the sleep stays until they do. Sitting still with the watch on can still look like sleep.
@@ -48,6 +53,11 @@ Walkly is the unofficial companion app for the **Redmi Watch 6** that works with
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 1.8.3
+
+- **Colori pronti per le watchface.** Quando modifichi una watchface prima di installarla, tocchi uno di 12 colori invece di spostare la barra della tinta. Ogni cerchio mostra che tinta prende il colore principale di quella watchface.
+- **Cambia colore a quelle installate.** Nell'elenco dell'orologio tocca Colore accanto a una watchface della galleria, o a una installata da questa versione in poi, anche da un file. L'orologio non sa modificarla, quindi Walkly ne installa una nuova con il colore scelto e quella di prima resta finché non la disinstalli. Quelle di sistema non si possono cambiare.
 
 ## Novità della 1.8.2
 

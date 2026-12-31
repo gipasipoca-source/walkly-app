@@ -76,9 +76,12 @@ import it.valori.walkly.ui.WorkoutsScreen
 import it.valori.walkly.ui.colors
 import it.valori.walkly.ui.sportName
 import it.valori.walkly.ui.str
+import it.valori.walkly.watch.FaceEdit
 import it.valori.walkly.watch.FaceFile
 import it.valori.walkly.watch.FaceGallery
 import it.valori.walkly.watch.FaceKit
+import it.valori.walkly.watch.FaceSources
+import it.valori.walkly.watch.WatchFace
 import it.valori.walkly.watch.KeyFinder
 import it.valori.walkly.watch.GoalNotice
 import it.valori.walkly.watch.NoticeSettings
@@ -212,6 +215,9 @@ class MainActivity : ComponentActivity() {
     private var faceKit by mutableStateOf<FaceKit?>(null)
     private var facePhoto by mutableStateOf<IntArray?>(null)
     private var faceJob: Job? = null
+    /** La watchface già sull'orologio di cui si cambia il colore, e com'era; null = se ne sceglie una nuova. */
+    private var faceAgain by mutableStateOf<Pair<WatchFace, FaceEdit>?>(null)
+    private var faceSources by mutableStateOf<Map<String, FaceSources.Source>>(emptyMap())
     private var galleryGroup by mutableStateOf(FaceGallery.Group.SCENIC)
     private var galleryCount by mutableIntStateOf(GALLERY_STEP)
     private var galleryAt = 0
@@ -265,7 +271,7 @@ class MainActivity : ComponentActivity() {
                 // Si modifica solo la pagina Passi: andando altrove la modifica finisce.
                 LaunchedEffect(page) { if (page != 0) editing = false }
                 BackHandler(page != 0 || editing) {
-                    if (page == 0) editing = false else if (page == 14) page = if (faceEntry != null) 18 else 13 else if (page == 18) page = 13 else if (page == 17) page = 16 else if (page !in TABS) page = tab else { page = 0; tab = 0 }
+                    if (page == 0) editing = false else if (page == 14) page = if (faceEntry != null && faceAgain == null) 18 else 13 else if (page == 18) page = 13 else if (page == 17) page = 16 else if (page !in TABS) page = tab else { page = 0; tab = 0 }
                 }
                 val title = when (page) {
                     0 -> str(R.string.app_name)
@@ -279,7 +285,7 @@ class MainActivity : ComponentActivity() {
                     9 -> str(R.string.guide)
                     12 -> str(R.string.about)
                     13 -> str(R.string.faces)
-                    14 -> faceEntry?.name ?: str(R.string.faces_new)
+                    14 -> faceAgain?.first?.name?.ifEmpty { null } ?: faceEntry?.name ?: str(R.string.faces_new)
                     18 -> str(R.string.gallery)
                     15 -> str(R.string.health)
                     16 -> str(R.string.diary)
@@ -348,15 +354,19 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             12 -> AboutScreen(watch.log) { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) }
-                            13 -> FacesScreen(
+                            13 -> {
+                                LaunchedEffect(watch.faces) { watch.faces?.let { all -> faceSources = withContext(Dispatchers.IO) { FaceSources.find(applicationContext, all) } } }
+                                FacesScreen(
                                 watch, onAsk = { WatchLink.askFaces() }, onWatch = openWatch, onPick = WatchLink::face, onRemove = WatchLink::removeFace,
                                 onGallery = { galleryAt = 0; page = 18 }, onFile = ::chooseFace,
                                 onLink = { open(Intent(Intent.ACTION_VIEW, Uri.parse(it)), R.string.about_no_browser) },
-                            )
+                                colorable = faceSources.keys, onColor = ::recolor,
+                                )
+                            }
                             14 -> FaceFileScreen(
-                                watch, faceFile, faceProblem, ::chooseFace, WatchLink::install, onList = { page = 13 },
-                                faceKit, facePercent, faceEntry?.let { e -> { openFace(e) } },
-                                facePhoto, onPhoto = ::choosePhoto, onNoPhoto = { facePhoto = null },
+                                watch, faceFile, faceProblem, ::chooseFace, ::installFace, onList = { page = 13 },
+                                faceKit, facePercent, faceAgain?.let { (face, _) -> { recolor(face) } } ?: faceEntry?.let { e -> { openFace(e) } },
+                                facePhoto, onPhoto = ::choosePhoto, onNoPhoto = { facePhoto = null }, again = faceAgain?.second,
                             )
                             18 -> {
                                 val all = remember { FaceGallery.list(applicationContext) }
@@ -709,6 +719,7 @@ class MainActivity : ComponentActivity() {
         WatchLink.askFaces()
         faceJob?.cancel()
         faceEntry = entry
+        faceAgain = null
         faceFile = null
         faceKit = null
         facePhoto = null
@@ -730,6 +741,33 @@ class MainActivity : ComponentActivity() {
                 faceProblem = R.string.gallery_failed
             }
         }
+    }
+
+    /** Riparte dall'originale di una watchface già installata, con le modifiche che ha. */
+    private fun recolor(face: WatchFace) {
+        val source = faceSources[face.id] ?: return
+        if (!newFace(source.gallery)) return
+        faceAgain = face to source.edit
+        if (source.gallery != null) facePercent = 0
+        faceJob = lifecycleScope.launch {
+            try {
+                val data = source.gallery?.let { e -> FaceGallery.download(e) { facePercent = it } } ?: withContext(Dispatchers.IO) { source.file!!.readBytes() }
+                val read = withContext(Dispatchers.Default) { FaceFile.read(data) }
+                facePhoto = withContext(Dispatchers.IO) { read.face?.let(FaceKit::of)?.let(source::photo) }
+                show(read)
+            } catch (x: IOException) {
+                faceProblem = if (source.gallery != null) R.string.gallery_failed else R.string.faces_unreadable
+            }
+        }
+    }
+
+    /** [made] è quella pronta per l'orologio, con dentro [edit]. */
+    private fun installFace(made: FaceFile, edit: FaceEdit) {
+        val original = faceFile
+        val kit = faceKit
+        val entry = faceEntry
+        if (original != null && kit != null) lifecycleScope.launch(Dispatchers.IO) { FaceSources.keep(applicationContext, made.id, original, entry, kit, edit) }
+        WatchLink.install(made)
     }
 
     private suspend fun show(read: FaceFile.Result?) {

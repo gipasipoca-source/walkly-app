@@ -612,8 +612,19 @@
     <string name="faces_removing">Uninstalling the watch face…</string>
     <string name="faces_kept">The watch did not confirm: the watch face is still in the list. If it is the active one, choose another first.</string>
     <string name="face_edit">Customize</string>
-    <string name="face_hue">Hue</string>
+    <string name="face_hue">Color</string>
     <string name="face_original">original</string>
+    <string name="faces_color_note">Color changes the hue of a watch face already installed. Where it does not appear, as with the system ones, Walkly does not have the original file: if you installed it from a file, choose it again below.</string>
+    <string name="face_again_note">Pick the new color and install it. It is added to the watch as a new watch face: the previous one stays until you uninstall it from the list.</string>
+    <string name="face_gray">This watch face is black and white: it has no color to change.</string>
+    <string name="tint_red">red</string>
+    <string name="tint_orange">orange</string>
+    <string name="tint_yellow">yellow</string>
+    <string name="tint_green">green</string>
+    <string name="tint_cyan">light blue</string>
+    <string name="tint_blue">blue</string>
+    <string name="tint_purple">purple</string>
+    <string name="tint_pink">pink</string>
     <string name="face_color">Color intensity</string>
     <string name="face_light">Photo brightness</string>
     <string name="face_photo">Use a photo as background</string>
@@ -621,8 +632,8 @@
     <string name="face_photo_none">Remove the photo</string>
     <string name="face_photo_bad">This photo cannot be opened</string>
     <string name="face_reset">Back to the original</string>
-    <string name="face_edit_note">Changes are made before installing: a watch face already on the watch cannot be edited. The photo stays on your phone and watch.</string>
-    <string name="face_edit_no_photo">Changes are made before installing: a watch face already on the watch cannot be edited. The background of this one cannot be replaced.</string>
+    <string name="face_edit_note">The photo stays on the phone and on the watch.</string>
+    <string name="face_edit_no_photo">The background of this one cannot be replaced.</string>
     <string name="face_fixed">This watch face can only be installed as it is.</string>
     <string name="face_making">Preparing the watch face…</string>
     <string name="face_broken">This change could not be prepared. Try the original.</string>
@@ -763,5 +774,9 @@
     <string-array name="news_1_8_2">
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
+    </string-array>
+    <string-array name="news_1_8_3">
+        <item>When you edit a watch face you pick the color by tapping it, instead of using the hue bar.</item>
+        <item>You can also recolor watch faces already installed from the gallery: tap Color in the list. It also works for the ones you install from now on, even from a file.</item>
     </string-array>
 </resources>

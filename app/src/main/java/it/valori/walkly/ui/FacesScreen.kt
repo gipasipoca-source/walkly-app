@@ -3,6 +3,7 @@ package it.valori.walkly.ui
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.valori.walkly.Lang
@@ -50,7 +54,10 @@ import kotlinx.coroutines.withContext
 
 /** Le watchface installate sull'orologio: si tocca quella da usare. Attiva è solo quella che l'orologio dà per attiva. */
 @Composable
-fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPick: (String) -> Unit, onRemove: (String) -> Unit, onGallery: () -> Unit, onFile: () -> Unit, onLink: (String) -> Unit) {
+fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPick: (String) -> Unit, onRemove: (String) -> Unit, onGallery: () -> Unit, onFile: () -> Unit, onLink: (String) -> Unit,
+    /** Le watchface di cui si può cambiare il colore. */
+    colorable: Set<String> = emptySet(), onColor: (WatchFace) -> Unit = {},
+) {
     val ready = state.status == WatchStatus.READY
     LaunchedEffect(ready) { if (ready) onAsk() }
     if (!ready) {
@@ -104,6 +111,10 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 T(face.name.ifEmpty { str(R.string.faces_unnamed, face.id) }, type(15.0, if (face.active) FontWeight.SemiBold else FontWeight.Normal), if (face.active) colors.text else colors.label, Modifier.weight(1f))
+                if (face.id in colorable) T(
+                    str(R.string.face_hue), type(14.0, FontWeight.SemiBold), colors.accent,
+                    Modifier.press(enabled = !waiting) { onColor(face) }.padding(vertical = 4.dp),
+                )
                 if (face.active) T(str(R.string.faces_active), type(15.0, FontWeight.SemiBold), colors.ok)
                 else if (face.removable) T(
                     str(R.string.faces_remove), type(14.0, FontWeight.SemiBold), colors.low,
@@ -112,7 +123,7 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
             }
         }
     }
-    PadCard { Note(str(R.string.faces_note)) }
+    PadCard { Note(str(R.string.faces_note) + if (colorable.isEmpty()) "" else "\n\n" + str(R.string.faces_color_note)) }
 
     Heading(str(R.string.faces_more))
     PadCard {
@@ -134,7 +145,7 @@ fun FacesScreen(state: WatchState, onAsk: () -> Unit, onWatch: () -> Unit, onPic
  */
 @Composable
 fun FaceFileScreen(
-    state: WatchState, file: FaceFile?, problem: Int?, onFile: () -> Unit, onInstall: (FaceFile) -> Unit, onList: () -> Unit,
+    state: WatchState, file: FaceFile?, problem: Int?, onFile: () -> Unit, onInstall: (FaceFile, FaceEdit) -> Unit, onList: () -> Unit,
     kit: FaceKit? = null,
     /** Quanto è arrivato di quella che si sta scaricando, in percento. */
     percent: Int? = null,
@@ -142,6 +153,8 @@ fun FaceFileScreen(
     onAgain: (() -> Unit)? = null,
     /** La foto scelta come sfondo, già ritagliata. */
     photo: IntArray? = null, onPhoto: () -> Unit = {}, onNoPhoto: () -> Unit = {},
+    /** Come si parte, se se ne cambia una già sull'orologio; null = è una nuova. */
+    again: FaceEdit? = null,
 ) {
     val c = LocalText.current
     if (file == null) {
@@ -159,9 +172,9 @@ fun FaceFileScreen(
     }
 
     val name = file.name.ifEmpty { str(R.string.faces_unnamed, file.id) }
-    var hue by remember(file) { mutableIntStateOf(0) }
-    var color by remember(file) { mutableIntStateOf(100) }
-    var light by remember(file) { mutableIntStateOf(60) }
+    var hue by remember(file) { mutableIntStateOf(again?.hue ?: 0) }
+    var color by remember(file) { mutableIntStateOf(again?.color ?: 100) }
+    var light by remember(file) { mutableIntStateOf(again?.light ?: 60) }
     val edit = remember(hue, color, light, photo) { FaceEdit(hue, color, light, photo) }
     val id = remember(edit, kit) { kit?.id(edit) ?: file.id }
     val ownName = str(R.string.faces_own_name, name)
@@ -174,12 +187,12 @@ fun FaceFileScreen(
     if (asking) Confirm(str(R.string.faces_ask_title), str(R.string.faces_ask_text), str(R.string.faces_install), onCancel = { asking = false }) {
         asking = false
         broken = false
-        if (kit == null || edit.none) onInstall(file)
+        if (kit == null || edit.none) onInstall(file, FaceEdit())
         else scope.launch {
             making = true
             val made = withContext(Dispatchers.Default) { kit.build(edit, ownName) }
             making = false
-            if (made == null) broken = true else onInstall(made)
+            if (made == null) broken = true else onInstall(made, edit)
         }
     }
 
@@ -198,12 +211,16 @@ fun FaceFileScreen(
     }
 
     // Mentre parte, le modifiche non cambierebbero più niente.
+    if (again != null) PadCard { Note(str(R.string.face_again_note)) }
     val locked = making || state.faceInstall?.busy == true
     if (kit != null && !locked) {
         Heading(str(R.string.face_edit))
         PadCard {
-            Labeled(str(R.string.face_hue), if (hue == 0) str(R.string.face_original) else "$hue°")
-            Slider(hue, 0, 345, 15, str(R.string.face_hue), "$hue°") { hue = it }
+            val tints by produceState<List<Pair<Int, Int>>?>(null, kit) { value = withContext(Dispatchers.Default) { kit.tints } }
+            tints?.let { all ->
+                Labeled(str(R.string.face_hue), all.firstOrNull { it.first == hue }?.let { tintName(it) }.orEmpty())
+                if (all.isEmpty()) Note(str(R.string.face_gray), Modifier.padding(top = 6.dp)) else Tints(all, hue) { hue = it }
+            }
             Labeled(str(R.string.face_color), "$color%", Modifier.padding(top = 18.dp))
             Slider(color, 0, 200, 10, str(R.string.face_color), "$color%") { color = it }
             if (kit.takesPhoto) {
@@ -258,6 +275,44 @@ fun FaceFileScreen(
 @Composable
 private fun Bar(percent: Int) = Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(8.dp).background(colors.track, CircleShape)) {
     Box(Modifier.fillMaxWidth(percent / 100f).height(8.dp).background(colors.fill, CircleShape))
+}
+
+/** I colori pronti: ogni cerchio è come diventa il colore principale della watchface. */
+@Composable
+private fun Tints(all: List<Pair<Int, Int>>, selected: Int, onSelect: (Int) -> Unit) {
+    for (row in all.chunked(6)) Row(Modifier.padding(top = 10.dp).fillMaxWidth()) {
+        for (one in row) {
+            val on = one.first == selected
+            val name = tintName(one)
+            Box(
+                Modifier.weight(1f).height(48.dp)
+                    .selectable(on, remember { MutableInteractionSource() }, null, true, Role.RadioButton) { onSelect(one.first) }
+                    .semantics { contentDescription = name },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (on) Box(Modifier.size(46.dp).border(3.dp, colors.text, CircleShape))
+                Box(Modifier.size(34.dp).background(Color(one.second), CircleShape).border(1.dp, colors.text.copy(alpha = 0.15f), CircleShape))
+            }
+        }
+    }
+}
+
+@Composable
+private fun tintName(tint: Pair<Int, Int>): String {
+    if (tint.first == 0) return str(R.string.face_original)
+    val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(tint.second, it) }
+    return str(
+        when (hsv[0].toInt()) {
+            in 15 until 45 -> R.string.tint_orange
+            in 45 until 70 -> R.string.tint_yellow
+            in 70 until 165 -> R.string.tint_green
+            in 165 until 200 -> R.string.tint_cyan
+            in 200 until 255 -> R.string.tint_blue
+            in 255 until 290 -> R.string.tint_purple
+            in 290 until 345 -> R.string.tint_pink
+            else -> R.string.tint_red
+        },
+    )
 }
 
 /** Il nome di un cursore e il suo valore. */

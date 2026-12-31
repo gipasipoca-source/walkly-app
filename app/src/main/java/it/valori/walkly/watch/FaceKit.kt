@@ -35,6 +35,44 @@ class FaceKit private constructor(
 
     val takesPhoto get() = base != null
 
+    /**
+     * I colori fra cui scegliere: gradi di tinta e come diventa il colore principale. Il primo è l'originale.
+     * Vuoto se la watchface è tutta grigia: girare la tinta non cambierebbe niente.
+     */
+    val tints: List<Pair<Int, Int>> by lazy {
+        val main = main() ?: return@lazy emptyList()
+        (0 until 360 step TURN).map { it to Tone(FaceEdit(it)).of(main) }
+    }
+
+    /** Il colore più presente nell'anteprima, senza contare grigi e punti quasi spenti. */
+    private fun main(): Int? {
+        val weight = LongArray(24)
+        val sums = Array(3) { LongArray(24) }
+        val hsv = FloatArray(3)
+        for (p in shown) {
+            val r = p shr 16 and 255
+            val g = p shr 8 and 255
+            val b = p and 255
+            val vivid = maxOf(r, g, b) - minOf(r, g, b)
+            if (vivid < VIVID) continue
+            android.graphics.Color.colorToHSV(p, hsv)
+            val k = (hsv[0] / 15).toInt() % 24
+            // I punti più accesi pesano di più: sono quelli che si notano.
+            val w = vivid.toLong() * vivid
+            weight[k] += w
+            sums[0][k] += w * r
+            sums[1][k] += w * g
+            sums[2][k] += w * b
+        }
+        val best = weight.indices.maxBy { weight[it] }
+        val all = weight[best]
+        if (all < shown.size.toLong() / 1000 * VIVID * VIVID) return null
+        // Acceso quanto basta per distinguere le tinte anche in una watchface scura.
+        val mean = sums.map { it[best] / all }
+        val lift = maxOf(1f, 225f / mean.max())
+        return mean.fold(OPAQUE ushr 24) { c, v -> (c shl 8) or (v * lift).roundToInt().coerceAtMost(255) }
+    }
+
     /** Come verrà, in colori ARGB. */
     fun render(e: FaceEdit): IntArray {
         val tone = Tone(e)
@@ -54,9 +92,7 @@ class FaceKit private constructor(
 
     /** Un'impronta propria per ogni modifica: l'originale resta com'è, e la stessa modifica non si installa due volte. */
     fun id(e: FaceEdit): String {
-        if (e.none) return face.id
-        val print = listOf(face.id, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0).hashCode()
-        return face.id.take(3) + "%06d".format(abs(print % 1_000_000))
+        return id(face.id, e)
     }
 
     /** Il file da installare, con il suo nome. null se qualcosa non torna. */
@@ -147,8 +183,16 @@ class FaceKit private constructor(
     }
 
     companion object {
+        internal fun id(original: String, e: FaceEdit): String {
+            if (e.none) return original
+            val print = listOf(original, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0).hashCode()
+            return original.take(3) + "%06d".format(abs(print % 1_000_000))
+        }
+
         private const val BACKGROUND = "lua/bg.png"
         private const val OPAQUE = 0xFF shl 24
+        private const val TURN = 30
+        private const val VIVID = 48
         private val COLOR = Regex("\\b0x([0-9A-Fa-f]{6})\\b")
         /** Dove il programma mette il suo spazio di 336x480 sullo schermo. */
         private val PLACE = Regex("local S, OX, OY, SW, SH = [0-9.]+, (\\d+), (\\d+),")

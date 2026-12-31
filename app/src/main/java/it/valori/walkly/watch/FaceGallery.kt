@@ -23,7 +23,7 @@ import java.util.zip.Inflater
 object FaceGallery {
     enum class Group { SCENIC, RETRO, MODERN, GAMING, FITNESS }
 
-    class Entry(val key: String, val name: String, val group: Group, internal val start: Long, internal val packed: Int, val size: Int, internal val sha: String)
+    class Entry(val key: String, val name: String, val group: Group, internal val start: Long, internal val packed: Int, val size: Int, internal val sha: String, /** Il codice con cui sta sull'orologio. */ val id: String)
 
     /** Una versione precisa: se le anteprime cambiano, qui restano quelle dei file elencati. */
     private const val PREVIEWS = "https://raw.githubusercontent.com/hassan-xsf/watchfaces/3ee1866d2466e010dc9af8e80009a260f70ba35b/faces/"
@@ -33,7 +33,7 @@ object FaceGallery {
 
     private fun entry(line: String): Entry {
         val f = line.split('\t')
-        return Entry(f[0], f[1], Group.valueOf(f[2].uppercase()), f[3].toLong(), f[4].toInt(), f[5].toInt(), f[6])
+        return Entry(f[0], f[1], Group.valueOf(f[2].uppercase()), f[3].toLong(), f[4].toInt(), f[5].toInt(), f[6], f[7])
     }
 
     private val few = Semaphore(4)
