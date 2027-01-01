@@ -9,7 +9,6 @@
     <string name="heart">Cuore</string>
     <string name="distance">Distanza</string>
     <string name="calories">Calorie</string>
-    <string name="sleep_short">Sonno</string>
     <string name="heart_short">Cuore</string>
     <string name="calories_short">Calorie</string>
     <string name="nd">n.d.</string>
@@ -774,6 +773,9 @@
     <string-array name="news_1_8_2">
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
+    <string-array name="news_2_0_8">
+        <item>Il widget non mostra più il sonno: passi, cuore, stress e calorie sono più grandi. Il sonno resta nell\'app.</item>
     </string-array>
     <string-array name="news_2_0_7">
         <item>La cassa di Rugged ora sembra metallo vero, con riflessi e spigoli consumati. Le crepe stanno solo sul vetro e sulla cassa diventano un graffio. Reinstallala per averla così: le altre watchface non cambiano.</item>

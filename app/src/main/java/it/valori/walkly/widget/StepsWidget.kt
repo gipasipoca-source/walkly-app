@@ -63,7 +63,6 @@ class StepsWidget : AppWidgetProvider() {
         val bpm = snap?.heart?.takeIf { it.ok && System.currentTimeMillis() - it.at < 24 * 3_600_000L }?.value
         val stepsText = steps?.let { Format.steps(c, it) } ?: "–"
         val state = Lang.s(c, R.string.w_state, Format.steps(c, goal.toDouble()))
-        val sleep = snap?.sleep?.takeIf { it.ok }?.value?.let { (if (snap.sleepEstimated) "~" else "") + Format.shortDuration(it) } ?: "–"
         val heart = bpm?.roundToInt()?.toString() ?: "–"
         val stressValue = snap?.stress?.takeIf { it.ok && System.currentTimeMillis() - it.at < 24 * 3_600_000L }?.value
         val stress = stressValue?.let { Format.number(c, it) } ?: "–"
@@ -88,18 +87,21 @@ class StepsWidget : AppWidgetProvider() {
     }
 
     companion object {
-        /** Misure in dp della disposizione larga: cerchi, numero dei passi, elenco e testo dell'elenco. */
+        /** Misure in dp della disposizione larga: cerchi, numero dei passi, elenco e testo dell'elenco. Deve starci anche "≈ 1.888". */
         private class Sizes(val rings: Float, val level: Float, val list: Float, val text: Float)
 
-        private val SMALL = Sizes(64f, 26f, 62f, 11.5f)
-        private val MEDIUM = Sizes(104f, 32f, 72f, 14f)
-        private val ROOMY = Sizes(114f, 36f, 80f, 14.5f)
-        private val BIG = Sizes(136f, 48f, 112f, 18f)
+        private val SMALL = Sizes(64f, 33f, 57f, 11.5f)
+        private val COMPACT = Sizes(68f, 33f, 57f, 12.5f)
+        private val MEDIUM = Sizes(104f, 40f, 64f, 15f)
+        private val ROOMY = Sizes(114f, 44f, 68f, 15f)
+        private val WIDE = Sizes(114f, 44f, 69f, 18f)
+        private val BIG = Sizes(136f, 58f, 102f, 18f)
+        private val HUGE = Sizes(150f, 64f, 114f, 22f)
 
-        private val STATS = intArrayOf(R.id.w_heart, R.id.w_stress, R.id.w_calories, R.id.w_sleep)
-        private val LABELS = intArrayOf(R.id.w_k_heart, R.id.w_k_stress, R.id.w_k_calories, R.id.w_k_sleep)
+        private val STATS = intArrayOf(R.id.w_heart, R.id.w_stress, R.id.w_calories)
+        private val LABELS = intArrayOf(R.id.w_k_heart, R.id.w_k_stress, R.id.w_k_calories)
 
-        private val ICONS = intArrayOf(R.id.w_c_heart, R.id.w_c_stress, R.id.w_c_calories, R.id.w_c_sleep)
+        private val ICONS = intArrayOf(R.id.w_c_heart, R.id.w_c_stress, R.id.w_c_calories)
 
         private fun ids(c: Context): IntArray =
             AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, StepsWidget::class.java))
@@ -123,9 +125,12 @@ class StepsWidget : AppWidgetProvider() {
                         SizeF(100f, 150f) to square(c, i, false),
                         SizeF(132f, 210f) to square(c, i, true),
                         SizeF(216f, 112f) to full(c, i, SMALL),
+                        SizeF(230f, 112f) to full(c, i, COMPACT),
                         SizeF(284f, 140f) to full(c, i, MEDIUM),
-                        SizeF(284f, 148f) to full(c, i, ROOMY),
-                        SizeF(320f, 220f) to full(c, i, BIG),
+                        SizeF(296f, 148f) to full(c, i, ROOMY),
+                        SizeF(326f, 148f) to full(c, i, WIDE),
+                        SizeF(336f, 220f) to full(c, i, BIG),
+                        SizeF(380f, 220f) to full(c, i, HUGE),
                     )
                 )
             }
@@ -189,11 +194,9 @@ class StepsWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.w_level, i.stepsText)
             v.setTextViewText(R.id.w_state, i.state)
             rings(c, v, i)
-            v.setTextViewText(R.id.w_sleep, i.sleep)
             v.setTextViewText(R.id.w_heart, i.heart)
             v.setTextViewText(R.id.w_stress, i.stress)
             v.setTextViewText(R.id.w_calories, i.calories)
-            v.setTextViewText(R.id.w_k_sleep, Lang.s(c, R.string.sleep_short))
             v.setTextViewText(R.id.w_k_heart, Lang.s(c, R.string.heart_short))
             v.setTextViewText(R.id.w_k_stress, Lang.s(c, R.string.stress))
             v.setTextViewText(R.id.w_k_calories, Lang.s(c, R.string.calories_short))
@@ -201,9 +204,8 @@ class StepsWidget : AppWidgetProvider() {
         }
 
         private fun square(c: Context, i: Info, tall: Boolean): RemoteViews {
-            val v = base(c, i, R.layout.widget_steps_square)
+            val v = base(c, i, if (tall) R.layout.widget_steps_tall else R.layout.widget_steps_square)
             values(c, v, i)
-            if (tall) v.setViewVisibility(R.id.w_row2, View.VISIBLE)
             return v
         }
 
@@ -216,7 +218,6 @@ class StepsWidget : AppWidgetProvider() {
             mark(v, i, R.id.w_c_heart) { it.heart }
             mark(v, i, R.id.w_c_stress) { p -> i.stressValue?.let { stressColor(p, it) } ?: p.muted }
             mark(v, i, R.id.w_c_calories) { Tint(RingKind.CALORIES.color) }
-            mark(v, i, R.id.w_c_sleep) { it.sleep }
             if (Build.VERSION.SDK_INT >= 31) {
                 v.setInt(R.id.w_rings, "setMaxHeight", (size.rings * c.resources.displayMetrics.density).roundToInt())
                 v.setViewLayoutHeight(R.id.w_level, size.level, TypedValue.COMPLEX_UNIT_DIP)
@@ -226,8 +227,8 @@ class StepsWidget : AppWidgetProvider() {
                     v.setViewLayoutWidth(id, size.text + 1, TypedValue.COMPLEX_UNIT_DIP)
                     v.setViewLayoutHeight(id, size.text + 1, TypedValue.COMPLEX_UNIT_DIP)
                 }
-                // Nella misura più bassa non c'è posto per la riga sopra il numero.
-                if (size === SMALL) v.setViewVisibility(R.id.w_state, View.GONE)
+                // Nelle misure più basse non c'è posto per la riga sopra il numero.
+                if (size.level < 40f) v.setViewVisibility(R.id.w_state, View.GONE)
             }
             return v
         }
