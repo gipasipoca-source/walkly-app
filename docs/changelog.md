@@ -2,6 +2,13 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.6
+
+- **New watch face: Rugged.** A metal case with screws, large stencil digits, steps and battery in the side bars. It has the always-on display, and you can change its color like the others.
+- **Cracked glass, if you like it.** On the page of Rugged, turn on "Cracked glass" before installing: it is only a drawing, and it stays on the always-on display too.
+
+The other faces do not change.
+
 ## What's new in 2.0.5
 
 - **Frames no longer cut at the corners.** The corners of the Redmi Watch 6 are rounder than the drawings expected. Frames, boxes and words near the edge now fit inside them, on the normal screen and on the always-on display.
@@ -141,6 +148,13 @@ Install Tutto again from Watch > Watch faces, then choose your color again.
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 2.0.6
+
+- **Nuova watchface: Rugged.** Cassa di metallo con le viti, cifre grandi a stencil, passi e batteria nelle barre ai lati. Ha l'always-on e puoi cambiarne il colore come le altre.
+- **Vetro crepato, se ti piace.** Nella pagina di Rugged accendi "Vetro crepato" prima di installarla: è solo un disegno, e resta anche nell'always-on.
+
+Le altre watchface non cambiano.
 
 ## Novità della 2.0.5
 

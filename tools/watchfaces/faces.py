@@ -827,47 +827,34 @@ def cracks(ix, iy, seed):
     for i in range(n):
         if rnd.random() < .5: dg.polygon([(x * SS, y * SS) for x, y in [(ix, iy), at(rays[i], 84), at(rays[(i + 1) % n], 84)]], fill=rnd.randint(12, 26))
     dl.ellipse([(ix - 3.2) * SS, (iy - 3.2) * SS, (ix + 3.2) * SS, (iy + 3.2) * SS], fill=255)
+    glass = Image.new("L", light.size, 0); k = 47; ImageDraw.Draw(glass).rounded_rectangle([k * SS, k * SS, (W - k) * SS - 1, (H - k) * SS - 1], (EDGE - k) * SS, fill=255)  # solo il vetro: la cornice di metallo non si crepa
     out = Image.new("RGBA", (W, H))
-    for c, q in ((0xFFFFFF, glare), (0, dark), (0xF2F5F7, light)): out.alpha_composite(tint(few(q.resize((W, H), Image.LANCZOS)), c))
+    for c, q in ((0xFFFFFF, glare), (0, dark), (0xF2F5F7, light)): out.alpha_composite(tint(few(ImageChops.multiply(q, glass).resize((W, H), Image.LANCZOS)), c))
     return out
 
 def rugged(label="OUTDOOR", broken=False):  # scritta in basso scelta da Simone, tra le strisce; vuota = una striscia sola
     import numpy as np
-    f = Duo("ruggedcrepe", "Walkly Rugged crepe 1", "167993022") if broken else Duo("rugged", "Walkly Rugged 1", "167993021"); ORANGE, SAND, PLATE, RIM, DARK = 0xFF8A1F, 0xF4EFE2, 0x1B1E20, 0x3A3F43, 0x0B0C0D
+    f = Duo("ruggedcrepe", "Walkly Rugged crepe 3", "167993222") if broken else Duo("rugged", "Walkly Rugged 2", "167993121"); ORANGE, SAND, PLATE, RIM, DARK = 0xFF8A1F, 0xF4EFE2, 0x1B1E20, 0x3A3F43, 0x0B0C0D
     n = 2; w, h = W * n, H * n; yy, xx = np.mgrid[0:h, 0:w]; X, Y = (xx + .5) / n, (yy + .5) / n
-    # distanza dal bordo dello schermo e direzione verso fuori, con gli angoli veri
-    qx, qy = np.abs(X - W / 2) - (W / 2 - EDGE), np.abs(Y - H / 2) - (H / 2 - EDGE); ox, oy = np.maximum(qx, 0), np.maximum(qy, 0); L = np.hypot(ox, oy); corner = L > 0
-    dist = EDGE - np.where(corner, L, np.maximum(qx, qy)); sx, sy = np.sign(X - W / 2), np.sign(Y - H / 2)
-    nx, ny = np.where(corner, ox / np.maximum(L, 1e-6), qx > qy) * sx, np.where(corner, oy / np.maximum(L, 1e-6), qy >= qx) * sy; lit = -(nx * .55 + ny * .83)
-    rnd = np.random.default_rng(7); grain = rnd.normal(0, 1, (h, w)); k = 25; c = np.cumsum(np.pad(grain, ((0, 0), (k, 0))), 1); brush = (c[:, k:] - c[:, :-k]) / k ** .5
-    v = np.zeros((h, w)); rub = 17 + 5 * (((X + Y) % 9 < 1.2) | ((X - Y) % 9 < 1.2))                                   # fondo: gomma zigrinata
-    v = np.where(dist >= 48, rub, v); v = np.where((dist >= 5) & (dist < 12), 78 + 62 * lit, v)                       # smusso esterno
-    v = np.where((dist >= 12) & (dist < 41), 70 + 3.2 * brush + 13 * (1 - Y / H), v); v = np.where((dist >= 41) & (dist < 48), 46 - 34 * lit, v)    # piano satinato, smusso interno
-    for a in (12, 41): v = np.where(abs(dist - a) < .6, 20, v)
-    v = np.where((dist >= 48) & (dist < 52), v * .35, v)
-    v = np.clip(v, 0, 255); im = Image.fromarray(np.dstack([v * .97, v, v * 1.03]).clip(0, 255).astype("uint8")); f.big.paste(im.resize((W * SS, H * SS), Image.BICUBIC)); d = f.d
-    line = lambda x0, y0, x1, y1, t, c: d.line([(x0 * SS, y0 * SS), (x1 * SS, y1 * SS)], fill=rgb(c) + (255,), width=round(t * SS))
-    # tacche incise sopra e sotto, con il filo di luce
-    for i in range(-5, 6):
-        x = 216 + i * 18; b = i == 0
-        for y0, y1 in ((16, 37 if not i % 5 else 28), (H - 16, H - (37 if not i % 5 else 28))): line(x + 1.2, y0, x + 1.2, y1, 5 if b else 3, 0x8B9196); line(x, y0, x, y1, 5 if b else 3, ORANGE if b else 0x101213)
-    # viti a brugola negli angoli
-    for i, (x, y) in enumerate(((49, 49), (W - 49, 49), (W - 49, H - 49), (49, H - 49))):
-        for r, c in ((17, 0x0A0B0C), (15, 0x9AA0A5), (13.6, 0x6C7277)): d.ellipse([(x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS], fill=rgb(c) + (255,))
-        d.arc([(x - 13) * SS, (y - 13) * SS, (x + 13) * SS, (y + 13) * SS], 190, 290, fill=rgb(0xC9CED2) + (255,), width=round(1.6 * SS))
-        d.polygon([((x + 8 * math.cos(math.radians(a + 17 * i))) * SS, (y + 8 * math.sin(math.radians(a + 17 * i))) * SS) for a in range(0, 360, 60)], fill=rgb(0x0E1011) + (255,))
+    # ghiera resa in 3D (render/ghiera.py): metallo, viti, tacche e ombre vengono da lì; il fondo di gomma prende solo la sua ombra
+    G = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "render", "ghiera.png")).convert("RGB").resize((w, h), Image.LANCZOS); a = np.asarray(G).astype(float); g = a @ (.3, .59, .11)
+    qx, qy = np.abs(X - W / 2) - (W / 2 - EDGE), np.abs(Y - H / 2) - (H / 2 - EDGE); dist = EDGE - np.where((qx > 0) & (qy > 0), np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)), np.maximum(qx, qy))
+    hue = ((a.max(2) - a.min(2)) > 60)[..., None]; a = np.where(hue, a, g[..., None] * (.98, 1, 1.02))  # grigio puro, tranne le tacche arancioni: così Walkly ricolora solo quelle
+    a[dist < 3.5] = 0; soft = np.asarray(G.convert("L").resize((W // 4, H // 4), Image.BOX).resize((w, h), Image.BICUBIC)).astype(float); shade = np.clip(soft / np.median(soft[dist > 90]), .1, 1.25)
+    rub = (17 + 5 * (((X + Y) % 9 < 1.2) | ((X - Y) % 9 < 1.2)))[..., None] * (.97, 1, 1.03) * shade[..., None]; a = np.where((dist >= 48.5)[..., None], np.round(rub / 2) * 2, a)
+    f.big.paste(Image.fromarray(a.clip(0, 255).astype("uint8")).resize((W * SS, H * SS), Image.BICUBIC)); d = f.d
     # blocchi luminosi nella ghiera: a sinistra i passi verso l'obiettivo, a destra la batteria
     Y0, BH, GAP = 128, 22, 4
     def block(m, k, x, full=True):
         y = Y0 + (9 - k) * (BH + GAP) - 128; ImageDraw.Draw(m).rounded_rectangle([x * SS, y * SS, (x + 15) * SS - 1, (y + BH) * SS - 1], 3 * SS, fill=255)
     for x, fld, c in ((19, "steppct", ORANGE), (W - 34, "bat", STEPS)):
-        f.box(x - 3, Y0 - 3, 21, 10 * (BH + GAP) + 2, 5, 0x0A0B0C)
-        for k in range(10): f.box(x, Y0 + k * (BH + GAP), 15, BH, 3, 0x26292B)
         fs = []
         for n_ in range(1, 11):
             m = Image.new("L", (15 * SS, 260 * SS), 0)
             for k in range(n_): block(m, k, 0)
-            fs.append(f.add(tint(m.resize((15, 260), Image.LANCZOS), c)))
+            m = m.resize((15, 260), Image.LANCZOS); px = np.zeros((260, 15, 4)); v_ = ((np.arange(260) % (BH + GAP) + .5) / BH)
+            e_ = np.minimum(v_, 1 - v_).clip(0, .12) / .12; k_ = np.repeat(((.62 + .38 * e_) * (1.06 - .26 * v_))[:, None], 15, 1); k_[:, [0, 14]] *= .72; px[..., :3] = np.array(rgb(c)) * k_[..., None]; px[:, 2:13, :3] += (60 * np.exp(-((v_ - .17) / .07) ** 2))[:, None, None]; px[..., 3] = np.asarray(few(m))  # vetrino bombato acceso
+            fs.append(f.add(Image.fromarray(px.clip(0, 255).astype("uint8"), "RGBA")))
         f.fill(fld, x, Y0, fs)
     # data
     f.style("d", B, 25, SAND); f.run(216, 72, "c", f.weekday(B, 25, ORANGE), f.num("d", "dd", 2, 9), f.month(B, 25, SAND, 8, short=True))

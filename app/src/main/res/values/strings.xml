@@ -775,6 +775,9 @@
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
     </string-array>
+    <string-array name="news_2_0_7">
+        <item>La cassa di Rugged ora sembra metallo vero, con riflessi e spigoli consumati. Reinstallala per averla così: le altre watchface non cambiano.</item>
+    </string-array>
     <string-array name="news_2_0_6">
         <item>Nuova watchface Rugged: cassa di metallo, cifre grandi, passi e batteria nelle barre ai lati.</item>
         <item>Nella pagina di Rugged puoi accendere Vetro crepato: è solo un disegno, e resta anche nell\'always-on.</item>

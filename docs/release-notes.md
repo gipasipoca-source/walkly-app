@@ -1,18 +1,16 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 2.0.6
+## What's new in 2.0.7
 
-- **New watch face: Rugged.** A metal case with screws, large stencil digits, steps and battery in the side bars. It has the always-on display, and you can change its color like the others.
-- **Cracked glass, if you like it.** On the page of Rugged, turn on "Cracked glass" before installing: it is only a drawing, and it stays on the always-on display too.
+- **Rugged looks like real metal.** The case is now rendered in 3D, with reflections, worn edges and detailed screws, and the blocks at the sides are shaded. The cracked glass is still there, as an option.
 
-The other faces do not change.
+Install Rugged again from Watch > Watch faces to get it: the old one stays on the watch until you remove it. The other faces do not change.
 
-## Novità della 2.0.6
+## Novità della 2.0.7
 
-- **Nuova watchface: Rugged.** Cassa di metallo con le viti, cifre grandi a stencil, passi e batteria nelle barre ai lati. Ha l'always-on e puoi cambiarne il colore come le altre.
-- **Vetro crepato, se ti piace.** Nella pagina di Rugged accendi "Vetro crepato" prima di installarla: è solo un disegno, e resta anche nell'always-on.
+- **Rugged sembra metallo vero.** La cassa ora è resa in 3D, con riflessi, spigoli consumati e viti dettagliate, e i blocchi ai lati sono sfumati. Il vetro crepato c'è ancora, a scelta.
 
-Le altre watchface non cambiano.
+Reinstalla Rugged da Orologio > Watchface per averla così: quella vecchia resta sull'orologio finché non la togli. Le altre watchface non cambiano.
 
 ## Install · Installazione
 

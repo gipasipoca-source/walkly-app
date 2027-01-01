@@ -775,6 +775,9 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_0_7">
+        <item>The case of Rugged now looks like real metal, with reflections and worn edges. Install it again to get it: the other faces do not change.</item>
+    </string-array>
     <string-array name="news_2_0_6">
         <item>New watch face, Rugged: metal case, large digits, steps and battery in the side bars.</item>
         <item>On the page of Rugged you can turn on Cracked glass: it is only a drawing, and it stays on the always-on display too.</item>
