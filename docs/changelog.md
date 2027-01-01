@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.1.3
+
+- **Titles no longer overlap.** While you scroll any page, the large title now disappears before the small one shows up.
+
+## Novità della 2.1.3
+
+- **I titoli non si sovrappongono più.** Scorrendo qualsiasi pagina, il titolo grande ora sparisce prima che compaia quello piccolo.
+
 ## What's new in 2.1.2
 
 - **Classica romana has its preview again.** In 2.1.1 it was black in the app. The design of the face is the same: if you had already installed it, you can keep it.

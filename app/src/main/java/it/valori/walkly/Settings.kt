@@ -71,9 +71,9 @@ object Settings {
     fun refresh(c: Context): Int = app(c).getInt("refresh", 15).takeIf { it in REFRESH } ?: 15
     fun setRefresh(c: Context, value: Int) = app(c).edit().putInt("refresh", value).apply()
 
-    /** "auto" (segue Android), "light", "dark"; "sport" e "dynamic" sono chiari o scuri come Android, con colori propri solo nell'app. */
+    /** "auto" (segue Android), "light", "dark"; "sport" e "dynamic" sono chiari o scuri come Android, con colori propri solo nell'app. Chi non ha mai scelto ha "sport". */
     fun theme(c: Context): String =
-        app(c).getString("theme", "auto").let { if (it == "light" || it == "dark" || it == "sport" || it == "dynamic") it else "auto" }
+        app(c).getString("theme", "sport").let { if (it == "light" || it == "dark" || it == "sport" || it == "dynamic") it else "auto" }
 
     fun setTheme(c: Context, value: String) = app(c).edit().putString("theme", value).apply()
 

@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
     private var activeGoal by mutableIntStateOf(Settings.ACTIVE_DEFAULT)
     private var lang by mutableStateOf("auto")
     private var weatherJob: Job? = null
-    private var theme by mutableStateOf("auto")
+    private var theme by mutableStateOf("sport")
     private var miles by mutableStateOf(false)
     private var opacity by mutableIntStateOf(Settings.OPACITY_DEFAULT)
 

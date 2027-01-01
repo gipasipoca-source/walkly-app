@@ -781,6 +781,9 @@
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
     </string-array>
+    <string-array name="news_2_1_4">
+        <item>Il tema Sportivo ora è quello predefinito. Se ne avevi già scelto un altro, resta; lo cambi in Dettagli.</item>
+    </string-array>
     <string-array name="news_2_1_3">
         <item>Scorrendo una pagina, il titolo grande sparisce prima che compaia quello piccolo: non si sovrappongono più.</item>
     </string-array>
