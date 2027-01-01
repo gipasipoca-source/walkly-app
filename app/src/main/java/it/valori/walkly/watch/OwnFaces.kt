@@ -45,7 +45,7 @@ object OwnFaces {
         entry("Scala", 8, 2019, 219, 719, 819, 1019, 1319),
         entry("Classica nera", 4, 1020, 220, 720, 820),
         entry("Rugged", 2, 3121, 3021),
-        entry("Rugged crepe", 2, 3122, 3022),
+        entry("Rugged crepe", 3, 3222, 3022),
     )
 
     /** Le watchface che hanno anche il vetro crepato: nella galleria c'è solo quella normale, l'altra si sceglie nella sua pagina. */

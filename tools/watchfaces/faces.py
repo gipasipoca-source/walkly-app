@@ -820,6 +820,7 @@ def cracks(ix, iy, seed):
         return pts
     for i in range(n):
         a = 2 * math.pi * (i + rnd.uniform(-.28, .28)) / n; rays.append(run(ix, iy, a, rnd.choice((90, 150, 230, 330)), 1.7, 235, 1))
+    for k in range(5): seg((ix + 15 * k / 5, iy - 7 * k / 5 + (k % 2) * .5), (ix + 15 * (k + 1) / 5, iy - 7 * (k + 1) / 5 + ((k + 1) % 2) * .5), 2., 245)  # questa arriva al bordo e diventa il graffio
     at = lambda ray, d: next(((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k) for p, q in zip(ray, ray[1:]) for L0, L1 in [(math.dist(p, (ix, iy)), math.dist(q, (ix, iy)))] if L0 <= d <= L1 for k in [(d - L0) / max(L1 - L0, 1e-6)]), ray[-1])
     for d, keep in ((9, 1), (19, .9), (33, .7), (54, .45), (84, .22)):
         for i in range(n):
@@ -837,7 +838,10 @@ def rugged(label="OUTDOOR", broken=False):  # scritta in basso scelta da Simone,
     f = Duo("ruggedcrepe", "Walkly Rugged crepe 3", "167993222") if broken else Duo("rugged", "Walkly Rugged 2", "167993121"); ORANGE, SAND, PLATE, RIM, DARK = 0xFF8A1F, 0xF4EFE2, 0x1B1E20, 0x3A3F43, 0x0B0C0D
     n = 2; w, h = W * n, H * n; yy, xx = np.mgrid[0:h, 0:w]; X, Y = (xx + .5) / n, (yy + .5) / n
     # ghiera resa in 3D (render/ghiera.py): metallo, viti, tacche e ombre vengono da lì; il fondo di gomma prende solo la sua ombra
-    G = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "render", "ghiera.png")).convert("RGB").resize((w, h), Image.LANCZOS); a = np.asarray(G).astype(float); g = a @ (.3, .59, .11)
+    G = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "render", "ghiera.png")).convert("RGB")
+    if broken:  # il graffio nel metallo prosegue la crepa del vetro
+        q = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "render", "ghiera-graffio.png")); b = q.getbbox(); m = Image.new("L", G.size, 0); ImageDraw.Draw(m).rectangle([b[0] + 14, b[1] + 14, G.width, b[3] - 14], fill=255); G.paste(q.convert("RGB"), (0, 0), m.filter(ImageFilter.GaussianBlur(5)))
+    G = G.resize((w, h), Image.LANCZOS); a = np.asarray(G).astype(float); g = a @ (.3, .59, .11)
     qx, qy = np.abs(X - W / 2) - (W / 2 - EDGE), np.abs(Y - H / 2) - (H / 2 - EDGE); dist = EDGE - np.where((qx > 0) & (qy > 0), np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)), np.maximum(qx, qy))
     hue = ((a.max(2) - a.min(2)) > 60)[..., None]; a = np.where(hue, a, g[..., None] * (.98, 1, 1.02))  # grigio puro, tranne le tacche arancioni: così Walkly ricolora solo quelle
     a[dist < 3.5] = 0; soft = np.asarray(G.convert("L").resize((W // 4, H // 4), Image.BOX).resize((w, h), Image.BICUBIC)).astype(float); shade = np.clip(soft / np.median(soft[dist > 90]), .1, 1.25)

@@ -62,6 +62,25 @@ for i in range(-5, 6):
         for y in (16.5, H - 16.5 - L_): prism("lume", rr(x - w / 2 + .1, y + .1, w - .2, L_ - .2, w / 2 - .2), 2, 8.3, (PAINT,))
 for x in (26.5, W - 26.5): tools.append(prism("sede", rr(x - 10.5, 125, 21, 264, 5), 1, 30, (HOLE,)))
 cut(ring, tools)
+# ---- graffio (quarto argomento "graffio"): solchi a V che seguono la superficie, dal bordo del vetro verso fuori, in linea con la crepa
+SCRATCH = len(sys.argv) > 4
+if SCRATCH:
+    RAW = metal("vivo", (.97, .97, .98), .52, .05, bevel=.3, grime=.1); rnd = random.Random(4)
+    def top(x, y):
+        qx, qy = abs(x - W / 2) - (W / 2 - R), abs(y - H / 2) - (H / 2 - R); d = R - (math.hypot(max(qx, 0), max(qy, 0)) if qx > 0 and qy > 0 else max(qx, qy)); q = prof[:-1]
+        if d <= q[0][0]: return q[1][1]
+        for a, b in zip(q, q[1:]):
+            if a[0] <= d <= b[0] and b[0] > a[0]: return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0])
+        return q[-2][1]
+    def groove(x0, y0, x1, y1, width, depth, n=46, wob=.35):
+        L_ = math.hypot(x1 - x0, y1 - y0); tx, ty = (x1 - x0) / L_, (y1 - y0) / L_; v, f, o = [], [], 0
+        for i in range(n + 1):
+            t = i / n; o += rnd.gauss(0, wob) * .5; o *= .9; x, y = x0 + tx * L_ * t - ty * o, y0 + ty * L_ * t + tx * o; k = max(.06, min(1, t * 7 + .5) * (1 - t) ** .55) * rnd.uniform(.8, 1.15); w_, z = width * k / 2, top(x, y); e = 4
+            g = w_ * (1 + e / (depth * k)) if k > .1 else w_ * 3
+            v += [P(x, y, z - depth * k), P(x - ty * g, y + tx * g, z + e), P(x + ty * g, y - tx * g, z + e)]
+        for i in range(n): a = 3 * i; f += [(a, a + 3, a + 4, a + 1), (a + 1, a + 4, a + 5, a + 2), (a + 2, a + 5, a + 3, a)]
+        f += [(0, 1, 2), (3 * n, 3 * n + 2, 3 * n + 1)]; o_ = mesh("solco", v, f, (RAW,), smooth=False); bpy.context.view_layer.objects.active = o_; o_.select_set(True); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT"); o_.select_set(False); return o_
+    for g in ((379, 86, 426, 62, 5.6, 1.5, 60, .7), (383, 84.6, 416, 67.5, 2.4, 2.1, 46, .7), (389, 87, 413, 76.3, 2., .9), (396, 71.5, 418, 59.6, 1.8, .9), (402, 81.5, 426, 70.5, 1.4, .8)): cut(ring, [groove(*g)])
 # ---- viti a brugola, teste bombate, ognuna girata a modo suo
 for i, (x, y) in enumerate(screws):
     pr = [(0, 9.6), (4, 9.6), (9.5, 9.4), (12.2, 8.6), (13.9, 7.), (14.7, 4.8), (14.8, -6), (0, -6)]; n = 96; v = [P(x, y, 9.6)]; f = []
@@ -84,4 +103,5 @@ def area(loc, sx, sy, power, c=(1, 1, 1)):
 area((-5, 6, 6.5), 4, 2.2, 620, (1, .97, .93)); area((6.5, 1, 4), 1.1, 6, 170, (.86, .93, 1)); area((-2.2, 3.4, 11), 5, 1.3, 330); area((3.5, -4.5, 9), 3, .8, 70, (.9, .95, 1))
 cam = bpy.data.cameras.new("c"); cam.sensor_fit = "VERTICAL"; cam.sensor_height = 24; cam.lens = 24 * 13.9 / (H / U); co = bpy.data.objects.new("c", cam); co.location = (0, 0, 14); col.objects.link(co); S.camera = co
 S.render.engine = "CYCLES"; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.device = "CPU"; S.render.resolution_x, S.render.resolution_y = round(W * Z), round(H * Z); S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.render.image_settings.file_format = "PNG"; S.render.filepath = OUT
+if SCRATCH: S.render.use_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = .80, 1, .74, .95
 bpy.ops.render.render(write_still=True)
