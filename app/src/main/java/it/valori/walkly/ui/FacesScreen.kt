@@ -191,10 +191,11 @@ fun FaceFileScreen(
     var color by remember(start) { mutableIntStateOf(again?.color ?: 100) }
     var light by remember(start) { mutableIntStateOf(again?.light ?: 60) }
     var paint by remember(start) { mutableStateOf(again?.paint) }
+    var glow by remember(start) { mutableIntStateOf(again?.glow ?: FaceKit.GLOW) }
     // Personalizzabile: la barra resta aperta anche se capita su uno dei colori pronti.
     var own by remember(start) { mutableStateOf(again?.paint?.let { it !in FaceKit.PAINTS } == true) }
     var wheel by remember(start) { mutableIntStateOf(again?.paint?.takeIf { it !in FaceKit.PAINTS }?.let(::degrees) ?: 180) }
-    val edit = remember(hue, color, light, photo, paint) { FaceEdit(hue, color, light, photo, paint) }
+    val edit = remember(hue, color, light, photo, paint, glow) { FaceEdit(hue, color, light, photo, paint, glow) }
     val id = remember(edit, kit) { kit?.id(edit) ?: file.id }
     val ownName = str(R.string.faces_own_name, name)
     // Preparare il file modificato richiede qualche secondo.
@@ -217,14 +218,13 @@ fun FaceFileScreen(
 
     PadCard {
         val pixels by produceState(file.preview, file, kit, edit) { value = if (kit == null || edit.none) file.preview else withContext(Dispatchers.Default) { kit.render(edit) } }
-        pixels?.let { colors ->
-            val image = remember(colors) { Bitmap.createBitmap(colors, file.width, file.height, Bitmap.Config.ARGB_8888).asImageBitmap() }
-            Image(
-                image, str(R.string.faces_preview, name),
-                Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).width(180.dp).aspectRatio(file.width / file.height.toFloat())
-                    .clip(SCREEN).background(Color.Black),
-            )
-        }
+        val always by produceState<IntArray?>(null, kit, edit) { value = withContext(Dispatchers.Default) { kit?.renderAlways(edit) } }
+        if (kit?.glows == true) Row(Modifier.padding(bottom = 16.dp).fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
+            for ((shot, label) in listOf(pixels to R.string.face_lit, always to R.string.face_always)) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Shot(shot, file, str(R.string.faces_preview, name) + ", " + str(label), Modifier.fillMaxWidth())
+                T(str(label), type(13.0, FontWeight.SemiBold), colors.muted, Modifier.padding(top = 8.dp), align = TextAlign.Center)
+            }
+        } else Shot(pixels, file, str(R.string.faces_preview, name), Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).width(180.dp))
         T(if (edit.none) name else ownName, type(18.0, FontWeight.Bold, line = 1.3), colors.text)
         Note(str(R.string.faces_size, String.format(Lang.locale(c), "%.1f", file.data.size / 1_048_576.0)), Modifier.padding(top = 4.dp))
     }
@@ -248,6 +248,11 @@ fun FaceFileScreen(
             if (own) Slider(wheel, 0, 360 - FaceKit.WHEEL_STEP, FaceKit.WHEEL_STEP, str(R.string.tint_own), "$wheel°", RAINBOW) { wheel = it; paint = FaceKit.wheel(it) }
             Labeled(str(R.string.face_color), "$color%", Modifier.padding(top = 18.dp))
             Slider(color, 0, 200, 10, str(R.string.face_color), "$color%") { color = it }
+            if (kit.glows) {
+                T(str(R.string.face_glow), type(15.0), colors.label, Modifier.padding(top = 18.dp, bottom = 10.dp))
+                Segments(FaceKit.GLOWS.zip(listOf(R.string.glow_low, R.string.glow_medium, R.string.glow_high)).map { (level, text) -> level to str(text) }, glow) { glow = it }
+                Note(str(R.string.face_glow_note), Modifier.padding(top = 10.dp))
+            }
             if (cracked != null) Toggle(str(R.string.face_cracked), cracked, true, onCracked)
             if (kit.takesPhoto) {
                 if (photo != null) {
@@ -294,6 +299,15 @@ fun FaceFileScreen(
         if (broken) T(str(R.string.face_broken), type(14.0, FontWeight.SemiBold, line = 1.4), colors.low, Modifier.padding(top = 10.dp))
         Btn(str(if (making) R.string.face_making else R.string.faces_install), enabled = stop == null && !making && !loading) { asking = true }
         if (fromFile) Btn(str(R.string.faces_file_other), secondary = true, enabled = !making, onClick = onFile)
+    }
+}
+
+/** Una schermata della watchface, con gli angoli dell'orologio; nera finché non è pronta. */
+@Composable
+private fun Shot(pixels: IntArray?, file: FaceFile, spoken: String, modifier: Modifier) {
+    val image = remember(pixels) { pixels?.let { Bitmap.createBitmap(it, file.width, file.height, Bitmap.Config.ARGB_8888).asImageBitmap() } }
+    Box(modifier.aspectRatio(file.width / file.height.toFloat()).clip(SCREEN).background(Color.Black)) {
+        if (image != null) Image(image, spoken, Modifier.fillMaxSize())
     }
 }
 

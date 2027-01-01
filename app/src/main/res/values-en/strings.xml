@@ -624,6 +624,13 @@
     <string name="tint_cyan">light blue</string>
     <string name="tint_blue">blue</string>
     <string name="tint_purple">purple</string>
+    <string name="face_lit">Screen on</string>
+    <string name="face_always">Always-on</string>
+    <string name="face_glow">Always-on brightness</string>
+    <string name="glow_low">Low</string>
+    <string name="glow_medium">Medium</string>
+    <string name="glow_high">High</string>
+    <string name="face_glow_note">It changes how bright the drawing is: the watch itself sets the light of the screen. With High the battery may last a little less.</string>
     <string name="face_color">Color intensity</string>
     <string name="face_light">Photo brightness</string>
     <string name="face_photo">Use a photo as background</string>
@@ -773,6 +780,10 @@
     <string-array name="news_1_8_2">
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
+    </string-array>
+    <string-array name="news_2_1_0">
+        <item>You can choose the brightness of the always-on display: Low, Medium or High. It is on the page of every Walkly watch face, under the colors.</item>
+        <item>The same page now also shows how the always-on display will look.</item>
     </string-array>
     <string-array name="news_2_0_9">
         <item>Tidier widget: smaller text, more room between the lines, values lined up in a column.</item>

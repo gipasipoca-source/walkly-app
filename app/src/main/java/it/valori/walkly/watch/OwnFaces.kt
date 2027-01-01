@@ -77,18 +77,20 @@ object OwnFaces {
         withContext(Dispatchers.IO) { FaceFile.read(read(c, e)).face?.let { f -> f.preview?.let { Bitmap.createBitmap(it, f.width, f.height, Bitmap.Config.ARGB_8888) } } }
     }
 
-    /** Le icone della watchface [id]; null se non è una di queste. Le ricava tools/watchfaces/icons_mask.py. */
+    /** Le icone della watchface [id]; null se non è una di queste. Le ricava tools/watchfaces/icons_mask.py; quelle dell'always-on sempre_app.py. */
     fun icons(c: Context, id: String): FaceIcons? {
         val e = ALL.firstOrNull { it.id == id } ?: return null
         // Un nome per riga; quelle con # sono numeri di immagini dell'always-on.
         val (always, files) = String(open(c, e.asset + ".txt")).lines().filter { it.isNotEmpty() }.partition { it.startsWith("#") }
-        return FaceIcons(files.map { "lua/$it" }.toSet(), always.map { it.drop(1).toInt() }.toSet(), mask(c, e.asset + ".bg.png"), mask(c, e.asset + ".view.png"))
+        return FaceIcons(files.map { "lua/$it" }.toSet(), always.map { it.drop(1).toInt() }.toSet(), mask(c, e.asset + ".bg.png"), mask(c, e.asset + ".view.png"), pixels(c, e.asset + ".always.webp"), mask(c, e.asset + ".always.png"))
     }
 
     /** Quanto ogni punto è icona, da 0 a 255; null se non ce ne sono. */
-    private fun mask(c: Context, name: String): IntArray? = try {
+    private fun mask(c: Context, name: String): IntArray? = pixels(c, name)?.also { for (i in it.indices) it[i] = Color.blue(it[i]) }
+
+    private fun pixels(c: Context, name: String): IntArray? = try {
         val b = open(c, name).let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-        IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }.also { for (i in it.indices) it[i] = Color.blue(it[i]) }
+        IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
     } catch (e: FileNotFoundException) {
         null
     }

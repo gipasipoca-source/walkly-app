@@ -624,6 +624,13 @@
     <string name="tint_cyan">azzurro</string>
     <string name="tint_blue">blu</string>
     <string name="tint_purple">viola</string>
+    <string name="face_lit">Acceso</string>
+    <string name="face_always">Always-on</string>
+    <string name="face_glow">Luminosità dell\'always-on</string>
+    <string name="glow_low">Bassa</string>
+    <string name="glow_medium">Media</string>
+    <string name="glow_high">Alta</string>
+    <string name="face_glow_note">Cambia quanto è chiaro il disegno: la luce dello schermo la regola l\'orologio. Con Alta la batteria può durare un po\' meno.</string>
     <string name="face_color">Intensità dei colori</string>
     <string name="face_light">Luminosità della foto</string>
     <string name="face_photo">Usa una foto come sfondo</string>
@@ -773,6 +780,10 @@
     <string-array name="news_1_8_2">
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
+    <string-array name="news_2_1_0">
+        <item>Puoi scegliere la luminosità dell\'always-on: Bassa, Media o Alta. È nella pagina di ogni watchface di Walkly, sotto i colori.</item>
+        <item>Nella stessa pagina ora vedi anche come viene l\'always-on.</item>
     </string-array>
     <string-array name="news_2_0_9">
         <item>Widget più ordinato: scritte più piccole, più spazio fra le righe, valori allineati in colonna.</item>

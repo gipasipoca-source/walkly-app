@@ -15,13 +15,15 @@ import kotlin.math.sin
  * Le modifiche a una watchface. [hue] in gradi, [color] e [light] in percento; [photo] è lo sfondo scelto, già ritagliato
  * nelle misure di [FaceKit.width] e [FaceKit.height]. [paint] è il colore RGB che prendono le parti colorate; null = i loro.
  * [hue] gira invece tutte le tinte: resta per le watchface modificate prima della 1.8.4.
+ * [glow] è quanto è chiaro l'always-on, in percento della schermata accesa.
  */
-class FaceEdit(val hue: Int = 0, val color: Int = 100, val light: Int = 60, val photo: IntArray? = null, val paint: Int? = null) {
-    val none get() = hue == 0 && color == 100 && photo == null && paint == null
+class FaceEdit(val hue: Int = 0, val color: Int = 100, val light: Int = 60, val photo: IntArray? = null, val paint: Int? = null, val glow: Int = FaceKit.GLOW) {
+    val none get() = hue == 0 && color == 100 && photo == null && paint == null && glow == FaceKit.GLOW
 }
 
-/** Le parti che sono icone e tengono i loro colori: le immagini [files], quelle dell'[always]-on, e quanto lo è ogni punto dello sfondo e dell'anteprima. */
-class FaceIcons(val files: Set<String>, val always: Set<Int>, val ground: IntArray?, val shown: IntArray?)
+/** Le parti che sono icone e tengono i loro colori: le immagini [files], quelle dell'[always]-on, e quanto lo è ogni punto dello sfondo e dell'anteprima.
+ * [night] è l'anteprima dell'always-on, in colori ARGB, e [nightShown] dove ci sono le icone. */
+class FaceIcons(val files: Set<String>, val always: Set<Int>, val ground: IntArray?, val shown: IntArray?, val night: IntArray? = null, val nightShown: IntArray? = null)
 
 /**
  * Una watchface aperta nei suoi pezzi (formato di EasyFace: immagini PNG e un programma Lua) per cambiarne i colori e lo
@@ -40,10 +42,13 @@ class FaceKit private constructor(
     /** Se no, cambiando colore cambiano anche le icone. */
     val knowsIcons get() = icons != null
 
-    /** [name] vuoto: un pezzo dell'always-on, che nel file sta senza nome. [blocks]: se è un'immagine da ricolorare, quante ne contiene. */
-    private class Entry(val row: Int, val name: String, val data: ByteArray, val blocks: Int = 0)
+    /** [name] vuoto: un pezzo dell'always-on, che nel file sta senza nome. [blocks]: se è un'immagine, quante ne contiene. [icon]: non si ricolora. */
+    private class Entry(val row: Int, val name: String, val data: ByteArray, val blocks: Int = 0, val icon: Boolean = false)
 
     val takesPhoto get() = base != null
+
+    /** Se ha l'always-on di Walkly, di cui si può cambiare la luminosità. */
+    val glows = files.any { it.blocks > 0 }
 
     /** Tutta in bianco e nero: un colore scelto si dà a tutto, altrimenti non cambierebbe niente. */
     private val plain by lazy {
@@ -74,6 +79,13 @@ class FaceKit private constructor(
         return out
     }
 
+    /** Come verrà l'always-on; null se non c'è. */
+    fun renderAlways(e: FaceEdit): IntArray? {
+        val night = icons?.night?.takeIf { glows && it.size == shown.size } ?: return null
+        val tone = Tone(e, plain)
+        return IntArray(night.size) { glow(kept(night[it], tone, icons.nightShown, it), e.glow) }
+    }
+
     /** Un'impronta propria per ogni modifica: l'originale resta com'è, e la stessa modifica non si installa due volte. */
     fun id(e: FaceEdit): String {
         return id(face.id, e, knowsIcons)
@@ -90,7 +102,7 @@ class FaceKit private constructor(
         fun align() { while ((first + out.size()) % 4 != 0) out.write(0) }
         for (f in files) {
             val data = when {
-                f.name.isEmpty() -> if (f.blocks > 0) always(f, tone) else f.data
+                f.name.isEmpty() -> if (f.blocks > 0) always(f, tone, e.glow) else f.data
                 e.photo != null && f.name == BACKGROUND -> ground(f.data, e, tone)
                 icons != null && f.name in icons.files -> f.data
                 f.name.endsWith(".png") -> image(f.data, tone, icons?.ground.takeIf { f.name == BACKGROUND })
@@ -140,8 +152,9 @@ class FaceKit private constructor(
         return png(pixels, width, height)
     }
 
-    /** Le immagini dell'always-on, ricolorate sul posto: la compressione resta uguale, quindi anche le lunghezze. */
-    private fun always(f: Entry, tone: Tone): ByteArray? {
+    /** Le immagini dell'always-on, ricolorate sul posto: la compressione resta uguale, quindi anche le lunghezze. Le icone cambiano solo luminosità. */
+    private fun always(f: Entry, tone: Tone, glow: Int): ByteArray? {
+        if (glow == GLOW && (f.icon || tone.same)) return f.data
         val out = f.data.copyOf()
         val b = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
         // Un'immagine sola ha la sua lunghezza in 8; un elenco le ha tutte da 12 in poi.
@@ -153,7 +166,7 @@ class FaceKit private constructor(
             while (at < end) {
                 val control = out[at++].toInt()
                 repeat(if (control and 0x80 != 0) control and 0x7F else 1) {
-                    b.putInt(at, tone.of(b.getInt(at)))
+                    b.putInt(at, glow(b.getInt(at).let { if (f.icon) it else tone.of(it) }, glow))
                     at += 4
                 }
             }
@@ -172,6 +185,7 @@ class FaceKit private constructor(
 
     /** I colori scritti nel programma: come 0xB0C6DE, o in decimale nelle barre delle watchface di Walkly. */
     private fun code(lua: ByteArray, tone: Tone): ByteArray {
+        if (tone.same) return lua
         val all = String(lua, Charsets.ISO_8859_1)
         val kept = if (icons == null) null else CHARGE.find(all)?.range
         val text = COLOR.replace(all) { if (kept != null && it.range.first in kept) it.value else "0x%06X".format(tone.of(it.groupValues[1].toInt(16) or OPAQUE) and 0xFFFFFF) }
@@ -225,10 +239,24 @@ class FaceKit private constructor(
         fun wheel(degrees: Int): Int = Color.HSVToColor(floatArrayOf(degrees % 360f, 1f, 1f)) and 0xFFFFFF
         const val WHEEL_STEP = 5
 
+        /** La luminosità con cui sono disegnati gli always-on (light in tools/watchfaces/duo.py), e quelle fra cui scegliere. */
+        const val GLOW = 72
+        val GLOWS = listOf(45, GLOW, 100)
+
+        /** [p] disegnato a [GLOW], portato a [level] con la stessa tinta. Niente supera [level], neanche quello che era già al massimo. */
+        private fun glow(p: Int, level: Int): Int {
+            if (level == GLOW) return p
+            val top = maxOf(p shr 16 and 255, p shr 8 and 255, p and 255)
+            if (top == 0) return p
+            val much = minOf(level / GLOW.toFloat(), 2.55f * level / top)
+            fun part(shift: Int) = ((p shr shift and 255) * much).roundToInt().coerceAtMost(255) shl shift
+            return (p and OPAQUE) or part(16) or part(8) or part(0)
+        }
+
         /** [icons]: con le icone lasciate com'erano, quindi un'altra watchface rispetto a prima della 1.8.5. */
         internal fun id(original: String, e: FaceEdit, icons: Boolean): String {
             if (e.none) return original
-            val print = (listOf(original, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0) + listOfNotNull(e.paint) + if (icons) listOf("icone") else emptyList()).hashCode()
+            val print = (listOf(original, e.hue, e.color, if (e.photo == null) 0 else e.light, e.photo?.contentHashCode() ?: 0) + listOfNotNull(e.paint) + (if (icons) listOf("icone") else emptyList()) + if (e.glow == GLOW) emptyList() else listOf("always-on", e.glow)).hashCode()
             return original.take(3) + "%06d".format(abs(print % 1_000_000))
         }
 
@@ -287,8 +315,8 @@ class FaceKit private constructor(
                 next = at + b.getInt(row + 12)
                 if (screen == 1 || kind != 5) {
                     val piece = data(row)
-                    val blocks = if (screen == 0 || kind !in 2..3 || b.getInt(row) in icons.always) 0 else if (kind == 2) 1 else piece[1].toInt() and 0xFF
-                    return@map Entry(row, "", piece, blocks)
+                    val blocks = if (screen == 0 || kind !in 2..3) 0 else if (kind == 2) 1 else piece[1].toInt() and 0xFF
+                    return@map Entry(row, "", piece, blocks, b.getInt(row) in icons.always)
                 }
                 val head = b.getInt(at)
                 val label = head ushr 24

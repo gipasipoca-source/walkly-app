@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.9
+
+- **Tidier widget.** The text that had become too large in 2.0.8 is smaller, there is more room between the lines, and the values are lined up in a column.
+
+## Novità della 2.0.9
+
+- **Widget più ordinato.** Le scritte diventate troppo grandi con la 2.0.8 sono più piccole, c'è più spazio fra le righe e i valori sono allineati in colonna.
+
 ## What's new in 2.0.8
 
 - **Roomier widget.** Sleep is no longer in the widget, in any size: the number of steps, heart, stress and calories are larger. Sleep stays in the app, as before.

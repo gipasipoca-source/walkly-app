@@ -46,7 +46,7 @@ object FaceSources {
     @Synchronized
     fun keep(c: Context, id: String, original: FaceFile, own: OwnFaces.Entry?, kit: FaceKit, edit: FaceEdit) {
         try {
-            val o = JSONObject().put("hue", edit.hue).put("color", edit.color).put("light", edit.light).put("at", System.currentTimeMillis())
+            val o = JSONObject().put("hue", edit.hue).put("color", edit.color).put("light", edit.light).put("glow", edit.glow).put("at", System.currentTimeMillis())
             if (edit.paint != null) o.put("paint", edit.paint)
             if (own != null) o.put("own", own.key) else {
                 val name = original.id + ".face"
@@ -88,7 +88,7 @@ object FaceSources {
 
     private fun saved(c: Context, o: JSONObject?, entries: List<OwnFaces.Entry>): Source? {
         if (o == null) return null
-        val edit = FaceEdit(o.optInt("hue"), o.optInt("color", 100), o.optInt("light", 60), paint = if (o.has("paint")) o.getInt("paint") else null)
+        val edit = FaceEdit(o.optInt("hue"), o.optInt("color", 100), o.optInt("light", 60), paint = if (o.has("paint")) o.getInt("paint") else null, glow = o.optInt("glow", FaceKit.GLOW))
         val photo = o.optString("photo").takeIf { it.isNotEmpty() }?.let { File(dir(c), it) }
         val entry = entries.firstOrNull { it.key == o.optString("own", o.optString("gallery")) }
         if (entry != null) return Source(entry, null, edit, photo)
@@ -106,11 +106,11 @@ object FaceSources {
         return Source(entry, null, guess(entry.id, f.id))
     }
 
-    /** Quale modifica dà quel codice: colore e intensità si trovano provandoli, la foto no. */
+    /** Quale modifica dà quel codice: colore, intensità e luminosità si trovano provandoli, la foto no. */
     private fun guess(original: String, id: String): FaceEdit {
-        for (icons in listOf(true, false)) for (color in 0..200 step 10) {
-            for (hue in 0 until 360 step 15) FaceEdit(hue, color).let { if (!it.none && FaceKit.id(original, it, icons) == id) return it }
-            for (paint in PAINTS) FaceEdit(color = color, paint = paint).let { if (FaceKit.id(original, it, icons) == id) return it }
+        for (glow in FaceKit.GLOWS) for (icons in listOf(true, false)) for (color in 0..200 step 10) {
+            for (hue in 0 until 360 step 15) FaceEdit(hue, color, glow = glow).let { if (!it.none && FaceKit.id(original, it, icons) == id) return it }
+            for (paint in PAINTS) FaceEdit(color = color, paint = paint, glow = glow).let { if (FaceKit.id(original, it, icons) == id) return it }
         }
         return FaceEdit()
     }
