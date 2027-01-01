@@ -87,16 +87,15 @@ class StepsWidget : AppWidgetProvider() {
     }
 
     companion object {
-        /** Misure in dp della disposizione larga: cerchi, numero dei passi, elenco e testo dell'elenco. Deve starci anche "≈ 1.888". */
-        private class Sizes(val rings: Float, val level: Float, val list: Float, val text: Float)
+        /** Misure in dp della disposizione larga: cerchi, numero dei passi, elenco, testo dell'elenco e margine a destra. Deve starci anche "≈ 1.888". */
+        private class Sizes(val rings: Float, val level: Float, val list: Float, val text: Float, val end: Float = 0f)
 
-        private val SMALL = Sizes(64f, 33f, 57f, 11.5f)
-        private val COMPACT = Sizes(68f, 33f, 57f, 12.5f)
-        private val MEDIUM = Sizes(104f, 40f, 64f, 15f)
-        private val ROOMY = Sizes(114f, 44f, 68f, 15f)
-        private val WIDE = Sizes(114f, 44f, 69f, 18f)
-        private val BIG = Sizes(136f, 58f, 102f, 18f)
-        private val HUGE = Sizes(150f, 64f, 114f, 22f)
+        private val SMALL = Sizes(60f, 28f, 60f, 11.5f)
+        private val COMPACT = Sizes(66f, 28f, 60f, 12f)
+        private val MEDIUM = Sizes(104f, 32f, 66f, 13.5f)
+        private val ROOMY = Sizes(114f, 34f, 72f, 14f)
+        private val WIDE = Sizes(114f, 34f, 72f, 14f, 12f)
+        private val BIG = Sizes(136f, 42f, 96f, 15.5f, 4f)
 
         private val STATS = intArrayOf(R.id.w_heart, R.id.w_stress, R.id.w_calories)
         private val LABELS = intArrayOf(R.id.w_k_heart, R.id.w_k_stress, R.id.w_k_calories)
@@ -130,7 +129,6 @@ class StepsWidget : AppWidgetProvider() {
                         SizeF(296f, 148f) to full(c, i, ROOMY),
                         SizeF(326f, 148f) to full(c, i, WIDE),
                         SizeF(336f, 220f) to full(c, i, BIG),
-                        SizeF(380f, 220f) to full(c, i, HUGE),
                     )
                 )
             }
@@ -222,13 +220,11 @@ class StepsWidget : AppWidgetProvider() {
                 v.setInt(R.id.w_rings, "setMaxHeight", (size.rings * c.resources.displayMetrics.density).roundToInt())
                 v.setViewLayoutHeight(R.id.w_level, size.level, TypedValue.COMPLEX_UNIT_DIP)
                 v.setViewLayoutHeight(R.id.w_list, size.list, TypedValue.COMPLEX_UNIT_DIP)
+                v.setViewPadding(R.id.w_list, 0, 0, (size.end * c.resources.displayMetrics.density).roundToInt(), 0)
                 for (id in STATS + LABELS) v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size.text)
-                for (id in ICONS) {
-                    v.setViewLayoutWidth(id, size.text + 1, TypedValue.COMPLEX_UNIT_DIP)
-                    v.setViewLayoutHeight(id, size.text + 1, TypedValue.COMPLEX_UNIT_DIP)
-                }
+                for (id in ICONS) v.setViewLayoutWidth(id, size.text + 1, TypedValue.COMPLEX_UNIT_DIP)
                 // Nelle misure più basse non c'è posto per la riga sopra il numero.
-                if (size.level < 40f) v.setViewVisibility(R.id.w_state, View.GONE)
+                if (size.level < 30f) v.setViewVisibility(R.id.w_state, View.GONE)
             }
             return v
         }

@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.8
+
+- **Roomier widget.** Sleep is no longer in the widget, in any size: the number of steps, heart, stress and calories are larger. Sleep stays in the app, as before.
+
+## Novità della 2.0.8
+
+- **Widget più arioso.** Il sonno non c'è più nel widget, in nessuna misura: il numero dei passi, cuore, stress e calorie sono più grandi. Il sonno resta nell'app, come prima.
+
 ## What's new in 2.0.7
 
 - **Rugged looks like real metal.** The case is now rendered in 3D, with reflections, worn edges and detailed screws, and the blocks at the sides are shaded.

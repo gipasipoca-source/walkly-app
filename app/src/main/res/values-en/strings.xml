@@ -774,6 +774,9 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_0_9">
+        <item>Tidier widget: smaller text, more room between the lines, values lined up in a column.</item>
+    </string-array>
     <string-array name="news_2_0_8">
         <item>The widget no longer shows sleep: steps, heart, stress and calories are larger. Sleep stays in the app.</item>
     </string-array>
