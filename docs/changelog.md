@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.1.2
+
+- **Classica romana has its preview again.** In 2.1.1 it was black in the app. The design of the face is the same: if you had already installed it, you can keep it.
+
+## Novità della 2.1.2
+
+- **La Classica romana ha di nuovo la sua anteprima.** Nella 2.1.1 in app era nera. Il disegno è lo stesso: se l'avevi già installata, puoi tenerla.
+
 ## What's new in 2.1.1
 
 - **New watch face: Classica romana.** The black Classica with Roman numerals, turned towards the center. It has the always-on display, with the same colors and brightness levels as the others. Classica nera stays.

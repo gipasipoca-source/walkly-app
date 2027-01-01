@@ -1,12 +1,12 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 2.1.2
+## What's new in 2.1.3
 
-- **Classica romana has its preview again.** In 2.1.1 it was black in the app. The design of the face is the same: if you had already installed it, you can keep it.
+- **Titles no longer overlap.** While you scroll any page, the large title now disappears before the small one shows up.
 
-## Novità della 2.1.2
+## Novità della 2.1.3
 
-- **La Classica romana ha di nuovo la sua anteprima.** Nella 2.1.1 in app era nera. Il disegno è lo stesso: se l'avevi già installata, puoi tenerla.
+- **I titoli non si sovrappongono più.** Scorrendo qualsiasi pagina, il titolo grande ora sparisce prima che compaia quello piccolo.
 
 ## Install · Installazione
 

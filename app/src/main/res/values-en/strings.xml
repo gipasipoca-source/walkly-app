@@ -781,6 +781,9 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_1_3">
+        <item>While you scroll, the large title disappears before the small one shows up: they no longer overlap.</item>
+    </string-array>
     <string-array name="news_2_1_2">
         <item>The preview of Classica romana is no longer black. If you had already installed it, you can keep it: the design is the same.</item>
     </string-array>

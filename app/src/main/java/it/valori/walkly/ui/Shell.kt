@@ -61,6 +61,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -236,6 +237,13 @@ fun Shell(
     }
 }
 
+/**
+ * A che punto dello scorrimento il titolo grande, alto [big] e centrato, lascia il posto a quello piccolo, che occupa gli ultimi
+ * [small] dell'intestazione: prima che si tocchino. Non si vedono mai tutti e due insieme.
+ */
+internal fun swapAt(hx: Float, hc: Float, big: Float, small: Float): Float = ((hx - 2 * small - big) / (hx - hc)).coerceIn(0.12f, 0.4f)
+private const val SMALL_BOTTOM = 15f
+
 @Composable
 private fun Header(title: String, hx: Float, hc: Float, scroll: ScrollState, enter: Float) {
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -250,10 +258,17 @@ private fun Header(title: String, hx: Float, hc: Float, scroll: ScrollState, ent
         val room = with(density) { (maxWidth - 48.dp).toPx() }
         val word = title.split(' ').maxOf { measurer.measure(it, big, maxLines = 1).size.width }
         val line = measurer.measure(title, small, maxLines = 1).size.width
+        val large = big.copy(fontSize = big.fontSize * minOf(1f, room / word), lineHeight = big.lineHeight * minOf(1f, room / word))
+        val little = small.copy(fontSize = small.fontSize * minOf(1f, room / line))
+        val swap = remember(title, large, little, room, hx, density) {
+            val tall = measurer.measure(title, large, maxLines = 2, constraints = Constraints(maxWidth = room.toInt())).size.height
+            val low = measurer.measure(title, little, maxLines = 1).size.height
+            with(density) { swapAt(hx, hc, tall.toDp().value, low.toDp().value + SMALL_BOTTOM + 4f) }
+        }
         T(
-            title, big.copy(fontSize = big.fontSize * minOf(1f, room / word), lineHeight = big.lineHeight * minOf(1f, room / word)), colors.text,
+            title, large, colors.text,
             Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 24.dp).semantics { heading() }.graphicsLayer {
-                alpha = (1 - p / 0.55f).coerceIn(0f, 1f) * enter
+                alpha = (1 - p / swap).coerceIn(0f, 1f) * enter
                 val s = 0.94f + 0.06f * enter
                 scaleX = s
                 scaleY = s
@@ -261,9 +276,9 @@ private fun Header(title: String, hx: Float, hc: Float, scroll: ScrollState, ent
             maxLines = 2, align = TextAlign.Center,
         )
         T(
-            title, small.copy(fontSize = small.fontSize * minOf(1f, room / line)), colors.text,
-            Modifier.align(Alignment.BottomStart).padding(start = 24.dp, end = 24.dp, bottom = 15.dp)
-                .graphicsLayer { alpha = ((p - 0.25f) / 0.6f).coerceIn(0f, 1f) },
+            title, little, colors.text,
+            Modifier.align(Alignment.BottomStart).padding(start = 24.dp, end = 24.dp, bottom = SMALL_BOTTOM.dp)
+                .graphicsLayer { alpha = ((p - swap) / 0.4f).coerceIn(0f, 1f) },
             maxLines = 1,
         )
     }
