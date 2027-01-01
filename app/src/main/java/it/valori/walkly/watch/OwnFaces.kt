@@ -44,7 +44,7 @@ object OwnFaces {
         entry("Pixel", 3, 1018, 218, 718),
         entry("Scala", 8, 2019, 219, 719, 819, 1019, 1319),
         entry("Classica nera", 4, 1020, 220, 720, 820),
-        entry("Classica romana", 1, 3023),
+        entry("Classica romana", 2, 3123, 3023),
         entry("Rugged", 2, 3121, 3021),
         entry("Rugged crepe", 3, 3222, 3022),
     )

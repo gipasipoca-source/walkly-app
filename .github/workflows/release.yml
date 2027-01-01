@@ -15,6 +15,10 @@ jobs:
       - name: Scarica il progetto
         uses: actions/checkout@v6
 
+      # Un'anteprima vuota ferma tutto: né APK né pubblicazione.
+      - name: Controlla le watchface
+        run: python3 tools/watchfaces/controlla.py app/src/main/assets/watchfaces
+
       - name: Configura Java
         uses: actions/setup-java@v5
         with:

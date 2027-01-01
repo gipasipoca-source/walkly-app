@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.1.1
+
+- **New watch face: Classica romana.** The black Classica with Roman numerals, turned towards the center. It has the always-on display, with the same colors and brightness levels as the others. Classica nera stays.
+
+## Novità della 2.1.1
+
+- **Nuova watchface: Classica romana.** La Classica nera con i numeri romani, girati verso il centro. Ha l'always-on, con gli stessi colori e livelli di luminosità delle altre. La Classica nera resta.
+
 ## What's new in 2.1.0
 
 - **Always-on brightness.** On the page of every Walkly watch face, under the colors, you can choose Low, Medium (as before) or High. It changes how bright the drawing is; the watch itself still sets the light of the screen. With High the battery may last a little less.

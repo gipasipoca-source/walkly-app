@@ -654,7 +654,7 @@ def neon():
     return f
 
 def classica(dark=False, roman=False):
-    f = Duo("classicaromana", "Walkly Classica romana 1", "167993023") if roman else Duo("classicanera", "Walkly Classica nera 4", "167991020") if dark else Duo("classica", "Walkly Classica 4", "167991017")
+    f = Duo("classicaromana", "Walkly Classica romana 2", "167993123") if roman else Duo("classicanera", "Walkly Classica nera 4", "167991020") if dark else Duo("classica", "Walkly Classica 4", "167991017")
     PAPER, INK, SOFT, RED, EDGE, DIAL, THIN = (0, WHITE, 0x9AA0A8, 0xFF5238, 0x33373D, 0, 0x70767E) if dark else (0xF3F1EC, 0x17181A, 0x6B6D72, 0xE8452C, 0xD9D6CE, 0xFFFFFF, 0x9B9CA0); cx, cy, r = 216, 257, 196
     f.big.paste(rgb(PAPER) + (255,), (0, 0, W * SS, H * SS)); f.box(cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4, r + 2, EDGE); f.box(cx - r, cy - r, 2 * r, 2 * r, r, DIAL)
     for i in range(60):

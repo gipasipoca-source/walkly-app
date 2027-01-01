@@ -781,6 +781,9 @@
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
     </string-array>
+    <string-array name="news_2_1_2">
+        <item>L\'anteprima della Classica romana non è più nera. Se l\'avevi già installata puoi tenerla: il disegno è lo stesso.</item>
+    </string-array>
     <string-array name="news_2_1_1">
         <item>Nuova watchface Classica romana: la Classica nera con i numeri romani. Le altre restano com\'erano.</item>
     </string-array>
