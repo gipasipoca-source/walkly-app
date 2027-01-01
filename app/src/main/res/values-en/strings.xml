@@ -781,6 +781,9 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_1_1">
+        <item>New watch face, Classica romana: the black Classica with Roman numerals. The other faces stay as they are.</item>
+    </string-array>
     <string-array name="news_2_1_0">
         <item>You can choose the brightness of the always-on display: Low, Medium or High. It is on the page of every Walkly watch face, under the colors.</item>
         <item>The same page now also shows how the always-on display will look.</item>

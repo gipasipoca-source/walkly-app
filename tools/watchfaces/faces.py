@@ -653,14 +653,18 @@ def neon():
     f.neons("w", S, 38, WHITE, "0123456789-"); f.weather(146, 432, 46); f.run(200, 455, "l", f.num("w", "temp"), dict(file=f.neon("°", S, 38, WHITE)))
     return f
 
-def classica(dark=False):
-    f = Duo("classicanera", "Walkly Classica nera 4", "167991020") if dark else Duo("classica", "Walkly Classica 4", "167991017")
+def classica(dark=False, roman=False):
+    f = Duo("classicaromana", "Walkly Classica romana 1", "167993023") if roman else Duo("classicanera", "Walkly Classica nera 4", "167991020") if dark else Duo("classica", "Walkly Classica 4", "167991017")
     PAPER, INK, SOFT, RED, EDGE, DIAL, THIN = (0, WHITE, 0x9AA0A8, 0xFF5238, 0x33373D, 0, 0x70767E) if dark else (0xF3F1EC, 0x17181A, 0x6B6D72, 0xE8452C, 0xD9D6CE, 0xFFFFFF, 0x9B9CA0); cx, cy, r = 216, 257, 196
     f.big.paste(rgb(PAPER) + (255,), (0, 0, W * SS, H * SS)); f.box(cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4, r + 2, EDGE); f.box(cx - r, cy - r, 2 * r, 2 * r, r, DIAL)
     for i in range(60):
         a = math.radians(i * 6); big = i % 5 == 0; k = (r - 6, r - (20 if big else 14))
         f.d.line([((cx + math.sin(a) * q) * SS, (cy - math.cos(a) * q) * SS) for q in k], fill=rgb(INK if big else THIN) + (255,), width=round((5 if big else 2) * SS))
-    for i in range(12): a = math.radians(i * 30); f.text(str(i or 12), cx + math.sin(a) * 153, cy - math.cos(a) * 153, B, 46, INK, "c")
+    # numeri romani girati verso il centro, come sui quadranti classici
+    for i, n in enumerate(("XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI") if roman else ()):
+        ft = font("LiberationSerif-Bold", 39 * SS); z = 110 * SS; m = Image.new("L", (z, z), 0); cap = -ft.getbbox("X", anchor="ls")[1]; ImageDraw.Draw(m).text((z / 2, z / 2 + cap / 2), n, font=ft, fill=255, anchor="ms"); m = m.rotate(-30 * i, Image.BICUBIC); a = math.radians(i * 30)
+        f.big.paste(rgb(INK) + (255,), (round((cx + math.sin(a) * 157) * SS - z / 2), round((cy - math.cos(a) * 157) * SS - z / 2)), m)
+    for i in range(0 if roman else 12): a = math.radians(i * 30); f.text(str(i or 12), cx + math.sin(a) * 153, cy - math.cos(a) * 153, B, 46, INK, "c")
     f.style("v", B, 25, INK); f.style("d", S, 25, INK); f.run(cx, 158, "c", f.weekday(B, 25, RED)); f.run(cx, 188, "c", f.num("d", "dd", 2), f.month(S, 25, INK, 6, short=True))
     f.weather(172, 297, 34, None if dark else INK); f.run(210, 315, "l", f.num("v", "temp"), f.unit("°", B, 25, INK, 0))
     f.run(158, 346, "c", dict(file=f.sprite(icon("stress", 19, RED))), f.num("v", "stress", 3, 4)); f.run(263, 346, "c", dict(file=f.sprite(icon("bed", 19, RED))), f.num("v", "sleep", 5, 4))
@@ -897,9 +901,11 @@ def rugged(label="OUTDOOR", broken=False):  # scritta in basso scelta da Simone,
 
 def classicanera(): return classica(True)
 
+def classicaromana(): return classica(True, True)
+
 def ruggedcrepe(): return rugged(broken=True)
 
-ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana, quarzo, resina, giornata, neon, classica, pixel, scala, classicanera, rugged, ruggedcrepe)
+ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana, quarzo, resina, giornata, neon, classica, pixel, scala, classicanera, rugged, ruggedcrepe, classicaromana)
 if __name__ == "__main__":
     out, want = sys.argv[1], sys.argv[2:]
     for make in ALL:
