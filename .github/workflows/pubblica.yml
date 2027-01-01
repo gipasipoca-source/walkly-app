@@ -1,8 +1,13 @@
 name: Walkly pubblica
 
-# Si avvia solo a mano, da chi pubblica Walkly. Compila, firma, controlla l'APK e pubblica la release della versione che sta in main.
+# Compila, firma, controlla l'APK e pubblica la release della versione che sta in main. Parte in due modi:
+# - da sola, quando in main cambia .github/versione-pronta e dentro c'è la stessa versione dell'app: quel file dice che può uscire;
+# - a mano, da chi pubblica Walkly.
 # Con "bozza" la release resta da pubblicare a mano. Se un controllo non passa, non esce niente.
 on:
+  push:
+    branches: [main]
+    paths: [.github/versione-pronta]
   workflow_dispatch:
     inputs:
       bozza:
@@ -16,7 +21,30 @@ permissions:
   contents: read
 
 jobs:
+  pronta:
+    runs-on: ubuntu-latest
+    outputs:
+      esce: ${{ steps.guarda.outputs.esce }}
+
+    steps:
+      - name: Scarica il progetto
+        uses: actions/checkout@v6
+
+      - name: Guarda se la versione può uscire
+        id: guarda
+        run: |
+          version="$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
+          ready="$(tr -d '[:space:]' < .github/versione-pronta)"
+          if test "$GITHUB_EVENT_NAME" = workflow_dispatch || { test -n "$version" && test "$ready" = "$version"; }; then
+            echo "esce=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::La $version non è ancora segnata come pronta: non esce niente"
+            echo "esce=no" >> "$GITHUB_OUTPUT"
+          fi
+
   apk:
+    needs: pronta
+    if: needs.pronta.outputs.esce == 'si'
     uses: ./.github/workflows/release.yml
     secrets: inherit
 
