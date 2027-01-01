@@ -63,7 +63,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Scarica l'APK firmato
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: Walkly
           path: apk
