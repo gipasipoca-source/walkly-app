@@ -44,7 +44,22 @@ object OwnFaces {
         entry("Pixel", 3, 1018, 218, 718),
         entry("Scala", 8, 2019, 219, 719, 819, 1019, 1319),
         entry("Classica nera", 4, 1020, 220, 720, 820),
+        entry("Rugged", 1, 3021),
+        entry("Rugged crepe", 1, 3022),
     )
+
+    /** Le watchface che hanno anche il vetro crepato: nella galleria c'è solo quella normale, l'altra si sceglie nella sua pagina. */
+    private val GLASS = mapOf("walkly-rugged" to "walkly-rugged-crepe")
+    val GALLERY = ALL.filter { it.key !in GLASS.values }
+
+    /** Se ha il vetro crepato; null se non si può scegliere. */
+    fun cracked(e: Entry): Boolean? = if (e.key in GLASS.values) true else if (e.key in GLASS) false else null
+
+    /** La stessa watchface con l'altro vetro. */
+    fun glass(e: Entry, cracked: Boolean): Entry {
+        val (normal, broken) = GLASS.entries.firstOrNull { e.key == it.key || e.key == it.value } ?: return e
+        return ALL.first { it.key == if (cracked) broken else normal }
+    }
 
     private const val FIRST = 167_990_000
 

@@ -806,9 +806,109 @@ pcall(move.go)"""
     f.style("o", B, 25, WHITE); f.run(204, 463, "r", dict(file=f.sprite(icon("o2", 23, BLUE))), f.num("o", "spo2", 3, 5), f.unit("%", S, 19, GREY, 1)); f.run(222, 463, "l", dict(file=f.sprite(icon("clock", 23, GREEN))), f.num("o", "active", 4, 5), f.unit("min", S, 19, GREY, 2))
     return f
 
+def cracks(ix, iy, seed):
+    """vetro crepato: raggi spezzati dal punto d'urto, qualche ramo, una ragnatela vicino all'urto e schegge appena più chiare. Linee sottili, così ora e dati restano leggibili"""
+    import random
+    rnd = random.Random(seed); n = 13; m = Image.new("RGBA", (W * SS, H * SS)); light, dark, glare = (Image.new("L", m.size, 0) for _ in range(3)); dl, dd, dg = map(ImageDraw.Draw, (light, dark, glare)); rays = []
+    def seg(p, q, t, a):
+        o = .9; dd.line([((p[0] + o) * SS, (p[1] + o) * SS), ((q[0] + o) * SS, (q[1] + o) * SS)], fill=round(a * .8), width=round((t + .5) * SS)); dl.line([(p[0] * SS, p[1] * SS), (q[0] * SS, q[1] * SS)], fill=round(a), width=max(1, round(t * SS)))
+    def run(x, y, a, left, t, al, depth):
+        pts = [(x, y)]; full = left
+        while left > 0:
+            s_ = min(left, rnd.uniform(10, 34)); a += rnd.gauss(0, .13); q = (x + math.cos(a) * s_, y + math.sin(a) * s_); k = .35 + .65 * left / full; seg((x, y), q, max(.5, t * k), al * k); x, y = q; pts.append(q); left -= s_
+            if depth and rnd.random() < .2: run(x, y, a + rnd.choice((-1, 1)) * rnd.uniform(.35, .8), left * rnd.uniform(.25, .5), t * .7, al * .75, depth - 1)
+        return pts
+    for i in range(n):
+        a = 2 * math.pi * (i + rnd.uniform(-.28, .28)) / n; rays.append(run(ix, iy, a, rnd.choice((90, 150, 230, 330)), 1.7, 235, 1))
+    at = lambda ray, d: next(((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k) for p, q in zip(ray, ray[1:]) for L0, L1 in [(math.dist(p, (ix, iy)), math.dist(q, (ix, iy)))] if L0 <= d <= L1 for k in [(d - L0) / max(L1 - L0, 1e-6)]), ray[-1])
+    for d, keep in ((9, 1), (19, .9), (33, .7), (54, .45), (84, .22)):
+        for i in range(n):
+            if rnd.random() < keep: seg(at(rays[i], d * rnd.uniform(.9, 1.1)), at(rays[(i + 1) % n], d * rnd.uniform(.9, 1.1)), 1.1, 190 - d)
+    for i in range(n):
+        if rnd.random() < .5: dg.polygon([(x * SS, y * SS) for x, y in [(ix, iy), at(rays[i], 84), at(rays[(i + 1) % n], 84)]], fill=rnd.randint(12, 26))
+    dl.ellipse([(ix - 3.2) * SS, (iy - 3.2) * SS, (ix + 3.2) * SS, (iy + 3.2) * SS], fill=255)
+    out = Image.new("RGBA", (W, H))
+    for c, q in ((0xFFFFFF, glare), (0, dark), (0xF2F5F7, light)): out.alpha_composite(tint(few(q.resize((W, H), Image.LANCZOS)), c))
+    return out
+
+def rugged(label="OUTDOOR", broken=False):  # scritta in basso scelta da Simone, tra le strisce; vuota = una striscia sola
+    import numpy as np
+    f = Duo("ruggedcrepe", "Walkly Rugged crepe 1", "167993022") if broken else Duo("rugged", "Walkly Rugged 1", "167993021"); ORANGE, SAND, PLATE, RIM, DARK = 0xFF8A1F, 0xF4EFE2, 0x1B1E20, 0x3A3F43, 0x0B0C0D
+    n = 2; w, h = W * n, H * n; yy, xx = np.mgrid[0:h, 0:w]; X, Y = (xx + .5) / n, (yy + .5) / n
+    # distanza dal bordo dello schermo e direzione verso fuori, con gli angoli veri
+    qx, qy = np.abs(X - W / 2) - (W / 2 - EDGE), np.abs(Y - H / 2) - (H / 2 - EDGE); ox, oy = np.maximum(qx, 0), np.maximum(qy, 0); L = np.hypot(ox, oy); corner = L > 0
+    dist = EDGE - np.where(corner, L, np.maximum(qx, qy)); sx, sy = np.sign(X - W / 2), np.sign(Y - H / 2)
+    nx, ny = np.where(corner, ox / np.maximum(L, 1e-6), qx > qy) * sx, np.where(corner, oy / np.maximum(L, 1e-6), qy >= qx) * sy; lit = -(nx * .55 + ny * .83)
+    rnd = np.random.default_rng(7); grain = rnd.normal(0, 1, (h, w)); k = 25; c = np.cumsum(np.pad(grain, ((0, 0), (k, 0))), 1); brush = (c[:, k:] - c[:, :-k]) / k ** .5
+    v = np.zeros((h, w)); rub = 17 + 5 * (((X + Y) % 9 < 1.2) | ((X - Y) % 9 < 1.2))                                   # fondo: gomma zigrinata
+    v = np.where(dist >= 48, rub, v); v = np.where((dist >= 5) & (dist < 12), 78 + 62 * lit, v)                       # smusso esterno
+    v = np.where((dist >= 12) & (dist < 41), 70 + 3.2 * brush + 13 * (1 - Y / H), v); v = np.where((dist >= 41) & (dist < 48), 46 - 34 * lit, v)    # piano satinato, smusso interno
+    for a in (12, 41): v = np.where(abs(dist - a) < .6, 20, v)
+    v = np.where((dist >= 48) & (dist < 52), v * .35, v)
+    v = np.clip(v, 0, 255); im = Image.fromarray(np.dstack([v * .97, v, v * 1.03]).clip(0, 255).astype("uint8")); f.big.paste(im.resize((W * SS, H * SS), Image.BICUBIC)); d = f.d
+    line = lambda x0, y0, x1, y1, t, c: d.line([(x0 * SS, y0 * SS), (x1 * SS, y1 * SS)], fill=rgb(c) + (255,), width=round(t * SS))
+    # tacche incise sopra e sotto, con il filo di luce
+    for i in range(-5, 6):
+        x = 216 + i * 18; b = i == 0
+        for y0, y1 in ((16, 37 if not i % 5 else 28), (H - 16, H - (37 if not i % 5 else 28))): line(x + 1.2, y0, x + 1.2, y1, 5 if b else 3, 0x8B9196); line(x, y0, x, y1, 5 if b else 3, ORANGE if b else 0x101213)
+    # viti a brugola negli angoli
+    for i, (x, y) in enumerate(((49, 49), (W - 49, 49), (W - 49, H - 49), (49, H - 49))):
+        for r, c in ((17, 0x0A0B0C), (15, 0x9AA0A5), (13.6, 0x6C7277)): d.ellipse([(x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS], fill=rgb(c) + (255,))
+        d.arc([(x - 13) * SS, (y - 13) * SS, (x + 13) * SS, (y + 13) * SS], 190, 290, fill=rgb(0xC9CED2) + (255,), width=round(1.6 * SS))
+        d.polygon([((x + 8 * math.cos(math.radians(a + 17 * i))) * SS, (y + 8 * math.sin(math.radians(a + 17 * i))) * SS) for a in range(0, 360, 60)], fill=rgb(0x0E1011) + (255,))
+    # blocchi luminosi nella ghiera: a sinistra i passi verso l'obiettivo, a destra la batteria
+    Y0, BH, GAP = 128, 22, 4
+    def block(m, k, x, full=True):
+        y = Y0 + (9 - k) * (BH + GAP) - 128; ImageDraw.Draw(m).rounded_rectangle([x * SS, y * SS, (x + 15) * SS - 1, (y + BH) * SS - 1], 3 * SS, fill=255)
+    for x, fld, c in ((19, "steppct", ORANGE), (W - 34, "bat", STEPS)):
+        f.box(x - 3, Y0 - 3, 21, 10 * (BH + GAP) + 2, 5, 0x0A0B0C)
+        for k in range(10): f.box(x, Y0 + k * (BH + GAP), 15, BH, 3, 0x26292B)
+        fs = []
+        for n_ in range(1, 11):
+            m = Image.new("L", (15 * SS, 260 * SS), 0)
+            for k in range(n_): block(m, k, 0)
+            fs.append(f.add(tint(m.resize((15, 260), Image.LANCZOS), c)))
+        f.fill(fld, x, Y0, fs)
+    # data
+    f.style("d", B, 25, SAND); f.run(216, 72, "c", f.weekday(B, 25, ORANGE), f.num("d", "dd", 2, 9), f.month(B, 25, SAND, 8, short=True))
+    # ora: cifre a stampino, con i ponticelli
+    K = "InterDisplay-Black"
+    def stencil(name, size, color):
+        f.style(name, K, size, color, "0123456789"); st = f.styles[name]
+        for ch, (fn, adv, pad, hh) in list(st.items()):
+            im = Image.open(io.BytesIO(f.files["lua/" + fn])).convert("RGBA"); A = im.getchannel("A"); z = Image.new("L", (A.width * 4, A.height * 4), 255); g = ImageDraw.Draw(z); cx = A.width * 2; top, bot = A.getbbox()[1] * 4, A.getbbox()[3] * 4; my = (top + bot) / 2; t = size * .2
+            slots = {"0": "tb", "1": "", "2": "t", "3": "tb", "4": "", "5": "b", "6": "b", "7": "", "8": "tb", "9": "t"}[ch]
+            if "t" in slots: g.rectangle([cx - t / 2, top - 4, cx + t / 2, my - size * .5], fill=0)
+            if "b" in slots: g.rectangle([cx - t / 2, my + size * .5, cx + t / 2, bot + 4], fill=0)
+            im.putalpha(ImageChops.multiply(A, z.resize(A.size, Image.LANCZOS))); f.files.pop("lua/" + fn, None); st[ch] = (f.add(im), adv, pad, hh)
+    stencil("t", 108, SAND); stencil("u", 108, ORANGE); f.run(216, 138, "c", f.num("t", "hh", 2), dict(file=f.word(":", K, 88, 0x8B9196)), f.num("u", "mm", 2))
+    # fila di mezzo: meteo, batteria, secondi
+    f.weather(62, 190, 38); f.style("m", B, 28, SAND); f.run(104, 210, "l", f.num("m", "temp"), f.unit("°", B, 28, SAND, 0))
+    f.whole(216, 210, "c", icon("bolt", 22, STEPS), "m", "bat", 4, f.unit("%", S, 21, GREY, 1))
+    f.box(316, 190, 58, 40, 8, RIM); f.box(318, 192, 54, 36, 6, DARK); f.style("s", B, 30, ORANGE, "0123456789"); f.run(345 - round(f.styles["s"]["0"][1]), 210, "l", f.num("s", "ss", 2)); f.blank.append((322, 193, 46, 34, DARK))
+    # piastre imbullonate
+    def plate(x, y, w, h, cut=9):
+        for o, c in ((0, 0x060707), (1.5, RIM), (3.5, PLATE)): d.polygon([(a * SS, b * SS) for a, b in ((x + cut, y + o), (x + w - cut, y + o), (x + w - o, y + cut), (x + w - o, y + h - cut), (x + w - cut, y + h - o), (x + cut, y + h - o), (x + o, y + h - cut), (x + o, y + cut))], fill=rgb(c) + (255,))
+        for a in (x + 9, x + w - 9):
+            for b in (y + (12 if h > 60 else h / 2),): f.box(a - 2, b - 2, 4, 4, 2, 0x555B60)
+    f.style("v", B, 30, SAND); cells = (("heart", HEART, "hr"), ("flame", KCAL, "kcal"), ("o2", BLUE, "spo2"), ("stress", STRESS, "stress"), ("bed", SLEEP, "sleep"), ("clock", LIME, "active"))
+    for i, (ic, c, fld) in enumerate(cells):
+        x, y = 52 + i % 3 * 111, 238 + i // 3 * 66; plate(x, y, 106, 62); f.icon(ic, x + 43, y + 17, 20, c); f.run(x + 53, y + 42, "c", f.num("v", fld, 5, 0, fld == "kcal"))
+    plate(52, 370, 328, 52, 12); f.icon("walk", 76, 396, 30, STEPS); f.style("p", B, 40, SAND); f.run(216, 396, "c", f.num("p", "steps", 6, 0, True)); f.style("q", B, 23, ORANGE); f.run(358, 396, "r", f.num("q", "steppct"), f.unit("%", S, 19, GREY, 1))
+    # strisce di sicurezza e nome inciso
+    m = Image.new("L", (W * SS, 14 * SS), 0); g = ImageDraw.Draw(m)
+    for k in range(-2, 40): g.polygon([((k * 16 + 8) * SS, 0), ((k * 16 + 16) * SS, 0), ((k * 16 + 8) * SS, 14 * SS), (k * 16 * SS, 14 * SS)], fill=255)
+    half = round(font("InterDisplay-ExtraBold", 20 * SS).getlength(label) / SS / 2) + 14 if label else 0
+    for x0, x1 in ((98, 216 - half), (216 + half, 334)) if label else ((98, 334),): f.box(x0, 436, x1 - x0, 12, 2, 0x0A0B0C); f.big.paste(rgb(ORANGE) + (255,), (x0 * SS, 436 * SS), m.crop((0, 0, (x1 - x0) * SS, 12 * SS)))
+    label and f.text(label, 216, 442, "InterDisplay-ExtraBold", 20, 0xA9AFB4, "c")
+    if broken: f.put(f.add(cracks(366, 92, 5)), 0, 0)  # sta sopra a tutto, uguale nelle due schermate
+    return f
+
 def classicanera(): return classica(True)
 
-ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana, quarzo, resina, giornata, neon, classica, pixel, scala, classicanera)
+def ruggedcrepe(): return rugged(broken=True)
+
+ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana, quarzo, resina, giornata, neon, classica, pixel, scala, classicanera, rugged, ruggedcrepe)
 if __name__ == "__main__":
     out, want = sys.argv[1], sys.argv[2:]
     for make in ALL:

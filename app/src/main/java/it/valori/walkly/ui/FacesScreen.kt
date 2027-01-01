@@ -167,6 +167,10 @@ fun FaceFileScreen(
     photo: IntArray? = null, onPhoto: () -> Unit = {}, onNoPhoto: () -> Unit = {},
     /** Come si parte, se se ne cambia una già sull'orologio; null = è una nuova. */
     again: FaceEdit? = null,
+    /** Cambia quando si apre un'altra watchface: se cambia solo il file, per il vetro, le modifiche scelte restano. */
+    picked: Any? = null,
+    /** Vetro crepato o normale; null se non si può scegliere. [loading]: il file col vetro scelto non è ancora pronto. */
+    cracked: Boolean? = null, loading: Boolean = false, onCracked: (Boolean) -> Unit = {},
 ) {
     val c = LocalText.current
     if (file == null) {
@@ -181,14 +185,15 @@ fun FaceFileScreen(
         return
     }
 
+    val start = picked ?: file
     val name = file.name.ifEmpty { str(R.string.faces_unnamed, file.id) }
-    var hue by remember(file) { mutableIntStateOf(again?.hue ?: 0) }
-    var color by remember(file) { mutableIntStateOf(again?.color ?: 100) }
-    var light by remember(file) { mutableIntStateOf(again?.light ?: 60) }
-    var paint by remember(file) { mutableStateOf(again?.paint) }
+    var hue by remember(start) { mutableIntStateOf(again?.hue ?: 0) }
+    var color by remember(start) { mutableIntStateOf(again?.color ?: 100) }
+    var light by remember(start) { mutableIntStateOf(again?.light ?: 60) }
+    var paint by remember(start) { mutableStateOf(again?.paint) }
     // Personalizzabile: la barra resta aperta anche se capita su uno dei colori pronti.
-    var own by remember(file) { mutableStateOf(again?.paint?.let { it !in FaceKit.PAINTS } == true) }
-    var wheel by remember(file) { mutableIntStateOf(again?.paint?.takeIf { it !in FaceKit.PAINTS }?.let(::degrees) ?: 180) }
+    var own by remember(start) { mutableStateOf(again?.paint?.let { it !in FaceKit.PAINTS } == true) }
+    var wheel by remember(start) { mutableIntStateOf(again?.paint?.takeIf { it !in FaceKit.PAINTS }?.let(::degrees) ?: 180) }
     val edit = remember(hue, color, light, photo, paint) { FaceEdit(hue, color, light, photo, paint) }
     val id = remember(edit, kit) { kit?.id(edit) ?: file.id }
     val ownName = str(R.string.faces_own_name, name)
@@ -243,6 +248,7 @@ fun FaceFileScreen(
             if (own) Slider(wheel, 0, 360 - FaceKit.WHEEL_STEP, FaceKit.WHEEL_STEP, str(R.string.tint_own), "$wheel°", RAINBOW) { wheel = it; paint = FaceKit.wheel(it) }
             Labeled(str(R.string.face_color), "$color%", Modifier.padding(top = 18.dp))
             Slider(color, 0, 200, 10, str(R.string.face_color), "$color%") { color = it }
+            if (cracked != null) Toggle(str(R.string.face_cracked), cracked, true, onCracked)
             if (kit.takesPhoto) {
                 if (photo != null) {
                     Labeled(str(R.string.face_light), "$light%", Modifier.padding(top = 18.dp))
@@ -286,7 +292,7 @@ fun FaceFileScreen(
         }
         Note(str(stop ?: R.string.faces_risk), if (install != null) Modifier.padding(top = 10.dp) else Modifier)
         if (broken) T(str(R.string.face_broken), type(14.0, FontWeight.SemiBold, line = 1.4), colors.low, Modifier.padding(top = 10.dp))
-        Btn(str(if (making) R.string.face_making else R.string.faces_install), enabled = stop == null && !making) { asking = true }
+        Btn(str(if (making) R.string.face_making else R.string.faces_install), enabled = stop == null && !making && !loading) { asking = true }
         if (fromFile) Btn(str(R.string.faces_file_other), secondary = true, enabled = !making, onClick = onFile)
     }
 }

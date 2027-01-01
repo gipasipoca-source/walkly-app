@@ -615,6 +615,7 @@
     <string name="face_original">original</string>
     <string name="faces_color_note">Use Color to give another color to a watch face already installed. Where it does not appear, Walkly does not have the original file.</string>
     <string name="face_again_note">Pick the new color and install it. It is added to the watch as a new watch face: the previous one stays until you uninstall it from the list.</string>
+    <string name="face_cracked">Cracked glass</string>
     <string name="tint_own">custom</string>
     <string name="tint_white">white</string>
     <string name="tint_red">red</string>
@@ -773,6 +774,10 @@
     <string-array name="news_1_8_2">
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
+    </string-array>
+    <string-array name="news_2_0_6">
+        <item>New watch face, Rugged: metal case, large digits, steps and battery in the side bars.</item>
+        <item>On the page of Rugged you can turn on Cracked glass: it is only a drawing, and it stays on the always-on display too.</item>
     </string-array>
     <string-array name="news_2_0_5">
         <item>Frames, boxes and words in the watch faces are no longer cut by the round corners of the screen.</item>

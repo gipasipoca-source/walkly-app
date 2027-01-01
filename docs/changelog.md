@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.0.5
+
+- **Frames no longer cut at the corners.** The corners of the Redmi Watch 6 are rounder than the drawings expected. Frames, boxes and words near the edge now fit inside them, on the normal screen and on the always-on display.
+- **Romana.** Each value sits under its icon, centered with short and long numbers.
+- **True previews.** In the app the previews have the same corners as the watch.
+
+Ten faces change: Tutto, Lancette, Parole, Tabellone, Retro, Romana, Quarzo, Resina, Neon and Scala. Install the ones you use again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them.
+
 ## What's new in 2.0.4
 
 - **Yellow for the watch faces.** It joins the ready-made colors, for every face you can recolor.
@@ -133,6 +141,14 @@ Install Tutto again from Watch > Watch faces, then choose your color again.
 - **Sleep analysis.** A score for the night, minutes per stage, awakenings, heart rate and blood oxygen in sleep, and how far your bedtime is from the usual one. In Steps choose Today, then Sleep, or open a day in History. The watch detects the stages; the score is Walkly's own and can differ from the one in Mi Fitness.
 - **Sleep the watch missed.** If the watch records less than 3 hours, Walkly can estimate a longer sleep from a low heart rate, no steps and the phone not being used. It is marked as an estimate, with no stages or score, and can count too much if you lie still while awake. For this Walkly remembers for 35 days when the phone screen was on: this stays on the phone.
 - **Fewer readings while you sleep.** After 10 minutes with the phone screen off, Walkly reads the watch every 2 hours, because frequent readings might disturb how it detects sleep. The step goal notice can come later.
+
+## Novità della 2.0.5
+
+- **Cornici non più tagliate negli angoli.** Gli angoli del Redmi Watch 6 sono più tondi di quelli dei disegni. Cornici, riquadri e scritte vicino al bordo ora ci stanno dentro, nello schermo normale e nell'always-on.
+- **Romana.** Ogni valore sta sotto la sua icona, centrato con numeri corti e lunghi.
+- **Anteprime fedeli.** Nell'app le anteprime hanno gli stessi angoli dell'orologio.
+
+Cambiano dieci watchface: Tutto, Lancette, Parole, Tabellone, Retro, Romana, Quarzo, Resina, Neon e Scala. Reinstalla quelle che usi da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli.
 
 ## Novità della 2.0.4
 

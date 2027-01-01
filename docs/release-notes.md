@@ -1,20 +1,18 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 2.0.5
+## What's new in 2.0.6
 
-- **Frames no longer cut at the corners.** The corners of the Redmi Watch 6 are rounder than the drawings expected. Frames, boxes and words near the edge now fit inside them, on the normal screen and on the always-on display.
-- **Romana.** Each value sits under its icon, centered with short and long numbers.
-- **True previews.** In the app the previews have the same corners as the watch.
+- **New watch face: Rugged.** A metal case with screws, large stencil digits, steps and battery in the side bars. It has the always-on display, and you can change its color like the others.
+- **Cracked glass, if you like it.** On the page of Rugged, turn on "Cracked glass" before installing: it is only a drawing, and it stays on the always-on display too.
 
-Ten faces change: Tutto, Lancette, Parole, Tabellone, Retro, Romana, Quarzo, Resina, Neon and Scala. Install the ones you use again from Watch > Watch faces and choose your color: the old ones stay on the watch until you remove them.
+The other faces do not change.
 
-## Novità della 2.0.5
+## Novità della 2.0.6
 
-- **Cornici non più tagliate negli angoli.** Gli angoli del Redmi Watch 6 sono più tondi di quelli dei disegni. Cornici, riquadri e scritte vicino al bordo ora ci stanno dentro, nello schermo normale e nell'always-on.
-- **Romana.** Ogni valore sta sotto la sua icona, centrato con numeri corti e lunghi.
-- **Anteprime fedeli.** Nell'app le anteprime hanno gli stessi angoli dell'orologio.
+- **Nuova watchface: Rugged.** Cassa di metallo con le viti, cifre grandi a stencil, passi e batteria nelle barre ai lati. Ha l'always-on e puoi cambiarne il colore come le altre.
+- **Vetro crepato, se ti piace.** Nella pagina di Rugged accendi "Vetro crepato" prima di installarla: è solo un disegno, e resta anche nell'always-on.
 
-Cambiano dieci watchface: Tutto, Lancette, Parole, Tabellone, Retro, Romana, Quarzo, Resina, Neon e Scala. Reinstalla quelle che usi da Orologio > Watchface e scegli il colore: quelle vecchie restano sull'orologio finché non le togli.
+Le altre watchface non cambiano.
 
 ## Install · Installazione
 

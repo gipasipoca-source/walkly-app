@@ -210,6 +210,8 @@ class MainActivity : ComponentActivity() {
     private var facePicked by mutableIntStateOf(0)
     // Una di quelle di Walkly; null se è un file del telefono.
     private var faceEntry by mutableStateOf<OwnFaces.Entry?>(null)
+    /** Il vetro scelto; null se questa watchface non ha la scelta. */
+    private var faceGlass by mutableStateOf<Boolean?>(null)
     private var faceKit by mutableStateOf<FaceKit?>(null)
     private var facePhoto by mutableStateOf<IntArray?>(null)
     private var faceJob: Job? = null
@@ -359,13 +361,14 @@ class MainActivity : ComponentActivity() {
                                 watch, onAsk = { WatchLink.askFaces() }, onWatch = openWatch, onPick = WatchLink::face, onRemove = WatchLink::removeFace,
                                 onFile = ::chooseFace,
                                 colorable = faceSources.keys, onColor = ::recolor,
-                                own = OwnFaces.ALL, preview = { OwnFaces.preview(applicationContext, it) }, onOwn = ::openFace,
+                                own = OwnFaces.GALLERY, preview = { OwnFaces.preview(applicationContext, it) }, onOwn = ::openFace,
                                 )
                             }
                             14 -> FaceFileScreen(
                                 watch, faceFile, faceProblem, ::chooseFace, ::installFace, onList = { page = 13 },
                                 faceKit, fromFile = faceEntry == null && faceAgain == null,
                                 photo = facePhoto, onPhoto = ::choosePhoto, onNoPhoto = { facePhoto = null }, again = faceAgain?.second,
+                                picked = facePicked, cracked = faceGlass, loading = faceGlass != faceEntry?.let(OwnFaces::cracked), onCracked = ::changeGlass,
                             )
                             15 -> HealthScreen(
                                 watch, onWatch = openWatch, onHeart = { WatchLink.heart(it) }, onStress = { WatchLink.stressAllDay(it) },
@@ -713,6 +716,7 @@ class MainActivity : ComponentActivity() {
         WatchLink.askFaces()
         faceJob?.cancel()
         faceEntry = entry
+        faceGlass = entry?.let(OwnFaces::cracked)
         faceAgain = null
         faceFile = null
         faceKit = null
@@ -726,6 +730,21 @@ class MainActivity : ComponentActivity() {
     private fun openFace(e: OwnFaces.Entry) {
         if (!newFace(e)) return
         faceJob = lifecycleScope.launch { show(withContext(Dispatchers.IO) { FaceFile.read(OwnFaces.read(applicationContext, e)) }) }
+    }
+
+    /** Passa al file con l'altro vetro: le modifiche già scelte restano. */
+    private fun changeGlass(cracked: Boolean) {
+        val entry = faceEntry ?: return
+        if (WatchLink.state.value.faceInstall?.busy == true) return
+        faceGlass = cracked
+        faceJob?.cancel()
+        val other = OwnFaces.glass(entry, cracked)
+        if (other.key == entry.key) return
+        WatchLink.installSeen()
+        faceJob = lifecycleScope.launch {
+            show(withContext(Dispatchers.IO) { FaceFile.read(OwnFaces.read(applicationContext, other)) })
+            faceEntry = other
+        }
     }
 
     /** Riparte dall'originale di una watchface già installata, con le modifiche che ha. */

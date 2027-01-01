@@ -615,6 +615,7 @@
     <string name="face_original">originale</string>
     <string name="faces_color_note">Con Colore dai un altro colore a una watchface già installata. Dove non compare, Walkly non ha il file originale.</string>
     <string name="face_again_note">Scegli il nuovo colore e installala. Sull\'orologio si aggiunge come watchface nuova: quella di prima resta finché non la disinstalli dall\'elenco.</string>
+    <string name="face_cracked">Vetro crepato</string>
     <string name="tint_own">personalizzabile</string>
     <string name="tint_white">bianco</string>
     <string name="tint_red">rosso</string>
@@ -773,6 +774,10 @@
     <string-array name="news_1_8_2">
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
+    </string-array>
+    <string-array name="news_2_0_6">
+        <item>Nuova watchface Rugged: cassa di metallo, cifre grandi, passi e batteria nelle barre ai lati.</item>
+        <item>Nella pagina di Rugged puoi accendere Vetro crepato: è solo un disegno, e resta anche nell\'always-on.</item>
     </string-array>
     <string-array name="news_2_0_5">
         <item>Cornici, riquadri e scritte delle watchface non sono più tagliati negli angoli tondi dello schermo.</item>
