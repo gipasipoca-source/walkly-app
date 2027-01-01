@@ -66,9 +66,10 @@ internal fun stressLevel(v: Double): Int = when {
     else -> R.string.stress_high
 }
 
+/** Dal verde al rosso, in tutti i temi. */
 internal fun stressColor(p: Palette, v: Double): Color = when {
-    v <= STRESS_LIMITS[0] -> p.accent
-    v <= STRESS_LIMITS[1] -> p.ok
+    v <= STRESS_LIMITS[0] -> p.ok
+    v <= STRESS_LIMITS[1] -> p.mild
     v <= STRESS_LIMITS[2] -> p.warm
     else -> p.heart
 }

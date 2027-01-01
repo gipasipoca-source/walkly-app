@@ -38,6 +38,8 @@ data class Palette(
     val low: Color,
     /** Arancione del cerchio delle calorie: non viene da Voltly. */
     val warm: Color,
+    /** Giallo dello stress leggero, fra [ok] e [warm]. */
+    val mild: Color,
     /** Linee del cuore e del sonno nel grafico, come sopra. */
     val heart: Color,
     val sleep: Color,
@@ -65,6 +67,7 @@ val LightPalette = Palette(
     ok = Color(0xFF179A58),
     low = Color(0xFFD93F2B),
     warm = Color(0xFFE8730C),
+    mild = Color(0xFFD6AE00),
     heart = Color(0xFFE02D3C),
     sleep = Color(0xFF7A4BE0),
 )
@@ -85,6 +88,7 @@ val DarkPalette = Palette(
     ok = Color(0xFF3DDC84),
     low = Color(0xFFFF6B57),
     warm = Color(0xFFFF9F3D),
+    mild = Color(0xFFFFDC3D),
     heart = Color(0xFFFF5560),
     sleep = Color(0xFFA588FF),
 )
@@ -106,6 +110,7 @@ val SportDarkPalette = Palette(
     ok = Color(0xFF1FE59A),
     low = Color(0xFFFF5A4A),
     warm = Color(0xFFFF8A1F),
+    mild = Color(0xFFF0EA2E),
     heart = Color(0xFFFF3D68),
     sleep = Color(0xFF9D7CFF),
     ink = Color(0xFF0B1000),
@@ -129,6 +134,7 @@ val SportLightPalette = Palette(
     ok = Color(0xFF0B8A56),
     low = Color(0xFFC23018),
     warm = Color(0xFFDB6A00),
+    mild = Color(0xFFB5A800),
     heart = Color(0xFFE0224F),
     sleep = Color(0xFF6E45E0),
     fill = Color(0xFFBDF500),

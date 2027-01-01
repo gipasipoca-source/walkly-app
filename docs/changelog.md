@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.1.4
+
+- **Sport is now the default theme.** It applies to new installs and to those who never picked a theme. If you had already chosen another one, it stays. You can change it in Details.
+
+## Novità della 2.1.4
+
+- **Il tema Sportivo ora è quello predefinito.** Vale per chi installa Walkly da zero e per chi non ha mai scelto un tema. Se ne avevi già scelto un altro, resta. Lo cambi in Dettagli.
+
 ## What's new in 2.1.3
 
 - **Titles no longer overlap.** While you scroll any page, the large title now disappears before the small one shows up.

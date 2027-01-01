@@ -1,12 +1,12 @@
 Walkly is the unofficial companion app for the **Redmi Watch 6** that works without Mi Fitness running.
 
-## What's new in 2.1.4
+## What's new in 2.1.5
 
-- **Sport is now the default theme.** It applies to new installs and to those who never picked a theme. If you had already chosen another one, it stays. You can change it in Details.
+- **Clearer stress colors.** They now go from green to red: Relaxed is green, Mild is yellow, Moderate is orange, High is red. In every theme, in the charts, in the history and in the widget.
 
-## Novità della 2.1.4
+## Novità della 2.1.5
 
-- **Il tema Sportivo ora è quello predefinito.** Vale per chi installa Walkly da zero e per chi non ha mai scelto un tema. Se ne avevi già scelto un altro, resta. Lo cambi in Dettagli.
+- **Colori dello stress più chiari.** Ora vanno dal verde al rosso: Rilassato è verde, Leggero giallo, Moderato arancione, Alto rosso. In tutti i temi, nei grafici, nella cronologia e nel widget.
 
 ## Install · Installazione
 
