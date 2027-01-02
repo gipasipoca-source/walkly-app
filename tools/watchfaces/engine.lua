@@ -214,7 +214,7 @@ function draw.p(e, v)
     if i == 0 then show(e.o, false) else put(e.o, e.files[i], e.x, e.y) end
 end
 function draw.s(e, v) show(e.o, v == true) end
-function draw.i(e, v) local f = v ~= nil and e.files[v]; if f then put(e.o, f, e.x, e.y) else show(e.o, false) end end
+function draw.i(e, v) local f; if v == nil then f = e.miss else f = e.files[v] end; if f then put(e.o, f, e.x, e.y) else show(e.o, false) end end
 function draw.h(e, v) local f = e.files[v % #e.files + 1]; put(e.o, f[1], f[2], f[3]) end
 
 @EARLY@

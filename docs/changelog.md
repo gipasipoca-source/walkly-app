@@ -2,6 +2,14 @@
 
 The newest version is in [release-notes.md](release-notes.md). La versione più nuova è in [release-notes.md](release-notes.md).
 
+## What's new in 2.1.5
+
+- **Clearer stress colors.** They now go from green to red: Relaxed is green, Mild is yellow, Moderate is orange, High is red. In every theme, in the charts, in the history and in the widget.
+
+## Novità della 2.1.5
+
+- **Colori dello stress più chiari.** Ora vanno dal verde al rosso: Rilassato è verde, Leggero giallo, Moderato arancione, Alto rosso. In tutti i temi, nei grafici, nella cronologia e nel widget.
+
 ## What's new in 2.1.4
 
 - **Sport is now the default theme.** It applies to new installs and to those who never picked a theme. If you had already chosen another one, it stays. You can change it in Details.

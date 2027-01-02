@@ -781,6 +781,9 @@
         <item>Se togli l\'orologio, il sonno che segna da solo non viene più contato: mancano battito e ossigeno.</item>
         <item>Gli orari del sonno si vedono anche quando l\'orologio non registra le fasi.</item>
     </string-array>
+    <string-array name="news_2_2_0">
+        <item>Due watchface nuove: Radar, digitale con gli anelli arancioni, e Ghiera, con le lancette e la ghiera blu. Tutte e due hanno l\'always-on e puoi cambiarne il colore.</item>
+    </string-array>
     <string-array name="news_2_1_5">
         <item>I colori dello stress ora vanno dal verde al rosso: Rilassato è verde e Leggero è giallo, in tutti i temi e nel widget.</item>
     </string-array>

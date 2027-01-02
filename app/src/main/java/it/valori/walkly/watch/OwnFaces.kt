@@ -47,6 +47,8 @@ object OwnFaces {
         entry("Classica romana", 2, 3123, 3023),
         entry("Rugged", 2, 3121, 3021),
         entry("Rugged crepe", 3, 3222, 3022),
+        entry("Radar", 1, 3024),
+        entry("Ghiera", 1, 3025),
     )
 
     /** Le watchface che hanno anche il vetro crepato: nella galleria c'è solo quella normale, l'altra si sceglie nella sua pagina. */

@@ -899,13 +899,108 @@ def rugged(label="OUTDOOR", broken=False):  # scritta in basso scelta da Simone,
     if broken: f.put(f.add(cracks(366, 92, 5)), 0, 0)  # sta sopra a tutto, uguale nelle due schermate
     return f
 
+def around(f, cx, cy, s, size, fnt, color, r, mid, low=False, box=None):
+    """scritta lungo un cerchio, lettere con il piede a raggio r; mid = angolo del centro in gradi da mezzogiorno. low = letta da sotto, in senso antiorario. box = zona da ritagliare"""
+    F = font(fnt, size * SS); cap = -F.getbbox("H", anchor="ls")[1] / SS; adv = [F.getlength(c) / SS + 1 for c in s]; tot, at = sum(adv), 0; x0, y0, x1, y1 = box; m = Image.new("L", ((x1 - x0) * SS, (y1 - y0) * SS), 0); N = size * 2 * SS
+    for c, w in zip(s, adv):
+        k = at + w / 2 - tot / 2; at += w; q = math.radians(mid) + (-1 if low else 1) * k / (r + cap / 2); R = r + cap / 2; x, y = cx + R * math.sin(q), cy - R * math.cos(q); g = Image.new("L", (N, N), 0)
+        ImageDraw.Draw(g).text((N / 2, N / 2 + cap * SS / 2), c, font=F, fill=255, anchor="ms"); g = g.rotate(180 - math.degrees(q) if low else -math.degrees(q), Image.BICUBIC)
+        p = (round((x - x0) * SS - N / 2), round((y - y0) * SS - N / 2)); m.paste(ImageChops.lighter(g, m.crop(p + (p[0] + N, p[1] + N))), p)
+    return tint(few(m.resize((x1 - x0, y1 - y0), Image.LANCZOS)), color)
+
+def gauge(f, cx, cy, right, low, fld, ic, icol, color, track, R, size=32, text=WHITE, half=25):
+    """angolo dello schermo: arco che si riempie con il pallino in punta, percentuale curva e icona, tutto intorno al centro del quadrante"""
+    a = math.degrees(math.atan2(216 - EDGE, 257 - EDGE)); mid = (180 - a if low else a) * (1 if right else -1); d = -1 if low else 1; r, t = R + 15, 10
+    box = (216 if right else 0, 340 if low else 0, 432 if right else 216, 514 if low else 174); w, h = box[2] - box[0], box[3] - box[1]
+    def bow(u, c, dot):
+        m = Image.new("RGBA", (w * SS, h * SS)); g = ImageDraw.Draw(m); n = max(1, round(160 * u))
+        for z, col in ((t / 2, c),):
+            for k in range(n + 1): q = math.radians(mid + d * (-half + 2 * half * k / 160)); x, y = (cx + r * math.sin(q) - box[0]) * SS, (cy - r * math.cos(q) - box[1]) * SS; g.ellipse([x - z * SS, y - z * SS, x + z * SS, y + z * SS], fill=rgb(col) + (255,))
+        if dot:
+            for z, col in ((9, 0), (6, WHITE)): g.ellipse([x - z * SS, y - z * SS, x + z * SS, y + z * SS], fill=rgb(col) + (255,))
+        return m
+    f.big.alpha_composite(bow(1, track, False), (box[0] * SS, box[1] * SS)); F = font(B, size * SS); cap = -F.getbbox("H", anchor="ls")[1] / SS; foot = r + t / 2 + 7; ims = {}
+    for v in range(101):
+        im = Image.new("RGBA", (w, h))
+        if v: q = bow(v / 100, color, True); im = steps(q.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")); im.putalpha(im.getchannel("A").point(lambda v: (v + 25) // 51 * 51))
+        im.alpha_composite(around(f, cx, cy, f"{v}%" if fld not in MISS else str(v) if v else "--", size, B, text, foot, mid, low, box)); ims[v] = im
+    bs = [im.getbbox() for im in ims.values()]; b = (min(q[0] for q in bs), min(q[1] for q in bs), max(q[2] for q in bs), max(q[3] for q in bs)); f.pics(fld, box[0] + b[0], box[1] + b[1], {v: f.add(im.crop(b)) for v, im in ims.items()})
+    if fld in MISS: f.layout[-1]["miss"] = f.layout[-1]["files"][0]  # dato mancante: trattini
+    z = 26; q = math.radians(mid); R2 = foot + cap + 8 + z / 2; f.icon(ic, round(cx + R2 * math.sin(q) - z / 2), round(cy - R2 * math.cos(q)), z, icol)
+
+def radar():
+    # anelli arancioni (Simone: "invece di rosa fallo arancione") con il quadrantino del cuore in basso a destra; l'anello esterno è l'obiettivo dei passi
+    f = Duo("radar", "Walkly Radar 1", "167993024"); TINT, ROSE, OFF, TRACK = 0xFF8A1F, 0xC06A1E, 0x4D5158, 0x3D2814; cx, cy, mx, my, mr = 216, 257, 320, 394, 84
+    def ticks(ids, r0, r1, wd, n, keep=8):
+        m = Image.new("L", (W * SS, H * SS), 0); d = ImageDraw.Draw(m)
+        for i in ids:
+            q = math.radians(i * 360 / n); far = math.hypot(cx + r0 * math.sin(q) - mx, cy - r0 * math.cos(q) - my)
+            if far > mr + keep: d.line([((cx + e * math.sin(q)) * SS, (cy - e * math.cos(q)) * SS) for e in (r0, r1)], fill=255, width=round(wd * SS))
+        return m
+    N = 72; free = [i % N for i in range(N // 2, N // 2 + N) if math.hypot(cx + 180 * math.sin(math.radians(i * 360 / N)) - mx, cy - 180 * math.cos(math.radians(i * 360 / N)) - my) > mr + 8]  # parte accanto al quadrantino e gira fino all'altro lato
+    f.big.paste(rgb(OFF) + (255,), (0, 0), ticks(free, 182, 165, 4, N)); fs = []
+    for k in range(1, 31): m = ticks(free[:round(len(free) * k / 30)], 182, 165, 4, N).resize((W, H), Image.LANCZOS); fs.append(f.add(tint(m.crop((30, 70, 402, 444)).point(lambda v: (v + 42) // 85 * 85), TINT)))  # pochi livelli: il file pesa molto meno
+    f.fill("steppct", 30, 70, fs)
+    for r in (157,):
+        m = Image.new("L", (W * SS, H * SS), 0); d = ImageDraw.Draw(m); d.ellipse([(cx - r) * SS, (cy - r) * SS, (cx + r) * SS, (cy + r) * SS], outline=255, width=round(1.8 * SS))
+        d.ellipse([(mx - mr - 8) * SS, (my - mr - 8) * SS, (mx + mr + 8) * SS, (my + mr + 8) * SS], fill=0)
+        f.big.paste(rgb(ROSE) + (255,), (0, 0), m)
+    # spicchio pieno in alto, con i secondi (nell'always-on il trifoglio)
+    m = Image.new("L", (W * SS, H * SS), 0); d = ImageDraw.Draw(m); d.pieslice([(cx - 158) * SS, (cy - 158) * SS, (cx + 158) * SS, (cy + 158) * SS], -108, -72, fill=255); d.ellipse([(cx - 123) * SS, (cy - 123) * SS, (cx + 123) * SS, (cy + 123) * SS], fill=0); f.big.paste(rgb(TINT) + (255,), (0, 0), m)
+    f.d.polygon([((cx - 8) * SS, 52 * SS), ((cx + 8) * SS, 52 * SS), (cx * SS, 66 * SS)], fill=rgb(TINT) + (255,))
+    f.style("s", B, 27, 0x0C0A0C); f.run(cx, 116, "c", f.num("s", "ss", 2))
+    gauge(f, cx, cy, False, False, "kcalp", "flame", KCAL, TINT, TRACK, 182); gauge(f, cx, cy, True, False, "bat", "bolt", 0x4ADE80, TINT, TRACK, 182); gauge(f, cx, cy, False, True, "stress", "stress", STRESS, TINT, TRACK, 182)
+    f.style("w", B, 26, WHITE); f.weather(174, 138, 32); f.run(212, 155, "l", f.num("w", "temp"), f.unit("°", B, 26, WHITE, 0))
+    f.style("d", S, 25, WHITE); f.run(cx, 186, "c", f.weekday(B, 25, TINT), f.num("d", "dd", 2, 7), f.month(S, 25, WHITE, 6, short=True))
+    f.style("t", B, 98, WHITE, "0123456789:"); f.run(cx, 243, "c", f.num("t", "time", 5))
+    f.style("p", B, 34, WHITE); f.icon("walk", 82, 303, 30, STEPS); f.run(118, 303, "l", f.num("p", "steps", 6, 0, True))
+    f.style("v", B, 27, WHITE); f.icon("bed", 102, 338, 25, SLEEP); f.run(133, 338, "l", f.num("v", "sleep", 5)); f.whole(122, 371, "l", icon("o2", 25, BLUE), "v", "spo2", 6, f.unit("%", S, 20, GREY, 1))
+    # quadrantino: battito, con le tacche intorno
+    for i in range(48):
+        q = math.radians(i * 7.5); big = i % 12 == 0; f.d.line([((mx + e * math.sin(q)) * SS, (my - e * math.cos(q)) * SS) for e in (mr, mr - (17 if big else 12))], fill=rgb(TINT if big else OFF) + (255,), width=round((5 if big else 3) * SS))
+    f.style("h", B, 50, WHITE); f.icon("heart", mx - 14, my - 37, 28, HEART); f.run(mx, my + 3, "c", f.num("h", "hr")); f.text("BPM", mx, my + 40, B, 20, TINT, "c")
+    return f
+
+def ghiera():
+    # analogica con la ghiera graduata, l'anello blu con il giorno e il mese e quattro dati nel quadrante
+    f = Duo("ghiera", "Walkly Ghiera 1", "167993025"); SKY, NAVY, TRACK, RED, INK = 0x3FA2F0, 0x161C26, 0x1E2C3B, 0xFF4B3E, 0x06101A; cx, cy = 216, 257
+    disc = lambda r, c: f.box(cx - r, cy - r, 2 * r, 2 * r, r, c)
+    disc(184, 0x39424E); disc(182.4, NAVY)
+    for i in range(180):
+        q = math.radians(i * 2); big = i % 15 == 0; mid = i % 3 == 0; f.d.line([((cx + e * math.sin(q)) * SS, (cy - e * math.cos(q)) * SS) for e in (181, 167 if big else 171 if mid else 174)], fill=rgb(WHITE if big else SKY) + (255,), width=round((3.4 if big else 2) * SS))
+    for i in range(12):
+        if i != 3: f.big.alpha_composite(around(f, cx, cy, str(i * 5 or 60), 24, B, WHITE, 146, i * 30, 3 < i < 9, (0, 0, W, H)).resize((W * SS, H * SS), Image.BICUBIC))
+    disc(141, SKY); disc(114, 0)
+    for i in range(60):
+        q = math.radians(i * 6); big = i % 5 == 0; f.d.line([((cx + e * math.sin(q)) * SS, (cy - e * math.cos(q)) * SS) for e in (112, 101 if big else 106)], fill=rgb(WHITE if big else 0x8B939C) + (255,), width=round((3.4 if big else 1.8) * SS))
+    # giorno in alto e mese in basso, scritti nell'anello
+    f.maps["wk"] = (0x1220, {k: k for k in range(7)}); bx = (100, 112, 332, 190); f.pics("wk", bx[0], bx[1], {k: f.add(around(f, cx, cy, n, 24, B, INK, 119, 0, False, bx)) for k, n in enumerate(WEEK)})
+    bx = (100, 324, 332, 402); f.pics("mon", bx[0], bx[1], {k + 1: f.add(around(f, cx, cy, n, 24, B, INK, 119, 180, True, bx)) for k, n in enumerate(MONTHS)})
+    # finestrella della data alle tre
+    f.box(327, 238, 46, 38, 9, INK); f.box(329, 240, 42, 34, 7, WHITE); f.style("d", B, 28, INK); f.run(350, 257, "c", f.num("d", "dd", 2))
+    gauge(f, cx, cy, False, False, "kcalp", "flame", KCAL, SKY, TRACK, 184); gauge(f, cx, cy, True, False, "bat", "bolt", 0x4ADE80, SKY, TRACK, 184)
+    f.style("c", B, 29, WHITE); f.run(66, 452, "c", f.num("c", "spo2", 3), f.unit("%", S, 22, GREY, 1)); f.icon("o2", 53, 481, 26, BLUE); f.run(366, 452, "c", f.num("c", "sleep", 5)); f.icon("bed", 353, 481, 26, SLEEP)
+    # dati nel quadrante
+    f.style("v", B, 27, WHITE); f.weather(176, 168, 32); f.run(211, 185, "l", f.num("v", "temp"), f.unit("°", B, 27, WHITE, 0))
+    for x, ic, c, fld in ((154, "heart", HEART, "hr"), (278, "stress", STRESS, "stress")): f.icon(ic, x - 12, 242, 24, c); f.run(x, 270, "c", f.num("v", fld))
+    f.icon("walk", cx - 13, 308, 26, STEPS); f.run(cx, 336, "c", f.num("v", "steps", 6, 0, True))
+    def baton(top, w):
+        """lancetta a contorno bianco con l'interno nero e il gambo sottile"""
+        def go(m, c, s):
+            d = ImageDraw.Draw(m); R = lambda a, b, k, col: d.rounded_rectangle([c - k * s / 2, c - b * s, c + k * s / 2, c - a * s], k * s / 2, fill=rgb(col) + (255,)); R(-3, 34, 11, 0); R(21, top + 3, w + 6, 0); R(0, 30, 6, WHITE); R(24, top, w, WHITE); R(28, top - 4, w - 8, 0x10151C)
+        return go
+    def needle(m, c, s): d = ImageDraw.Draw(m); d.rounded_rectangle([c - 1.8 * s, c - 138 * s, c + 1.8 * s, c + 34 * s], 1.8 * s, fill=rgb(RED) + (255,))
+    f.hand("hours", cx, cy, baton(78, 18), coarse=True); f.hand("mins", cx, cy, baton(112, 18), coarse=True); f.hand("secs", cx, cy, needle, RED)
+    m = Image.new("RGBA", (20 * SS, 20 * SS)); d = ImageDraw.Draw(m); d.ellipse([0, 0, 20 * SS - 1, 20 * SS - 1], fill=rgb(RED) + (255,)); d.ellipse([6 * SS, 6 * SS, 14 * SS, 14 * SS], fill=(0, 0, 0, 255)); f.put(f.add(m.convert("RGBa").resize((20, 20), Image.LANCZOS).convert("RGBA")), cx - 10, cy - 10)
+    return f
+
 def classicanera(): return classica(True)
 
 def classicaromana(): return classica(True, True)
 
 def ruggedcrepe(): return rugged(broken=True)
 
-ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana, quarzo, resina, giornata, neon, classica, pixel, scala, classicanera, rugged, ruggedcrepe, classicaromana)
+ALL = (tutto, cerchi, sport, lancette, cielo, parole, terminale, tabellone, retro, luna, onda, romana, quarzo, resina, giornata, neon, classica, pixel, scala, classicanera, rugged, ruggedcrepe, classicaromana, radar, ghiera)
 if __name__ == "__main__":
     out, want = sys.argv[1], sys.argv[2:]
     for make in ALL:

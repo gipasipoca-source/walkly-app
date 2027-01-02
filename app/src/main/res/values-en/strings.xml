@@ -781,6 +781,9 @@
         <item>If you take the watch off, the sleep it records on its own no longer counts: heart rate and oxygen are missing.</item>
         <item>Sleep times show even when the watch records no stages.</item>
     </string-array>
+    <string-array name="news_2_2_0">
+        <item>Two new watch faces: Radar, digital with orange rings, and Ghiera, with hands and a blue bezel. Both have the always-on screen, and you can change their color.</item>
+    </string-array>
     <string-array name="news_2_1_5">
         <item>Stress colors now go from green to red: Relaxed is green and Mild is yellow, in every theme and in the widget.</item>
     </string-array>
